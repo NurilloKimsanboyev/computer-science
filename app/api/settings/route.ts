@@ -1,0 +1,12 @@
+import { ok, serverError } from "@/lib/server/http";
+import { getSettings } from "@/lib/server/settings";
+
+/** Ommaviy qism: narx, karta, aloqa (talaba "Obuna" sahifasida ko'radi). */
+export async function GET() {
+  try {
+    const s = await getSettings();
+    return ok({ self_enabled: s.self_enabled, price: s.price, card: s.card, holder: s.holder, contact: s.contact, trial: s.trial, ai_enabled: s.ai_enabled && !!process.env.ANTHROPIC_API_KEY });
+  } catch (e) {
+    return serverError(e);
+  }
+}

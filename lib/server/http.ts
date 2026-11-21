@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import { isAdmin } from "./auth";
+
+export const ok = (data: unknown = {}, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
+export const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
+
+export const ipOf = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+
+export async function readJson(req: Request, maxBytes = 200_000): Promise<any | null> {
+  try {
+    const text = await req.text();
+    if (text.length > maxBytes) return null;
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Admin bo'lmasa 401 qaytaradi. */
+export async function adminGuard(): Promise<NextResponse | null> {
+  return (await isAdmin()) ? null : fail("Ruxsat yo'q. Qaytadan kiring.", 401);
+}
+
+/** Kutilmagan xatolarni foydalanuvchiga tushunarli ko'rinishda qaytaradi. */
+export function serverError(e: unknown) {
+  console.error(e);
+  const msg = e instanceof Error ? e.message : String(e);
+  const hint = /SUPABASE|SESSION_SECRET|ADMIN_PASSWORD/.test(msg) ? msg : "Server xatosi. Birozdan keyin qayta urinib ko'ring.";
+  return fail(hint, 500);
+}

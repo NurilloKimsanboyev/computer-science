@@ -1,0 +1,134 @@
+# Kompyuter Akademiyasi — server va dashboard sozlash
+
+Tizim: Next.js + Supabase (baza) + Vercel (hosting). Talabalar ism/telefon/PIN bilan kiradi,
+natijalar serverga yoziladi, ustoz `/dashboard` da hammasini ko'radi.
+
+## 1. Lokal sinab ko'rish (Supabasesiz, 1 daqiqa)
+
+```bash
+npm run dev          # http://localhost:3000
+```
+
+Supabase kalitlari yo'q bo'lsa, ma'lumotlar `.data/db.json` ga yoziladi (faqat sinov uchun).
+
+1. `http://localhost:3000/dashboard` → parol: **admin** (faqat lokal rejimda)
+2. "Guruhlar" → guruh yarating → guruhni oching → raqamlar maydoniga `Test Talaba 90 123 45 67` yozib **Ro'yxatga qo'shish**
+3. Boshqa brauzer oynasida (yoki inkognito) `/login` → "Ro'yxatdan o'tish" → o'sha raqam va 6 xonali PIN
+4. Dashboard → "Topshiriqlar" → yozma topshiriq yarating → talaba sifatida javob yozing → dashboardda baholang
+
+Sinovdan keyin `.data` papkasini o'chirib tashlang.
+
+## 2. Supabase (haqiqiy baza)
+
+1. https://supabase.com → **New project** (parolni saqlab qo'ying; hudud: Frankfurt yoki sizga yaqini)
+2. Chap menyu **SQL Editor** → `supabase/schema.sql` faylining hammasini joylab **Run**
+3. **Project Settings → API**: ikkita qiymatni nusxalang
+   - **Project URL** → `SUPABASE_URL`
+   - **service_role** kaliti → `SUPABASE_SERVICE_ROLE_KEY`  (maxfiy! faqat serverda, hech qachon GitHub'ga yoki brauzerga)
+
+## 3. Vercel'ga joylash
+
+1. Loyihani GitHub'ga **private** repo qilib yuklang (`.gitignore` maxfiy fayllarni allaqachon chiqarib tashlagan)
+2. https://vercel.com → **Add New → Project** → reponi import qiling
+3. **Environment Variables** ga 4 ta qiymat qo'shing (`.env.example` ga qarang):
+
+   | Nomi | Qiymat |
+   |---|---|
+   | `SUPABASE_URL` | Supabase Project URL |
+   | `SUPABASE_SERVICE_ROLE_KEY` | service_role kaliti |
+   | `SESSION_SECRET` | `openssl rand -hex 32` natijasi |
+   | `ADMIN_PASSWORD` | `/dashboard` paroli (uzun, noyob) |
+   | `ANTHROPIC_API_KEY` | AI ustoz uchun (ixtiyoriy, 5a-bo'limga qarang) |
+
+4. **Deploy**. Tayyor bo'lgach `https://sizning-sayt.vercel.app/dashboard` ga kiring.
+
+> Production'da `ADMIN_PASSWORD`, `SESSION_SECRET` va Supabase kalitlari majburiy.
+> Ular bo'lmasa tizim ishlamaydi (xavfsizlik uchun "admin" kabi standart parol yo'q).
+
+## 4. Kurs boshlashdan oldin (26-noyabr)
+
+1. `/dashboard` → **Guruhlar** → har bir guruh uchun nom bering (masalan "1-guruh · 10:00") → guruhni ochib talabalar ro'yxatini
+   (ism + telefon, har qatorda bittadan; Excel'dan nusxalash mumkin) qo'shing → **✉️ Telegram matni** tugmasi tayyor xabar va havolani nusxalaydi
+2. **Topshiriqlar** → birinchi hafta topshiriqlarini oldindan yarating ("Qoralama"da qoldirib, dars kuni "E'lon qilingan" qiling)
+3. Savollar formati (bitta oynada ko'plab savol; barcha topshiriqlar **yozma javobli**, ustoz qo'lda baholaydi):
+
+   ```
+   Protsessor nima va nima uchun kerak?
+   Namuna: CPU kompyuterning "miyasi": buyruqlarni bajaradi.
+
+   RAM va SSD farqini tushuntiring.
+   Namuna: RAM tezkor va vaqtinchalik, SSD doimiy xotira.
+   ```
+   Savollar bo'sh qator bilan ajratiladi. `Namuna:` qatori faqat sizga ko'rinadi (baholashda yordam beradi), talabaga hech qachon yuborilmaydi.
+4. **Eski bazadan o'tayotgan bo'lsangiz** (v1 sxema): `supabase/schema.sql` oxiridagi migratsiya blokini ishga tushiring.
+
+## 4a. Kurslar (paketlar)
+
+4 ta kurs, har biri 24 soat (16 × 90 daq.) yoki 36 soat (24 × 90 daq.): **Kompyuter savodxonligi**, **Web dasturlash asoslari**,
+**Kompyuter tarmoqlari**, **AI dan samarali foydalanish**. Darsma-dars rejalar: saytda `/courses` (talabalar va e'lon uchun ham),
+kodda `lib/packages.ts` (mavzu nomini yoki tartibini shu faylda o'zgartirasiz).
+
+- Guruh yaratishda paket va soatni tanlaysiz. Talaba menyusida faqat o'z paketining mavzulari ko'rinadi.
+- **📚 Darslarni ochish** → guruh → "📅 N-dars … 🔓 Ochish": o'sha mashg'ulotga bog'langan barcha mavzular ochiladi.
+- Bitta talabani bir nechta guruhga qo'shsangiz (bir xil raqam), u barcha paketlarini va topshiriqlarini ko'radi.
+- Bazani avval yaratgan bo'lsangiz: `supabase/schema.sql` ni qayta **Run** qiling (groups.package/hours, roster ko'p guruhli).
+
+## 5. Kundalik ish
+
+- **Darsni o'tib bo'lgach** → `/dashboard` → **📚 Darslarni ochish** → guruhni tanlang → o'tilgan darslar yonidagi **🔓 Ochish**.
+  Talabalar uni darhol menyuda ko'radi. Adashib ochilgan bo'lsa **🔒 Yopish** — dars yana yopiladi.
+  "Hamma guruhlar birdaniga" tanlansa, o'zgarish barcha guruhlarga qo'llanadi. Yopiq dars sahifasi serverdan umuman yuborilmaydi
+  (havolani bilgan talaba ham, kirmagan odam ham ko'ra olmaydi). Siz admin sifatida kirgan brauzerda hamma darslar ochiq ko'rinadi.
+- Bazani avval yaratgan bo'lsangiz, `supabase/schema.sql` ni qayta **Run** qiling (yangi `groups.unlocks` ustuni qo'shiladi, mavjud ma'lumotlarga tegmaydi).
+
+- **Talaba PIN ni unutdi** → Talabalar → shu talabani bosing → **🔑 PIN tiklash** → yangi 6 xonali PIN chiqadi, talabaga shaxsan yuboring (barcha qurilmalardan chiqarib yuboriladi)
+- **Yangi talaba** → Guruhlar → guruhni oching → raqamini (ismi bilan) qo'shing. Faqat ro'yxatdagi raqamlar ro'yxatdan o'ta oladi, guruh avtomatik aniqlanadi.
+  Raqamni boshqa guruhga qo'shsangiz, talaba o'sha guruhga o'tadi. Ro'yxat ustunida kim hali kirmaganini ko'rasiz.
+- **5 marta xato PIN** kiritgan talaba bloklanadi: 10 → 30 → 90 daqiqa… (24 soatgacha), dashboardda "bloklangan" belgisi chiqadi
+- **Kirishni to'xtatish** (🚫) — talaba darhol chiqarib yuboriladi va qayta tiklanmaguncha kira olmaydi
+- **Javoblarni baholash** → Topshiriqlar → "Javoblar" → talabani bosing → ball va izoh. "⚠️ o'xshash" belgisi — boshqa talaba bilan juda o'xshash javob (ko'chirish ehtimoli). "↩️ Qayta ochish" talabaga qayta yozish imkonini beradi.
+- **Kim kirmayapti** → Talabalar → "Faqat 3+ kun kirmaganlar" filtri
+- **Topshirmaganlar ro'yxati** → topshiriq "Natijalar"i → 📋 tugmasi (ism + telefon nusxalanadi, Telegramda eslatish uchun)
+- Zaxira nusxa: Supabase → **Table Editor** dan CSV yuklab olish mumkin
+
+## 5a. Mustaqil (pullik) o'quvchilar va AI ustoz
+
+> **Hozir o'chiq.** Yoqish: `/dashboard` → ⚙️ Sozlamalar → "Mustaqil o'qish yoqilgan". AI ustoz guruh talabalari uchun baribir ishlaydi (kalit qo'yilgan bo'lsa).
+
+**Ishga tushirish (bir marta):**
+1. `supabase/schema.sql` ni Supabase SQL Editor'da qayta **Run** qiling (yangi jadvallar: payments, lesson_log, ai_usage, settings — eski ma'lumotlarga tegmaydi).
+2. AI ustoz uchun: https://console.anthropic.com → ro'yxatdan o'ting → **Billing** (Visa/Mastercard bilan balans to'ldiring, masalan $10)
+   → **Limits** bo'limida oylik xarajat chegarasini qo'ying (masalan $20) → **API Keys** → kalit yarating.
+   Vercel → Settings → Environment Variables → `ANTHROPIC_API_KEY` = kalit → **Redeploy**.
+3. `/dashboard` → **⚙️ Sozlamalar**: oylik narx, karta raqami, karta egasi, Telegram, AI kunlik limit → **Saqlash**.
+
+**Talaba yo'li:** `/login` → "Ro'yxatdan o'tish" → **🎓 Mustaqil o'qish** (kod kerak emas) →
+har bo'limning 1-darsi va kuniga 3 ta AI savol bepul → **💳 Obuna** sahifasida kartangizga o'tkazib "To'lov qildim" yuboradi →
+siz **💳 To'lovlar** bo'limida pul tushganini bank ilovangizdan tekshirib **✓ Tasdiqlash** ni bosasiz → darslar ochiladi.
+
+- Darslar har bo'lim ichida **ketma-ket** ochiladi: talaba dars oxirida "✓ Darsni tugatdim" ni bosadi (darsni ochgandan keyin
+  kamida 60 soniya o'tishi kerak — server soati bo'yicha, sozlamalardan o'zgartiriladi). Bo'limlar istalgan tartibda.
+- **🤖 AI ustoz** — har sahifada pastki o'ng burchakda. Joriy darsni biladi, kod maydonidagi kodni tekshiradi ("🤖 AI tekshirsin"),
+  tayyor javob o'rniga yo'naltiradi, ustoz topshiriqlarining javobini yozib bermaydi. Guruh talabalari ham foydalanadi.
+- Xarajat: kunlik limit (masalan 30 ta savol) × faol talabalar. **⚙️ Sozlamalar**da 30 kunlik savol va token sonini ko'rasiz;
+  aniq dollar xarajati console.anthropic.com → Usage da. U yerdagi oylik chegara ortiqcha xarajatdan himoya qiladi.
+- Obunani qo'lda uzaytirish: Talabalar → talabani bosing → **+30 kun / +7 kun**.
+- Mustaqil o'quvchilar guruh topshiriqlarini ko'rmaydi va guruh ro'yxatlarida hisoblanmaydi.
+
+## 6. Soxtalashtirishdan himoya: nima kafolatlangan, nima yo'q
+
+**Ishonchli (server tomonida, o'zgartirib bo'lmaydi):**
+- Baho faqat ustoz qo'lida: talaba ball, holat, vaqt yoki boshqa talaba nomidan hech narsa yubora olmaydi (server bunday maydonlarni e'tiborsiz qoldiradi).
+- Topshirilgan vaqt serverda yoziladi; `birinchi topshirilgan vaqt` hech qachon o'zgarmaydi. "Qat'iy muddat" yoqilsa, muddatdan keyin javob qabul qilinmaydi.
+- Baholangan javob qulflanadi; tahrirlar soni cheklangan (10).
+- Namuna javoblar talaba brauzeriga umuman yuborilmaydi.
+- Faqat ustoz ro'yxatga qo'shgan telefon raqamlar ro'yxatdan o'ta oladi; 6 xonali PIN (oddiy `123456`, `111111`, telefon raqami oxiri rad etiladi); PIN tiklansa yoki kirish to'xtatilsa barcha eski sessiyalar o'ladi; admin parolini almashtirsangiz admin sessiyalari ham o'ladi.
+- Boshqa saytdan yuborilgan so'rovlar (CSRF) bloklanadi.
+
+**Taxminiy (talaba brauzeridan keladi):** "Darslar", "Quiz", "Typing" ustunlari. Server ularni haqiqiy dars/quiz ro'yxatiga qarab tekshiradi, ball chegaralaydi va yangi darslar tezligini cheklaydi (soxta "hammasi ko'rildi" ishlamaydi), lekin texnik bilimli talaba baribir o'zi uchun bu ma'lumotlarni sun'iy ko'paytirishi mumkin. Shuning uchun dashboardda ular * bilan belgilangan: **baho faqat yozma topshiriqlar natijasiga asoslansin.**
+
+**Hech qanday dastur hal qila olmaydigan narsa:** talaba javobni boshqasiga yozdirishi yoki ChatGPT'dan olishi mumkin. Buni faqat o'xshashlik belgisi va ustozning savollari (talabaning o'z so'zlari bilan tushuntirish talab qiladigan) kamaytiradi; zarur bo'lsa Zoom'da og'zaki so'rang.
+
+- Talaba bir nechta qurilmadan kirsa, natijalar avtomatik birlashadi (eng yaxshisi saqlanadi).
+- Bepul Supabase tarifida uzoq vaqt faolsiz qolgan loyiha to'xtatilishi mumkin. Kurs davomida bu muammo bo'lmaydi,
+  lekin tanaffusdan keyin dashboarddan tekshirib oling.

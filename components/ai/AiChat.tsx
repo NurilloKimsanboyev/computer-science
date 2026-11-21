@@ -1,0 +1,138 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { api, Me } from "@/lib/account";
+import Markdownish from "./Markdownish";
+
+type Msg = { role: "user" | "assistant"; content: string; err?: boolean };
+export type AskDetail = { text: string; code?: string };
+
+/** Istalgan joydan AI ustozga savol yuborish (masalan kod maydonidan). */
+export const askAi = (d: AskDetail) => window.dispatchEvent(new CustomEvent<AskDetail>("kn-ai", { detail: d }));
+
+const QUICK = ["Shu darsni oddiy qilib tushuntir", "Menga 3 ta savol berib bilimimni tekshir", "Hayotdan misol keltir"];
+
+export default function AiChat({ me }: { me: Me | null | undefined }) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState<{ enabled: boolean; left: number | null; limit: number | null; reason?: string } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const store = me ? `kn-ai:${me.id}` : "kn-ai:admin";
+
+  useEffect(() => {
+    try {
+      const v = sessionStorage.getItem(store);
+      setMsgs(v ? JSON.parse(v) : []);
+    } catch {
+      setMsgs([]);
+    }
+  }, [store]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(store, JSON.stringify(msgs.slice(-30)));
+    } catch {}
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, store]);
+
+  const loadInfo = useCallback(async () => {
+    const r = await api("/api/ai/chat");
+    if (r.ok) setInfo(r.data as any);
+  }, []);
+  useEffect(() => {
+    loadInfo();
+  }, [loadInfo, me?.id, me?.paid_until]);
+
+  const send = useCallback(
+    async (t: string, code?: string) => {
+      const q = t.trim();
+      if (!q || busy) return;
+      const shown = code ? `${q}\n\n\`\`\`\n${code.slice(0, 1500)}${code.length > 1500 ? "\n…" : ""}\n\`\`\`` : q;
+      const history = [...msgs.filter((m) => !m.err), { role: "user" as const, content: q }];
+      setMsgs((m) => [...m, { role: "user", content: shown }]);
+      setText("");
+      setBusy(true);
+      const r = await api<{ reply: string; left: number | null }>("/api/ai/chat", {
+        messages: history.slice(-16).map(({ role, content }) => ({ role, content })),
+        code,
+        path,
+      });
+      setBusy(false);
+      if (!r.ok) {
+        setMsgs((m) => [...m, { role: "assistant", content: r.data.error ?? "Xatolik", err: true }]);
+        if (r.status === 429) loadInfo();
+        return;
+      }
+      setMsgs((m) => [...m, { role: "assistant", content: r.data.reply }]);
+      setInfo((i) => (i ? { ...i, left: r.data.left } : i));
+    },
+    [busy, msgs, path, loadInfo],
+  );
+
+  useEffect(() => {
+    const h = (e: Event) => {
+      const d = (e as CustomEvent<AskDetail>).detail;
+      setOpen(true);
+      send(d.text, d.code);
+    };
+    window.addEventListener("kn-ai", h);
+    return () => window.removeEventListener("kn-ai", h);
+  }, [send]);
+
+  if (!info?.enabled) return null;
+
+  return (
+    <>
+      {!open && (
+        <button className="ai-fab" onClick={() => setOpen(true)} aria-label="AI ustoz">
+          🤖 <span>AI ustoz</span>
+        </button>
+      )}
+      {open && (
+        <div className="ai-panel" role="dialog" aria-label="AI ustoz">
+          <div className="ai-head">
+            <b>🤖 AI ustoz</b>
+            <span className="small">{info.left != null ? `bugun ${info.left} ta savol qoldi` : "ustoz rejimi"}</span>
+            <span style={{ flex: 1 }} />
+            {msgs.length > 0 && <button className="iconbtn" title="Suhbatni tozalash" onClick={() => setMsgs([])}>🗑️</button>}
+            <button className="iconbtn" onClick={() => setOpen(false)} aria-label="Yopish">✕</button>
+          </div>
+          <div className="ai-msgs" ref={box}>
+            {msgs.length === 0 && (
+              <div className="small" style={{ padding: 6 }}>
+                Salom! Men darslar bo'yicha yordamchingizman. Tushunmagan joyingizni so'rang, kodingizni tekshirib beraman yoki bilimingizni sinab ko'raman.
+                <div className="row" style={{ gap: 6, marginTop: 10 }}>
+                  {QUICK.map((q) => <button key={q} className="btn" style={{ padding: "4px 10px", fontSize: ".8rem" }} onClick={() => send(q)}>{q}</button>)}
+                </div>
+              </div>
+            )}
+            {msgs.map((m, i) => (
+              <div key={i} className={`ai-msg ${m.role}${m.err ? " err" : ""}`}>
+                {m.role === "assistant" ? <Markdownish text={m.content} /> : <Markdownish text={m.content} />}
+              </div>
+            ))}
+            {busy && <div className="ai-msg assistant"><span className="ai-dots">●●●</span></div>}
+            {info.left === 0 && me?.plan === "self" && !busy && (
+              <div className="small" style={{ padding: 6 }}>Ko'proq savol uchun <Link href="/subscribe">obuna bo'ling</Link>.</div>
+            )}
+          </div>
+          <form className="ai-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(text); } }}
+              placeholder="Savolingizni yozing…"
+              rows={2}
+              maxLength={2000}
+            />
+            <button className="btn pri" disabled={busy || !text.trim()}>➤</button>
+          </form>
+          <div className="small" style={{ padding: "0 12px 8px" }}>AI xato qilishi mumkin. Muhim narsalarni darsdan tekshiring.</div>
+        </div>
+      )}
+    </>
+  );
+}

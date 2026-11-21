@@ -1,0 +1,27 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import ShortcutsClient from "./ShortcutsClient";
+import QuizCta from "@/components/QuizCta";
+import { gate } from "@/lib/server/gate";
+
+// Dars guruhga ochilganini har safar serverda tekshiradi
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Shortkeylar — Kompyuter Akademiyasi" };
+
+export default async function ShortcutsPage() {
+  await gate("/shortcuts");
+  return (
+    <div>
+      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Shortkeylar</div>
+      <h1>⌨️ Tezkor tugmalar (shortkeylar)</h1>
+      <p style={{ color: "var(--muted)", maxWidth: 720 }}>
+        Sichqonchasiz ishlash — tezlikning asosi. Har bir kombinatsiya izohi bilan berilgan. Tugmalar animatsiyasi qanday ketma-ketlikda bosilishini ko'rsatadi.
+      </p>
+      <Suspense fallback={null}>
+        <ShortcutsClient />
+      </Suspense>
+      <QuizCta id="shortcuts" extra={{ href: "/quiz/drill", label: "⚡ Shortkey mashqi" }} />
+    </div>
+  );
+}

@@ -1,0 +1,161 @@
+-- Kompyuter Akademiyasi — Supabase sxemasi (v2: faqat yozma topshiriqlar)
+-- Supabase → SQL Editor ga to'liq joylab, "Run" bosing.
+
+create extension if not exists "pgcrypto";
+
+create table if not exists groups (
+  id          uuid primary key default gen_random_uuid(),
+  code        text not null unique,
+  name        text not null,
+  created_at  timestamptz not null default now()
+);
+-- Guruhga ochilgan darslar: {"/hardware/cpu": "2026-11-26T10:00:00Z", ...}
+alter table groups add column if not exists unlocks jsonb not null default '{}'::jsonb;
+
+create table if not exists students (
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null,
+  phone         text not null unique,
+  pin_hash      text not null,
+  group_id      uuid references groups(id) on delete set null,
+  approved      boolean not null default false,   -- ustoz tasdiqlamaguncha topshiriq ko'rinmaydi
+  sv            int not null default 0,           -- sessiya versiyasi: PIN tiklanganda/chiqarilganda oshadi, eski sessiyalar bekor bo'ladi
+  fail_count    int not null default 0,
+  lock_level    int not null default 0,           -- ketma-ket bloklanishlar: 10 daq → 30 daq → 1.5 soat ...
+  locked_until  timestamptz,
+  last_seen     timestamptz,
+  created_at    timestamptz not null default now()
+);
+create index if not exists students_group_idx on students(group_id);
+
+create table if not exists progress (
+  student_id  uuid primary key references students(id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb,   -- brauzerdan kelgan TAXMINIY faollik (baho emas)
+  meta        jsonb not null default '{}'::jsonb,   -- server hisob-kitobi (tezlik chegarasi)
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists assignments (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  description  text not null default '',
+  kind         text not null default 'text' check (kind = 'text'),
+  config       jsonb not null default '{}'::jsonb,  -- {max, hard_deadline, questions:[{q, ref}]}  (ref — faqat ustozga)
+  group_id     uuid references groups(id) on delete cascade,   -- null = hamma guruhlar
+  due_at       timestamptz,
+  published    boolean not null default false,
+  created_at   timestamptz not null default now()
+);
+
+create table if not exists submissions (
+  id                 uuid primary key default gen_random_uuid(),
+  assignment_id      uuid not null references assignments(id) on delete cascade,
+  student_id         uuid not null references students(id) on delete cascade,
+  answer             jsonb not null default '{}'::jsonb,   -- {answers:[...]}
+  score              numeric,
+  max_score          numeric,
+  status             text not null default 'submitted' check (status in ('submitted','graded')),
+  feedback           text not null default '',
+  first_submitted_at timestamptz not null default now(),   -- o'zgarmaydi (server soati)
+  submitted_at       timestamptz not null default now(),   -- oxirgi tahrir (server soati)
+  edits              int not null default 0,
+  graded_at          timestamptz,
+  created_at         timestamptz not null default now(),
+  unique (assignment_id, student_id)
+);
+create index if not exists submissions_student_idx on submissions(student_id);
+
+-- Barcha jadvallar faqat server (service_role kaliti) orqali ishlaydi.
+-- RLS yoqilgan va hech qanday policy yo'q: anon kalit bilan hech narsa o'qib bo'lmaydi.
+alter table groups      enable row level security;
+alter table students    enable row level security;
+alter table progress    enable row level security;
+alter table assignments enable row level security;
+alter table submissions enable row level security;
+
+/* ───────── v3: mustaqil (pullik) o'quvchilar, to'lovlar, AI ustoz ───────── */
+alter table students add column if not exists plan text not null default 'group';   -- 'group' | 'self'
+alter table students add column if not exists paid_until timestamptz;
+
+-- Talaba "to'ladim" deb yuborgan xabarlar; ustoz tasdiqlaydi
+create table if not exists payments (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  months      int not null default 1,
+  amount      int not null,
+  note        text not null default '',
+  status      text not null default 'pending' check (status in ('pending','approved','rejected')),
+  admin_note  text not null default '',
+  created_at  timestamptz not null default now(),
+  decided_at  timestamptz
+);
+create index if not exists payments_status on payments(status);
+
+-- Mustaqil o'quvchining darslari: qachon ochdi, qachon tugatdi (vaqt faqat serverda yoziladi)
+create table if not exists lesson_log (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  key         text not null,
+  opened_at   timestamptz not null default now(),
+  done_at     timestamptz,
+  created_at  timestamptz not null default now(),
+  unique (student_id, key)
+);
+
+-- AI ustozdan foydalanish (kunlik limit va xarajatni kuzatish)
+create table if not exists ai_usage (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  day         text not null,
+  count       int not null default 0,
+  in_tok      int not null default 0,
+  out_tok     int not null default 0,
+  created_at  timestamptz not null default now(),
+  unique (student_id, day)
+);
+
+-- Sozlamalar (narx, karta, AI limiti) — dashboarddan o'zgartiriladi
+create table if not exists settings (
+  id          text primary key,
+  data        jsonb not null default '{}'::jsonb,
+  created_at  timestamptz not null default now()
+);
+
+alter table payments   enable row level security;
+alter table lesson_log enable row level security;
+alter table ai_usage   enable row level security;
+alter table settings   enable row level security;
+
+/* ───────── v4: ustoz ro'yxati — faqat shu raqamlar ro'yxatdan o'ta oladi ───────── */
+create table if not exists roster (
+  id          uuid primary key default gen_random_uuid(),
+  group_id    uuid not null references groups(id) on delete cascade,
+  phone       text not null,
+  name        text not null default '',
+  created_at  timestamptz not null default now(),
+  unique (group_id, phone)
+);
+alter table roster enable row level security;
+-- v5: bitta talaba bir nechta guruhda (paketda) bo'lishi mumkin
+alter table roster drop constraint if exists roster_phone_key;
+create unique index if not exists roster_group_phone on roster(group_id, phone);
+
+-- v5: guruh qaysi paket va necha soatlik variant bo'yicha o'qiydi
+alter table groups add column if not exists package text;
+alter table groups add column if not exists hours int not null default 24;
+
+/* ───────── ESKI (v1) SXEMANI ALLAQACHON ISHGA TUSHIRGAN BO'LSANGIZ ─────────
+   Yuqoridagi "create table if not exists" mavjud jadvallarga tegmaydi.
+   Quyidagilarni alohida ishga tushiring (avval test/typing topshiriqlarini o'chiring):
+
+   delete from assignments where kind <> 'text';
+   alter table assignments drop constraint if exists assignments_kind_check;
+   alter table assignments add constraint assignments_kind_check check (kind = 'text');
+   alter table students add column if not exists approved boolean not null default false;
+   alter table students add column if not exists sv int not null default 0;
+   alter table students add column if not exists lock_level int not null default 0;
+   alter table progress add column if not exists meta jsonb not null default '{}'::jsonb;
+   alter table submissions add column if not exists first_submitted_at timestamptz not null default now();
+   alter table submissions add column if not exists edits int not null default 0;
+   update students set approved = true;   -- eski talabalarni tasdiqlangan deb belgilash
+*/

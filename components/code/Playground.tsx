@@ -1,0 +1,125 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CodeMode } from "@/lib/programming";
+import { askAi } from "@/components/ai/AiChat";
+
+/** Foydalanuvchi kodi </script> bilan sahifani "buzmasligi" uchun */
+const safe = (code: string) => code.replace(/<\/script/gi, "<\\/script");
+
+function buildDoc(mode: CodeMode, code: string): string {
+  if (mode === "web") return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${code}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1020;color:#e2e8f0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+#out{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+.e{color:#fca5a5}.w{color:#fde68a}.m{color:#64748b}
+</style></head><body><pre id="out"></pre><script>
+(function(){
+  var out=document.getElementById("out"), n=0;
+  function fmt(v){
+    if(typeof v==="string") return v;
+    try{ if(typeof v==="function") return String(v); return JSON.stringify(v); }catch(e){ return String(v); }
+  }
+  function add(cls,args){
+    if(++n>2000){ if(n===2001){ var s=document.createElement("div"); s.className="w"; s.textContent="… juda ko'p natija, qolgani ko'rsatilmadi"; out.appendChild(s);} return; }
+    var d=document.createElement("div"); if(cls) d.className=cls;
+    d.textContent=Array.prototype.map.call(args,fmt).join(" "); out.appendChild(d);
+  }
+  console.log=function(){add("",arguments)}; console.info=console.log;
+  console.warn=function(){add("w",arguments)};
+  console.error=function(){add("e",arguments)};
+  window.onerror=function(msg){ add("e",["❌ Xato: "+msg]); return true; };
+  window.__done=function(){ if(!n) add("m",["(natija yo'q — console.log(...) bilan chiqaring)"]); };
+})();
+</script><script>
+${safe(code)}
+</script><script>window.__done()</script></body></html>`;
+}
+
+export default function Playground({ mode, starter, storeKey, height = 320 }: { mode: CodeMode; starter: string; storeKey?: string; height?: number }) {
+  const key = storeKey ? `kn-code:${storeKey}` : "";
+  const [code, setCode] = useState(starter);
+  const [ran, setRan] = useState(starter);
+  const [run, setRun] = useState(0);
+  const ta = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!key) return;
+    try {
+      const v = localStorage.getItem(key);
+      if (v != null) {
+        setCode(v);
+        setRan(v);
+      }
+    } catch {}
+  }, [key]);
+
+  useEffect(() => {
+    if (!key) return;
+    const t = setTimeout(() => {
+      try {
+        if (code === starter) localStorage.removeItem(key);
+        else localStorage.setItem(key, code);
+      } catch {}
+    }, 400);
+    return () => clearTimeout(t);
+  }, [code, key, starter]);
+
+  const doc = useMemo(() => buildDoc(mode, ran), [mode, ran]);
+  const go = () => {
+    setRan(code);
+    setRun((r) => r + 1);
+  };
+
+  const onKey = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      go();
+      return;
+    }
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const s = el.selectionStart, en = el.selectionEnd;
+      const v = code.slice(0, s) + "  " + code.slice(en);
+      setCode(v);
+      requestAnimationFrame(() => {
+        if (ta.current) ta.current.selectionStart = ta.current.selectionEnd = s + 2;
+      });
+    }
+  };
+
+  return (
+    <div className="pg">
+      <div className="pg-bar">
+        <b>{mode === "js" ? "🧪 JavaScript maydoni" : "🧪 HTML / CSS / JS maydoni"}</b>
+        <span className="small">Kodni o'zgartiring va <kbd>Ctrl</kbd>+<kbd>Enter</kbd> bosing</span>
+        <span style={{ flex: 1 }} />
+        <button className="btn" title="AI ustoz kodingizni ko'rib, maslahat beradi" onClick={() => askAi({ text: "Kodimni tekshirib ber: xato bormi, nimani yaxshilasa bo'ladi? Tayyor yechim berma, yo'l ko'rsat.", code })}>🤖 AI tekshirsin</button>
+        <button className="btn" onClick={() => { if (code === starter || window.confirm("Kodingiz asl misolga qaytarilsinmi?")) { setCode(starter); setRan(starter); setRun((r) => r + 1); } }}>↺ Asliga qaytarish</button>
+        <button className="btn pri" onClick={go}>▶ Ishga tushirish</button>
+      </div>
+      <div className="pg-body">
+        <textarea
+          ref={ta}
+          className="pg-code"
+          value={code}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          onChange={(e) => setCode(e.target.value)}
+          onKeyDown={onKey}
+          style={{ height }}
+          aria-label="Kod"
+        />
+        <iframe
+          key={run}
+          className="pg-out"
+          title="Natija"
+          sandbox="allow-scripts"
+          srcDoc={doc}
+          style={{ height, background: mode === "web" ? "#fff" : "#0b1020" }}
+        />
+      </div>
+    </div>
+  );
+}
