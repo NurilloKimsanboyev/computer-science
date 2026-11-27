@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getStore } from "@/lib/server/store";
+import { getStaff } from "@/lib/server/auth";
+import { gate } from "@/lib/server/gate";
+import { pubOf } from "@/lib/server/tracks";
+import { dynKey } from "@/lib/trackKeys";
+import type { Block } from "@/lib/blocks";
+import BlockView from "@/components/blocks/BlockView";
+
+export const dynamic = "force-dynamic";
+
+export default async function Page({ params, searchParams }: { params: Promise<{ track: string; lesson: string }>; searchParams: Promise<{ preview?: string }> }) {
+  const { track, lesson } = await params;
+  const sp = await searchParams;
+  const store = getStore();
+  const t = await store.get("tracks", { slug: track });
+  if (!t || t.kind !== "custom") notFound();
+  const l = await store.get("lessons", { track_id: t.id, slug: lesson });
+  if (!l) notFound();
+
+  // Ustoz/administrator ishchi nusxani oldindan ko'ra oladi (?preview=1)
+  const staff = await getStaff();
+  const preview = !!staff && sp.preview === "1";
+  const shown: { title: string; module: string; blocks: Block[] } | null = preview ? { title: l.title, module: l.module ?? "", blocks: l.blocks ?? [] } : pubOf(l);
+  if (!shown || (!preview && t.status !== "published")) notFound();
+  if (!preview) await gate(dynKey(track, lesson));
+
+  const siblings = (await store.list("lessons", { eq: { track_id: t.id } }))
+    .filter((x) => pubOf(x))
+    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.created_at).localeCompare(String(b.created_at)));
+  const i = siblings.findIndex((x) => x.id === l.id);
+  const prev = i > 0 ? siblings[i - 1] : null;
+  const next = i >= 0 && i < siblings.length - 1 ? siblings[i + 1] : null;
+
+  return (
+    <div>
+      {preview && <div className="msg">👁️ Oldindan ko&apos;rish: bu ishchi nusxa ({l.status === "published" ? "e'lon qilingan" : l.status === "review" ? "tekshiruvda" : "qoralama"}). Talabalar {l.pub ? "e'lon qilingan versiyani" : "hech narsani"} ko&apos;radi.</div>}
+      <div className="crumbs">
+        <Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / <Link href={`/yonalish/${t.slug}`}>{t.title}</Link>{shown.module ? ` / ${shown.module}` : ""}
+      </div>
+      <h1>{shown.title}</h1>
+      <p className="small">
+        by {l.author_name || "—"}
+        {l.reviewed_by && !preview ? ` · Tekshirgan: ${l.reviewed_by}${l.reviewed_at ? ", " + new Date(l.reviewed_at).toLocaleDateString("uz-UZ") : ""}` : ""}
+      </p>
+      <BlockView blocks={shown.blocks} storeKey={`${t.slug}/${l.slug}`} />
+      {!preview && (
+        <div className="pager">
+          {prev ? <Link className="btn" href={dynKey(t.slug, prev.slug)}>← {pubOf(prev)!.title}</Link> : <Link className="btn" href={`/yonalish/${t.slug}`}>← {t.title}</Link>}
+          {next ? <Link className="btn pri" href={dynKey(t.slug, next.slug)}>{pubOf(next)!.title} →</Link> : <span />}
+        </div>
+      )}
+    </div>
+  );
+}

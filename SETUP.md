@@ -1,4 +1,4 @@
-# Kompyuter Akademiyasi — server va dashboard sozlash
+# BilimHub — server va dashboard sozlash
 
 Tizim: Next.js + Supabase (baza) + Vercel (hosting). Talabalar ism/telefon/PIN bilan kiradi,
 natijalar serverga yoziladi, ustoz `/dashboard` da hammasini ko'radi.
@@ -72,6 +72,48 @@ kodda `lib/packages.ts` (mavzu nomini yoki tartibini shu faylda o'zgartirasiz).
 - **📚 Darslarni ochish** → guruh → "📅 N-dars … 🔓 Ochish": o'sha mashg'ulotga bog'langan barcha mavzular ochiladi.
 - Bitta talabani bir nechta guruhga qo'shsangiz (bir xil raqam), u barcha paketlarini va topshiriqlarini ko'radi.
 - Bazani avval yaratgan bo'lsangiz: `supabase/schema.sql` ni qayta **Run** qiling (groups.package/hours, roster ko'p guruhli).
+
+## 4b. O'qituvchilar va qo'shimcha materiallar
+
+- **⚙️ Sozlamalar → Sizning F.I.Sh.** — siz qo'shgan materiallar "by [F.I.Sh.]" bo'lib chiqadi.
+- **👩‍🏫 O'qituvchilar** (faqat administrator): F.I.Sh. + telefon → parol bir marta ko'rsatiladi, o'qituvchiga shaxsan yuboring.
+  O'qituvchi `/dashboard` → "O'qituvchi" → telefon + parol bilan kiradi. U darslarni ochadi, topshiriq beradi, baholaydi va material qo'shadi;
+  sozlamalar, to'lovlar, o'qituvchilar va o'chirish — faqat administratorda. Parolni tiklash yoki "To'xtatish" uning sessiyasini darhol yopadi.
+- **🎬 Materiallar**: bo'lim → dars → Video / Matn / Havola. Video uchun YouTube (Shorts ham), Vimeo yoki Google Drive havolasi
+  (yoki YouTube'ning iframe kodi) yetarli — video serverga yuklanmaydi. Talabalar uni dars sahifasi pastida ko'radi; yopiq darsning
+  materiallari ko'rinmaydi. O'qituvchi faqat o'z materialini tahrirlaydi, administrator — hammasini.
+- Bazani avval yaratgan bo'lsangiz: `supabase/schema.sql` ni qayta **Run** qiling (teachers, contents jadvallari).
+
+## 4c. Yo'nalishlar va blokli darslar (dashboarddan)
+
+- **🧱 Yo'nalishlar** → **＋ Yangi yo'nalish**: nom, emoji, tavsif, toifa, daraja va kimga ochiqligi
+  (*guruhlarga* — ustoz "Darslarni ochish"da ochib boradi; *hammaga ochiq* — ro'yxatdan o'tmaganlar ham ko'radi).
+- Yo'nalish ichida **＋ Yangi dars** → bloklar: 📝 matn, 🎬 video, 🖼️ rasm, 💡 eslatma, ❓ test savoli, 💻 kod maydoni, 🤖 prompt laboratoriyasi, ✍️ mustaqil mashq.
+  **👁️ Oldindan ko'rish** — talaba ko'radigan ko'rinish.
+- Jarayon: **qoralama → 📤 Tekshiruvga yuborish → ✓ Tasdiqlash** (muallifdan boshqa o'qituvchi yoki administrator) → talabalarga ko'rinadi:
+  "by [muallif] · Tekshirgan: [F.I.Sh.]". E'lon qilingan darsni tahrirlasangiz, talabalar eski versiyani ko'rib turadi, yangisi qayta tekshiruvdan o'tadi.
+  Har saqlash versiyalar tarixiga yoziladi (oxirgi 30 ta), istalganini tiklash mumkin.
+- Yo'nalish katalogda (`/yonalish`) faqat **📢 Katalogga chiqarish** bosilgandan va kamida bitta dars tasdiqlangandan keyin ko'rinadi.
+- Kodda yozilgan 12 bo'lim (simulyator, Office lentasi, typing va h.k.) katalogga avtomatik qo'shilgan: ularning nomi, tavsifi, toifasini o'zgartirish mumkin,
+  darslari esa kodda qoladi — ularga video/izohni **🎬 Materiallar**dan qo'shing.
+- Bazani avval yaratgan bo'lsangiz: `supabase/schema.sql` ni qayta **Run** qiling (tracks, lessons, lesson_versions jadvallari).
+
+## 4d. Nom, yozuv va qidiruv
+
+- Platforma nomi, logotipi va shiori bitta faylda: `lib/brand.ts` (boshqa nom tanlansa — faqat shu yerni o'zgartiring).
+- Navbarda **Кир / Lot** tugmasi: butun sayt kirill yozuvida ko'rinadi (brauzerda o'giriladi; kod, havolalar,
+  inglizcha so'zlar va qisqartmalar — CPU, HTML, Excel — o'zgarmaydi). Tanlov brauzerda eslab qolinadi.
+- Qidiruv (Ctrl + K va katalogdagi qidiruv) lotin va kirillni bir xil tushunadi: "o'zgaruvchi", "ozgaruvchi", "ўзгарувчи" — bitta natija.
+- `/yonalish` — katalog: qidiruv, toifa, daraja, "faqat hammaga ochiq" filtrlari; mos darslar ham ko'rsatiladi.
+- `/yonalish/tanlash` — "Menga qaysi yo'nalish mos?": 4 savol → mos yo'nalishlar va taxminiy muddat; AI yoqilgan bo'lsa — batafsil maslahat.
+
+## 4e. Tayyor kontent to'plamlari (1-to'lqin)
+
+**🧱 Yo'nalishlar** bo'limining tepasida (faqat administrator): **📦 Tayyor kontent to'plamlari** — Python asoslari (11 dars),
+Kiberxavfsizlik asoslari (10), Excel: formulalar, tahlil va hisobotlar (10). **📥 Yuklash** → yo'nalish qoralama bo'lib,
+darslar "Tekshiruv navbati"ga tushadi (muallif: "BilimHub tahririyati (AI yordamida)"). Har bir darsni o'qing, kerak bo'lsa
+tahrirlang, **✓ Tasdiqlash** → yo'nalishni **📢 Katalogga chiqarish**. Kontent manbasi: `lib/seed/*.ts`.
+Python darslaridagi kod maydoni brauzerda Pyodide orqali ishlaydi (birinchi ochilishda ~10–20 soniya yuklanadi).
 
 ## 5. Kundalik ish
 

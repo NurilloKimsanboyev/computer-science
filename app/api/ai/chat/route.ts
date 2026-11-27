@@ -1,5 +1,5 @@
 import { getStore } from "@/lib/server/store";
-import { getStudent, isAdmin, throttle } from "@/lib/server/auth";
+import { getStaff, getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
 import { canSee, visibleKeys } from "@/lib/server/gate";
@@ -13,7 +13,7 @@ type Who = { kind: "admin" } | { kind: "student"; id: string; limit: number };
 
 async function who(): Promise<Who | string> {
   const st = await getSettings();
-  if (await isAdmin()) return { kind: "admin" };
+  if (await getStaff()) return { kind: "admin" };
   const s = await getStudent();
   if (!s) return "Kirish talab qilinadi.";
   if (s.plan === "self" && !st.self_enabled) return "Mustaqil o'qish hozircha yopiq.";

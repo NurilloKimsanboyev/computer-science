@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { officeApps } from "@/lib/office";
 
-export const metadata = { title: "Word, Excel, PowerPoint — Kompyuter Akademiyasi" };
+export const metadata = { title: "Word, Excel, PowerPoint" };
 
 export default function OfficeIndex() {
   return (

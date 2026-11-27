@@ -1,5 +1,5 @@
 import { getStore } from "@/lib/server/store";
-import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
+import { adminGuard, ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { packageById } from "@/lib/packages";
 
 const pkgOf = (b: any) => {
@@ -68,7 +68,7 @@ export async function PATCH(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const no = await adminGuard();
+    const no = await ownerGuard();
     if (no) return no;
     const id = new URL(req.url).searchParams.get("id") ?? "";
     const store = getStore();

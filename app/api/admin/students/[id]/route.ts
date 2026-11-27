@@ -1,6 +1,6 @@
 import { getStore } from "@/lib/server/store";
 import { hashPin, pinProblem } from "@/lib/server/auth";
-import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
+import { adminGuard, ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { randomInt } from "crypto";
 import { extend } from "@/lib/plans";
 
@@ -46,7 +46,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const no = await adminGuard();
+    const no = await ownerGuard();
     if (no) return no;
     const { id } = await params;
     const store = getStore();

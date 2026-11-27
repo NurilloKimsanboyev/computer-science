@@ -7,7 +7,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Shortkeylar — Kompyuter Akademiyasi" };
+export const metadata = { title: "Shortkeylar" };
 
 export default async function ShortcutsPage() {
   await gate("/shortcuts");

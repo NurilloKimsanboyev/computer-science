@@ -2,7 +2,7 @@ import Link from "next/link";
 import { progLessons } from "@/lib/programming";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Dasturlash asoslari — Kompyuter Akademiyasi" };
+export const metadata = { title: "Dasturlash asoslari" };
 
 export default function ProgrammingIndex() {
   return (

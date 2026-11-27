@@ -1,4 +1,4 @@
-# Kompyuter Akademiyasi
+# BilimHub
 
 Kompyuter savodxonligi kursi uchun interaktiv Next.js (App Router, TypeScript) web ilova.
 

@@ -1,0 +1,133 @@
+/**
+ * O'zbek lotin ⇄ kirill yozuvi.
+ *  - norm(): qidiruv uchun — kirill/lotin, katta-kichik harf va tutuq belgilaridan qat'i nazar bir xil satr.
+ *  - toCyr(): sahifani kirillda ko'rsatish uchun (inglizcha so'zlar, qisqartmalar, havolalar o'zgarmaydi).
+ */
+
+const APOS = /[‘’ʻʼ`´']/g;
+
+const C2L: Record<string, string> = {
+  а: "a", б: "b", в: "v", г: "g", ғ: "g'", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", қ: "q", л: "l", м: "m",
+  н: "n", о: "o", ў: "o'", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ҳ: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "'",
+  ы: "i", ь: "", э: "e", ю: "yu", я: "ya",
+};
+
+/** Kirill → lotin (oddiy, qidiruv uchun yetarli) */
+export function toLat(s: string): string {
+  let out = "";
+  for (const ch of s) {
+    const low = ch.toLowerCase();
+    const m = C2L[low];
+    if (m === undefined) out += ch;
+    else out += ch === low ? m : m.charAt(0).toUpperCase() + m.slice(1);
+  }
+  return out;
+}
+
+/** Qidiruv kaliti: "O‘zgaruvchi", "o'zgaruvchi", "ozgaruvchi", "Ўзгарувчи" → "ozgaruvchi" */
+export function norm(s: string): string {
+  return toLat(String(s ?? ""))
+    .toLowerCase()
+    .replace(APOS, "")
+    .replace(/[^a-z0-9\s]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Qidiruv: so'rovning har bir so'zi matnda bo'lsa — mos */
+export function matches(text: string, query: string): boolean {
+  const q = norm(query);
+  if (!q) return true;
+  const t = norm(text);
+  return q.split(" ").every((w) => t.includes(w));
+}
+
+/* ───────── Lotin → kirill ───────── */
+
+const VOWELS = "aeiouAEIOUўЎ";
+const L1: Record<string, string> = {
+  a: "а", b: "б", d: "д", e: "е", f: "ф", g: "г", h: "ҳ", i: "и", j: "ж", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п",
+  q: "қ", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", y: "й", z: "з",
+};
+const isUpper = (c: string) => c !== c.toLowerCase();
+
+/** Kirillga o'girilmaydigan keng tarqalgan nomlar */
+const KEEP = new Set(["google", "linux", "youtube", "zoom", "gmail", "figma", "python", "android", "apple", "iphone", "github", "vercel", "supabase", "ubuntu", "intel", "amd", "nvidia", "samsung", "hub", "email", "e", "ok"]);
+/** Aniq tarjimasi bor so'zlar */
+const DICT: Record<string, string> = { online: "онлайн", offline: "офлайн", internet: "интернет", kompyuter: "компьютер", telegram: "телеграм", ubuntu: "убунту" };
+
+/** So'z o'zbekcha lotinmi (inglizcha so'zlar, qisqartmalar, kod, havolalar — yo'q) */
+function uzWord(w: string): boolean {
+  if (/[0-9@/_.:#=<>{}()\\[\]]/.test(w)) return false;
+  const core = w.replace(APOS, "");
+  if (KEEP.has(core.toLowerCase())) return false;
+  if (/w/i.test(core) || /c(?!h)/i.test(core)) return false; // o'zbek lotinida yo'q harflar
+  // Qisqartmalar: CPU, HTML, DHCP (katta harf, unli yo'q yoki 3 harfgacha); O‘RTA, KURS kabi so'zlar esa o'giriladi
+  if (core.length >= 2 && core === core.toUpperCase() && /[A-Z]/.test(core) && !APOS.test(w) && (core.length <= 3 || !/[AEIOU]/.test(core))) {
+    APOS.lastIndex = 0;
+    return false;
+  }
+  APOS.lastIndex = 0;
+  if (/[a-z][A-Z]/.test(core)) return false; // BilimHub, JavaScript, iPhone
+  return /^[A-Za-z]+$/.test(core);
+}
+
+function wordToCyr(w: string): string {
+  const d = DICT[w.toLowerCase()];
+  if (d) return w[0] === w[0].toUpperCase() ? d.charAt(0).toUpperCase() + d.slice(1) : d;
+  if (!uzWord(w)) return w;
+  const allCaps = w.length > 1 && w.replace(APOS, "") === w.replace(APOS, "").toUpperCase();
+  const s = w;
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    const lc = c.toLowerCase();
+    const next = s[i + 1] ?? "";
+    const nl = next.toLowerCase();
+    const prev = out.slice(-1);
+    const up = isUpper(c);
+    const put = (cyr: string) => {
+      out += up ? (allCaps ? cyr.toUpperCase() : cyr.charAt(0).toUpperCase() + cyr.slice(1)) : cyr;
+    };
+    if ((lc === "o" || lc === "g") && next && APOS.test(next)) {
+      APOS.lastIndex = 0;
+      put(lc === "o" ? "ў" : "ғ");
+      i++;
+      continue;
+    }
+    APOS.lastIndex = 0;
+    if (APOS.test(c)) {
+      APOS.lastIndex = 0;
+      out += "ъ"; // tutuq belgisi: ma'lumot → маълумот
+      continue;
+    }
+    if (lc === "s" && nl === "h") { put("ш"); i++; continue; }
+    if (lc === "c" && nl === "h") { put("ч"); i++; continue; }
+    if (lc === "y" && nl && "aoue".includes(nl) && !(nl === "o" && APOS.test(s[i + 2] ?? ""))) {
+      APOS.lastIndex = 0;
+      put({ a: "я", o: "ё", u: "ю", e: "е" }[nl]!);
+      i++;
+      continue;
+    }
+    APOS.lastIndex = 0;
+    if (lc === "t" && nl === "s" && i > 0 && s[i + 2] && !VOWELS.includes(prev)) { put("ц"); i++; continue; }
+    if (lc === "e") {
+      const start = i === 0 || !/[a-zA-Zа-яА-ЯўғқҳЎҒҚҲ]/.test(prev);
+      put(start || VOWELS.includes(prev) ? "э" : "е");
+      continue;
+    }
+    put(L1[lc] ?? c);
+  }
+  return out;
+}
+
+/** Matnni kirillga o'giradi (so'zma-so'z, faqat o'zbekcha so'zlar) */
+export function toCyr(text: string): string {
+  return text
+    .split(/(\s+)/)
+    .map((tok) =>
+      // havola, e-mail, @username, fayl nomi — o'zgarmaydi
+      /:\/\/|^www\.|@|\.[a-z]{2,4}(\/|$)/i.test(tok) ? tok : tok.replace(/[A-Za-z][A-Za-z‘’ʻʼ'`]*[A-Za-z]|[A-Za-z]/g, (w) => wordToCyr(w)),
+    )
+    .join("");
+}

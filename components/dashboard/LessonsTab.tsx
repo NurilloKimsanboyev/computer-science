@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/account";
 import { fmtDate } from "@/lib/format";
-import { unlockSections } from "@/lib/unlockCatalog";
+import { unlockSections as staticSections } from "@/lib/unlockCatalog";
 import type { G, Overview } from "@/lib/dashboardTypes";
 import { packageById, planOf } from "@/lib/packages";
 
@@ -35,6 +35,8 @@ export default function LessonsTab({ data, reload }: { data: Overview; reload: (
     reload();
   };
 
+  // Kodda yozilgan bo'limlar + dashboardda yaratilgan (guruhlarga ochiladigan) yo'nalishlar
+  const unlockSections = [...staticSections, ...(data.track_sections ?? [])];
   const one = sel !== ALL ? targets[0] : undefined;
   const pkg = packageById(one?.package);
   const plan = one ? planOf(one.package, one.hours) : [];

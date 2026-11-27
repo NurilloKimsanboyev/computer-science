@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ os: string }> }) {
   const { os } = await params;
   const g = installBySlug(os);
-  return { title: g ? `${g.title} — Kompyuter Akademiyasi` : "Topilmadi" };
+  return { title: g ? `${g.title}` : "Topilmadi" };
 }
 
 export default async function InstallPage({ params }: { params: Promise<{ os: string }> }) {

@@ -1,12 +1,12 @@
 import { getStore } from "@/lib/server/store";
 import { extend } from "@/lib/plans";
-import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
+import { ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 
 
 /** { action: "approve" | "reject", note? } */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const no = await adminGuard();
+    const no = await ownerGuard();
     if (no) return no;
     const { id } = await params;
     const b = await readJson(req, 4000);

@@ -2,7 +2,7 @@ import Link from "next/link";
 import PromptLab from "@/components/ai/PromptLab";
 import { gate } from "@/lib/server/gate";
 
-export const metadata = { title: "Prompt laboratoriyasi — Kompyuter Akademiyasi" };
+export const metadata = { title: "Prompt laboratoriyasi" };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

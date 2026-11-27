@@ -3,7 +3,7 @@ import { packages } from "@/lib/packages";
 import { unlockSections } from "@/lib/unlockCatalog";
 import CoursePlan from "./CoursePlan";
 
-export const metadata = { title: "Kurslar va o'quv rejalar — Kompyuter Akademiyasi" };
+export const metadata = { title: "Kurslar va o'quv rejalar" };
 
 const titles: Record<string, string> = Object.fromEntries(unlockSections.flatMap((s) => s.lessons.map((l) => [l.href, l.title])));
 

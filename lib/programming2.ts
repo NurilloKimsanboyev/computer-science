@@ -363,7 +363,7 @@ console.log("O'rtacha:", ortacha);`,
 </header>
 <section>
   <h2>Men haqimda</h2>
-  <p>Men Kompyuter Akademiyasida web dasturlashni o'rganyapman.</p>
+  <p>Men BilimHub'da web dasturlashni o'rganyapman.</p>
 </section>
 <section>
   <h2>Ko'nikmalar</h2>

@@ -1,6 +1,8 @@
 import { getStore } from "@/lib/server/store";
 import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { unlockKeys } from "@/lib/unlockCatalog";
+import { isDynKey } from "@/lib/trackKeys";
+import { dynLessonExists } from "@/lib/server/tracks";
 
 /**
  * Darslarni guruh(lar) uchun ochish/yopish.
@@ -14,7 +16,8 @@ export async function POST(req: Request) {
     const groupIds: unknown = b?.group_ids;
     const keys: unknown = b?.keys;
     if (!Array.isArray(groupIds) || groupIds.length === 0 || groupIds.length > 100 || !groupIds.every((x) => typeof x === "string")) return fail("Guruh tanlanmagan.");
-    if (!Array.isArray(keys) || keys.length === 0 || keys.length > 500 || !keys.every((k) => typeof k === "string" && unlockKeys.has(k))) return fail("Noto'g'ri dars.");
+    if (!Array.isArray(keys) || keys.length === 0 || keys.length > 500 || !keys.every((k) => typeof k === "string" && (unlockKeys.has(k) || isDynKey(k)))) return fail("Noto'g'ri dars.");
+    if (b.open === true) for (const k of keys as string[]) if (isDynKey(k) && !(await dynLessonExists(k))) return fail("Dars topilmadi yoki hali e'lon qilinmagan.");
     if (typeof b?.open !== "boolean") return fail("Noto'g'ri so'rov.");
     const store = getStore();
     const now = new Date().toISOString();

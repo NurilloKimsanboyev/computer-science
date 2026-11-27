@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ app: string }> }) {
   const { app } = await params;
   const a = officeBySlug(app);
-  return { title: a ? `${a.title} qo'llanma — Kompyuter Akademiyasi` : "Topilmadi" };
+  return { title: a ? `${a.title} qo'llanma` : "Topilmadi" };
 }
 
 export default async function OfficePage({ params }: { params: Promise<{ app: string }> }) {

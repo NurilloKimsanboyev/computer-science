@@ -2,7 +2,7 @@ import Link from "next/link";
 import { securityLessons } from "@/lib/topics";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Xavfsizlik — Kompyuter Akademiyasi" };
+export const metadata = { title: "Xavfsizlik" };
 
 export default function SecurityIndex() {
   return (

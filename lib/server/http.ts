@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "./auth";
+import { getStaff, isAdmin } from "./auth";
 
 export const ok = (data: unknown = {}, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 export const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
@@ -16,9 +16,15 @@ export async function readJson(req: Request, maxBytes = 200_000): Promise<any | 
   }
 }
 
-/** Admin bo'lmasa 401 qaytaradi. */
+/** Xodim (egasi yoki o'qituvchi) bo'lmasa 401 qaytaradi. */
 export async function adminGuard(): Promise<NextResponse | null> {
-  return (await isAdmin()) ? null : fail("Ruxsat yo'q. Qaytadan kiring.", 401);
+  return (await getStaff()) ? null : fail("Ruxsat yo'q. Qaytadan kiring.", 401);
+}
+
+/** Faqat egasi uchun amallar (sozlamalar, to'lovlar, o'qituvchilar, o'chirish). */
+export async function ownerGuard(): Promise<NextResponse | null> {
+  if (await isAdmin()) return null;
+  return (await getStaff()) ? fail("Bu amal faqat administrator uchun.", 403) : fail("Ruxsat yo'q. Qaytadan kiring.", 401);
 }
 
 /** Kutilmagan xatolarni foydalanuvchiga tushunarli ko'rinishda qaytaradi. */

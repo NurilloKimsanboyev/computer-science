@@ -2,6 +2,7 @@ import { emptyProgress, Progress } from "../progressMerge";
 import { lessonHrefs } from "../lessons";
 import { quizzes } from "../quiz";
 import { typingLessons } from "../typing";
+import { isDynKey } from "../trackKeys";
 
 /**
  * Brauzerdan kelgan progress faqat TAXMINIY faollik. Shunga qaramay server uni
@@ -21,7 +22,7 @@ const SCORE_RULES: { re: RegExp; max: number }[] = [
 
 export function strictProgress(p: Progress): Progress {
   const out = emptyProgress();
-  out.visited = p.visited.filter((h) => lessonHrefs.has(h));
+  out.visited = p.visited.filter((h) => lessonHrefs.has(h) || isDynKey(h));
   for (const [k, v] of Object.entries(p.quiz)) {
     const total = quizTotal.get(k) ?? (k === "drill" ? v.total : 0);
     if (total > 0 && v.total === total && (k !== "drill" || total <= 200)) out.quiz[k] = { best: Math.min(v.best, total), total };

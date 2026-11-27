@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const q = quizById(id);
-  return { title: q ? `Quiz: ${q.title} — Kompyuter Akademiyasi` : "Topilmadi" };
+  return { title: q ? `Quiz: ${q.title}` : "Topilmadi" };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

@@ -1,5 +1,6 @@
 import { lessonSections, LessonSection } from "./lessons";
 import { quizzes } from "./quiz";
+import { isDynKey } from "./trackKeys";
 
 /** Ustoz guruhlar uchun ochib/yopib qo'yadigan barcha darslar (menyu bandlari). */
 export const unlockSections: LessonSection[] = [
@@ -17,7 +18,7 @@ export const unlockKeys = new Set(unlockSections.flatMap((s) => s.lessons.map((l
 /** Sahifa manzili qaysi dars kalitiga tegishli (null = har doim ochiq sahifa: bosh sahifa, bo'lim ro'yxatlari, login…). */
 export function lockKeyFor(path: string): string | null {
   const p = path.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  if (unlockKeys.has(p)) return p;
+  if (unlockKeys.has(p) || isDynKey(p)) return p;
   if (p.startsWith("/typing/games/")) return "/typing/games";
   return null;
 }
@@ -26,5 +27,5 @@ export function lockKeyFor(path: string): string | null {
 export function openKeysOf(g: { unlocks?: unknown } | null | undefined): string[] {
   const u = g?.unlocks;
   if (!u || typeof u !== "object" || Array.isArray(u)) return [];
-  return Object.keys(u).filter((k) => unlockKeys.has(k));
+  return Object.keys(u).filter((k) => unlockKeys.has(k) || isDynKey(k));
 }

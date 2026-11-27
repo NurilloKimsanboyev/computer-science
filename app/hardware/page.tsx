@@ -6,7 +6,7 @@ import { bootSteps, hardware } from "@/lib/hardware";
 import InternalsExplorer from "@/components/photos/InternalsExplorer";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Kompyuter qismlari — Kompyuter Akademiyasi" };
+export const metadata = { title: "Kompyuter qismlari" };
 
 export default function HardwareIndex() {
   return (

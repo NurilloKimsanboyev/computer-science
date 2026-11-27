@@ -2,7 +2,7 @@ import Link from "next/link";
 import { aiLessons } from "@/lib/aiLessons";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "AI dan samarali foydalanish — Kompyuter Akademiyasi" };
+export const metadata = { title: "AI dan samarali foydalanish" };
 
 export default function AiIndex() {
   return (

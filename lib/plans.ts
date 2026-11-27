@@ -9,6 +9,7 @@ export type Settings = {
   ai_enabled: boolean;
   ai_daily: number; // talabaga kuniga nechta AI savol
   min_seconds: number; // "Darsni tugatdim" uchun darsda kamida necha soniya bo'lish kerak
+  owner_name: string; // administrator FIO (qo'shgan materiallari "by …" bo'lib chiqadi)
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ai_enabled: true,
   ai_daily: 30,
   min_seconds: 60,
+  owner_name: "",
 };
 
 export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
@@ -40,6 +42,7 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
     ai_enabled: typeof r.ai_enabled === "boolean" ? r.ai_enabled : base.ai_enabled,
     ai_daily: int(r.ai_daily, base.ai_daily, 0, 500),
     min_seconds: int(r.min_seconds, base.min_seconds, 0, 3600),
+    owner_name: str(r.owner_name, base.owner_name, 80),
   };
 }
 

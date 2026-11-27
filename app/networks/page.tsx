@@ -2,7 +2,7 @@ import Link from "next/link";
 import { networkLessons } from "@/lib/topics2";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Kompyuter tarmoqlari — Kompyuter Akademiyasi" };
+export const metadata = { title: "Kompyuter tarmoqlari" };
 
 export default function Index() {
   return (

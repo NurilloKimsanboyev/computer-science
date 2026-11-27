@@ -2,29 +2,57 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { nav, searchIndex } from "@/lib/nav";
+import { nav, searchIndex, SearchItem } from "@/lib/nav";
+import { matches } from "@/lib/translit";
 import { allLessons, lessonHrefs } from "@/lib/lessons";
 import { lockKeyFor } from "@/lib/unlockCatalog";
-import { markVisited, replaceProgress, useProgress } from "@/lib/progress";
-import { emptyProgress } from "@/lib/progressMerge";
-import { logout, useMe } from "@/lib/account";
+import { isDynKey } from "@/lib/trackKeys";
+import { markVisited, useProgress } from "@/lib/progress";
+import { useMe } from "@/lib/account";
 import ProgressSync from "./ProgressSync";
 import AiChat from "./ai/AiChat";
+import AccountMenu from "./AccountMenu";
+import ScriptSwitch from "./ScriptSwitch";
+import { BRAND } from "@/lib/brand";
 import LessonDone from "./LessonDone";
-import { fmtDate } from "@/lib/format";
+import LessonExtras from "./LessonExtras";
 import { inScope, isLocked, refreshUnlocks, useUnlocks } from "@/lib/unlocks";
+
+/** Qidiruvga dashboardda yaratilgan yo'nalish va darslarni ham qo'shadi */
+let trackCache: SearchItem[] | null = null;
+function useTrackSearch(): SearchItem[] {
+  const [v, set] = useState<SearchItem[]>(trackCache ?? []);
+  useEffect(() => {
+    if (trackCache) return;
+    fetch("/api/tracks")
+      .then((r) => r.json())
+      .then((j) => {
+        const items: SearchItem[] = [];
+        for (const t of j.items ?? []) {
+          if (t.kind !== "custom") continue;
+          items.push({ title: t.title, sub: `Yo'nalish · ${t.category}`, href: t.href, emoji: t.emoji });
+          for (const l of t.lesson_list ?? []) items.push({ title: l.title, sub: t.title, href: l.href, emoji: t.emoji });
+        }
+        trackCache = items;
+        set(items);
+      })
+      .catch(() => undefined);
+  }, []);
+  return v;
+}
 
 function Palette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const u = useUnlocks();
+  const extra = useTrackSearch();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const items = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const pool = searchIndex.filter((s) => inScope(u, s.href.split("?")[0]));
-    const list = t ? pool.filter((s) => `${s.title} ${s.sub}`.toLowerCase().includes(t)) : pool.slice(0, 12);
+    const pool = [...searchIndex.filter((s) => inScope(u, s.href.split("?")[0])), ...extra];
+    const list = t ? pool.filter((s) => matches(`${s.title} ${s.sub}`, t)) : pool.slice(0, 12);
     return list.slice(0, 30);
-  }, [q, u]);
+  }, [q, u, extra]);
 
   const open = (href: string) => {
     if (isLocked(u, href)) return;
@@ -37,7 +65,7 @@ function Palette({ onClose }: { onClose: () => void }) {
       <div className="palette" onClick={(e) => e.stopPropagation()}>
         <input
           autoFocus
-          placeholder="Qidirish: protsessor, Ctrl + C, Excel, Windows o'rnatish…"
+          placeholder="Qidirish (lotin yoki kirill): protsessor, Excel, Python…"
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -95,7 +123,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMenu(false);
     refreshUnlocks();
-    if (lessonHrefs.has(path)) markVisited(path);
+    if (lessonHrefs.has(path) || isDynKey(path)) markVisited(path);
   }, [path]);
 
   useEffect(() => {
@@ -122,11 +150,11 @@ export default function Shell({ children }: { children: ReactNode }) {
     <div className="app">
       <aside className={`side${menu ? " open" : ""}`}>
         <Link href="/" className="brand">
-          <span className="logo">💻</span>
+          <span className="logo">{BRAND.logo}</span>
           <span>
-            Kompyuter
+            {BRAND.name}
             <br />
-            Akademiyasi
+            <small style={{ fontWeight: 500, fontSize: ".72rem", color: "var(--muted)" }}>{BRAND.tagline}</small>
           </span>
         </Link>
         <div className="sidebar-progress">
@@ -135,48 +163,10 @@ export default function Shell({ children }: { children: ReactNode }) {
             <i style={{ width: `${pct}%` }} />
           </div>
         </div>
-        <div className="account">
-          {me === undefined ? null : me ? (
-            <>
-              <div className="who">
-                <span>👤</span>
-                <div>
-                  <b>{me.name}</b>
-                  <small>{me.plan === "self" ? (u?.paid ? `Obuna: ${fmtDate(u.paid_until)} gacha` : "Mustaqil · sinov rejimi") : me.groups?.length ? me.groups.map((g) => g.name).join(", ") : me.group?.name ?? "Guruhsiz"}</small>
-                </div>
-              </div>
-              {!me.approved && me.plan !== "self" && <div className="msg" style={{ margin: "0 0 10px", fontSize: ".82rem" }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
-              <div className="row" style={{ gap: 8 }}>
-                {me.plan === "self" ? (
-                  <>
-                    <Link href="/learn" className={`btn${path === "/learn" ? " pri" : ""}`} style={{ padding: "6px 12px", fontSize: ".85rem" }}>🗺️ Mening yo'lim</Link>
-                    {!u?.paid && <Link href="/subscribe" className={`btn${path === "/subscribe" ? " pri" : ""}`} style={{ padding: "6px 12px", fontSize: ".85rem" }}>💳 Obuna</Link>}
-                  </>
-                ) : (
-                  <Link href="/assignments" className={`btn${path.startsWith("/assignments") ? " pri" : ""}`} style={{ padding: "6px 12px", fontSize: ".85rem" }}>
-                    📝 Topshiriqlar
-                  </Link>
-                )}
-                <button
-                  className="btn"
-                  style={{ padding: "6px 12px", fontSize: ".85rem" }}
-                  onClick={async () => {
-                    await logout();
-                    replaceProgress(emptyProgress());
-                    refreshUnlocks(true);
-                  }}
-                >
-                  Chiqish
-                </button>
-              </div>
-            </>
-          ) : (
-            <Link href="/login" className="btn pri" style={{ width: "100%", justifyContent: "center", textAlign: "center" }}>
-              🔑 Kirish / Ro'yxatdan o'tish
-            </Link>
-          )}
-
-        </div>
+        {me && !me.approved && me.plan !== "self" && <div className="msg" style={{ margin: "0 6px 10px", fontSize: ".82rem" }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
+        <Link href="/yonalish" className={`navhead${path.startsWith("/yonalish") ? " on" : ""}`}>
+          <span>🧭</span> Barcha yo&apos;nalishlar
+        </Link>
         {u?.who === "admin" && (
           <div className="msg" style={{ margin: "0 6px 10px", fontSize: ".8rem" }}>
             👁️ <b>Ustoz rejimi:</b> sizga hamma darslar ochiq ko'rinadi. Talabalarga faqat siz ochgan darslar ochiq.
@@ -243,12 +233,15 @@ export default function Shell({ children }: { children: ReactNode }) {
               <kbd>K</kbd>
             </span>
           </button>
-          <button className="iconbtn" onClick={toggle} aria-label="Mavzu">
+          <ScriptSwitch />
+          <button className="iconbtn" onClick={toggle} aria-label="Kun / tun rejimi" title="Kun / tun rejimi">
             {theme === "dark" ? "☀️" : "🌙"}
           </button>
+          <AccountMenu me={me} u={u} />
         </div>
         <main>
           {children}
+          <LessonExtras />
           <LessonDone />
         </main>
       </div>

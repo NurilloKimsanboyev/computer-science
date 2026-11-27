@@ -1,5 +1,6 @@
 import { getStore, storeMode } from "@/lib/server/store";
-import { isAdmin } from "@/lib/server/auth";
+import { getStaff, isAdmin } from "@/lib/server/auth";
+import { groupTrackSections } from "@/lib/server/tracks";
 import { adminGuard, ok, serverError } from "@/lib/server/http";
 import { sanitizeProgress } from "@/lib/progressMerge";
 
@@ -30,6 +31,8 @@ export async function GET() {
     return ok({
       mode: storeMode(),
       admin: await isAdmin(),
+      staff: await getStaff(),
+      track_sections: await groupTrackSections(),
       groups,
       students: students.map(({ pin_hash, fail_count, lock_level, sv, ...s }) => ({
         ...s,

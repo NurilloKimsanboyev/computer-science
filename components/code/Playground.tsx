@@ -6,7 +6,35 @@ import { askAi } from "@/components/ai/AiChat";
 /** Foydalanuvchi kodi </script> bilan sahifani "buzmasligi" uchun */
 const safe = (code: string) => code.replace(/<\/script/gi, "<\\/script");
 
+/** Python: Pyodide (brauzerda ishlaydigan Python) CDN'dan yuklanadi — serverga yuk yo'q */
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+function buildPy(code: string): string {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0b1020;color:#e2e8f0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+#out{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+.e{color:#fca5a5}.m{color:#64748b}
+</style></head><body><pre id="out"><span class="m">Python yuklanmoqda… (birinchi marta 10–20 soniya)</span></pre>
+<script src="${PYODIDE}pyodide.js"></script>
+<script>
+(async function(){
+  var out=document.getElementById("out"), first=true, n=0;
+  function add(t,cls){ if(first){out.textContent="";first=false;} if(++n>3000) return; var s=document.createElement("span"); if(cls) s.className=cls; s.textContent=t+"\\n"; out.appendChild(s); }
+  try{
+    var py=await loadPyodide({indexURL:"${PYODIDE}"});
+    py.setStdout({batched:function(t){add(t)}});
+    py.setStderr({batched:function(t){add(t,"e")}});
+    await py.runPythonAsync(document.getElementById("src").textContent);
+    if(first) add("(natija yo'q — print(...) bilan chiqaring)","m");
+  }catch(e){
+    var msg=String(e && e.message || e); var lines=msg.trim().split("\\n");
+    add("❌ Xato: "+lines[lines.length-1],"e");
+  }
+})();
+</script><script type="text/plain" id="src">${code.replace(/<\/script/gi, "<\\/script")}</script></body></html>`;
+}
+
 function buildDoc(mode: CodeMode, code: string): string {
+  if (mode === "py") return buildPy(code);
   if (mode === "web") return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${code}</body></html>`;
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 body{margin:0;background:#0b1020;color:#e2e8f0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
@@ -91,7 +119,7 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
   return (
     <div className="pg">
       <div className="pg-bar">
-        <b>{mode === "js" ? "🧪 JavaScript maydoni" : "🧪 HTML / CSS / JS maydoni"}</b>
+        <b>{mode === "js" ? "🧪 JavaScript maydoni" : mode === "py" ? "🐍 Python maydoni" : "🧪 HTML / CSS / JS maydoni"}</b>
         <span className="small">Kodni o'zgartiring va <kbd>Ctrl</kbd>+<kbd>Enter</kbd> bosing</span>
         <span style={{ flex: 1 }} />
         <button className="btn" title="AI ustoz kodingizni ko'rib, maslahat beradi" onClick={() => askAi({ text: "Kodimni tekshirib ber: xato bormi, nimani yaxshilasa bo'ladi? Tayyor yechim berma, yo'l ko'rsat.", code })}>🤖 AI tekshirsin</button>

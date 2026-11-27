@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { installGuides } from "@/lib/install";
 
-export const metadata = { title: "OS o'rnatish — Kompyuter Akademiyasi" };
+export const metadata = { title: "OS o'rnatish" };
 
 export default function InstallIndex() {
   return (

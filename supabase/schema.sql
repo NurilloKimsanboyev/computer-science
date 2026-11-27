@@ -144,6 +144,89 @@ create unique index if not exists roster_group_phone on roster(group_id, phone);
 alter table groups add column if not exists package text;
 alter table groups add column if not exists hours int not null default 24;
 
+/* ───────── v6: o'qituvchilar va qo'shimcha materiallar (video, matn, havola) ───────── */
+create table if not exists teachers (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  phone       text not null unique,
+  pass_hash   text not null,
+  active      boolean not null default true,
+  sv          int not null default 0,
+  created_at  timestamptz not null default now()
+);
+-- Bo'lim yoki darsga qo'shilgan materiallar. Video serverga yuklanmaydi: faqat YouTube/Vimeo/Drive havolasi saqlanadi.
+create table if not exists contents (
+  id          uuid primary key default gen_random_uuid(),
+  key         text not null,                 -- dars yoki bo'lim manzili, masalan /hardware/cpu yoki /hardware
+  kind        text not null check (kind in ('video','note','link')),
+  title       text not null default '',
+  body        text not null default '',
+  url         text not null default '',
+  author_id   text not null,
+  author_name text not null,
+  published   boolean not null default true,
+  sort        int not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz
+);
+create index if not exists contents_key on contents(key);
+alter table teachers enable row level security;
+alter table contents enable row level security;
+
+/* ───────── v7: yo'nalishlar katalogi va blokli darslar (dashboarddan tahrirlanadi) ───────── */
+create table if not exists tracks (
+  id          uuid primary key default gen_random_uuid(),
+  slug        text not null unique,
+  kind        text not null default 'custom' check (kind in ('builtin','custom')),
+  title       text not null,
+  emoji       text not null default '📘',
+  summary     text not null default '',
+  category    text not null default '',
+  level       text not null default 'boshlang''ich',
+  access      text not null default 'group' check (access in ('open','group')),
+  status      text not null default 'draft' check (status in ('draft','published')),
+  author_id   text not null default '',
+  author_name text not null default '',
+  sort        int not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz
+);
+create table if not exists lessons (
+  id          uuid primary key default gen_random_uuid(),
+  track_id    uuid not null references tracks(id) on delete cascade,
+  slug        text not null,
+  title       text not null,
+  module      text not null default '',
+  sort        int not null default 0,
+  blocks      jsonb not null default '[]'::jsonb,   -- ishchi nusxa
+  pub         jsonb,                                 -- e'lon qilingan nusxa {title, module, blocks}
+  status      text not null default 'draft' check (status in ('draft','review','published')),
+  review_note text not null default '',
+  author_id   text not null default '',
+  author_name text not null default '',
+  reviewed_by text not null default '',
+  reviewed_at timestamptz,
+  version     int not null default 0,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz,
+  unique (track_id, slug)
+);
+create table if not exists lesson_versions (
+  id          uuid primary key default gen_random_uuid(),
+  lesson_id   uuid not null references lessons(id) on delete cascade,
+  version     int not null,
+  title       text not null,
+  module      text not null default '',
+  blocks      jsonb not null,
+  saved_by    text not null default '',
+  created_at  timestamptz not null default now()
+);
+create index if not exists lessons_track on lessons(track_id);
+create index if not exists lesson_versions_lesson on lesson_versions(lesson_id);
+alter table tracks enable row level security;
+alter table lessons enable row level security;
+alter table lesson_versions enable row level security;
+
 /* ───────── ESKI (v1) SXEMANI ALLAQACHON ISHGA TUSHIRGAN BO'LSANGIZ ─────────
    Yuqoridagi "create table if not exists" mavjud jadvallarga tegmaydi.
    Quyidagilarni alohida ishga tushiring (avval test/typing topshiriqlarini o'chiring):

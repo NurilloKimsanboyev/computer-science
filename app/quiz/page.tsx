@@ -1,7 +1,7 @@
 import Link from "next/link";
 import QuizIndex from "@/components/QuizIndex";
 
-export const metadata = { title: "Quiz va mashq — Kompyuter Akademiyasi" };
+export const metadata = { title: "Quiz va mashq" };
 
 export default function QuizPage() {
   return (

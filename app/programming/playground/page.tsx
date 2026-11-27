@@ -2,7 +2,7 @@ import Link from "next/link";
 import { gate } from "@/lib/server/gate";
 import Free from "./Free";
 
-export const metadata = { title: "Kod maydoni — Kompyuter Akademiyasi" };
+export const metadata = { title: "Kod maydoni" };
 export const dynamic = "force-dynamic";
 
 export default async function Page() {

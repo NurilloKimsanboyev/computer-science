@@ -1,7 +1,7 @@
 import { webExtra } from "./programming2";
 import type { Lesson } from "./topics";
 
-export type CodeMode = "js" | "web";
+export type CodeMode = "js" | "web" | "py";
 export type ProgLesson = Lesson & {
   /** js — natija konsolda (console.log); web — HTML/CSS/JS sahifa ko'rinishida */
   mode: CodeMode;
@@ -346,7 +346,7 @@ console.log(talabalar.includes("Vali") ? "Vali ro'yxatda bor" : "Yo'q");`,
     tips: ["Har bir ochilgan tegni yopishni unutmang va ichma-ich teglarni to'g'ri tartibda yoping."],
     mode: "web",
     starter: `<h1>Mening birinchi sahifam</h1>
-<p>Salom! Men <b>Kompyuter Akademiyasi</b>da o'qiyman.</p>
+<p>Salom! Men <b>BilimHub</b>'da o'qiyman.</p>
 
 <h2>Qiziqishlarim</h2>
 <ul>

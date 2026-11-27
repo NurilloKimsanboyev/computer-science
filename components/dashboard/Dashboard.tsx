@@ -9,8 +9,11 @@ import GroupsTab from "./GroupsTab";
 import LessonsTab from "./LessonsTab";
 import PaymentsTab from "./PaymentsTab";
 import SettingsTab from "./SettingsTab";
+import MaterialsTab from "./MaterialsTab";
+import TeachersTab from "./TeachersTab";
+import TracksTab from "./TracksTab";
 
-type Tab = "students" | "lessons" | "assignments" | "groups" | "payments" | "settings";
+type Tab = "students" | "lessons" | "tracks" | "materials" | "assignments" | "groups" | "payments" | "teachers" | "settings";
 
 export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
@@ -50,12 +53,16 @@ export default function Dashboard() {
       </div>
     );
 
+  const owner = data.staff?.role === "owner";
   const pending = data.submissions.filter((s) => s.status === "submitted" && data.assignments.some((a) => a.id === s.assignment_id)).length;
 
   return (
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
-        <h1 style={{ margin: 0 }}>🛠️ Admin paneli</h1>
+        <div>
+          <h1 style={{ margin: 0 }}>🛠️ Ustoz paneli</h1>
+          {data.staff && <span className="small">{data.staff.role === "owner" ? "Administrator" : "O'qituvchi"}: <b>{data.staff.name}</b></span>}
+        </div>
         <div className="row">
           <button className="btn" onClick={load}>🔄 Yangilash</button>
           <button className="btn" onClick={async () => { await api("/api/admin/logout", {}); setState("auth"); }}>Chiqish</button>
@@ -69,19 +76,25 @@ export default function Dashboard() {
           👥 Talabalar ({data.students.filter((s) => s.approved).length}){data.students.some((s) => !s.approved) ? ` · ⏳ ${data.students.filter((s) => !s.approved).length} ta kutmoqda` : ""}
         </button>
         <button className={`tab${tab === "lessons" ? " on" : ""}`} onClick={() => setTab("lessons")}>📚 Darslarni ochish</button>
+        <button className={`tab${tab === "tracks" ? " on" : ""}`} onClick={() => setTab("tracks")}>🧱 Yo&apos;nalishlar</button>
+        <button className={`tab${tab === "materials" ? " on" : ""}`} onClick={() => setTab("materials")}>🎬 Materiallar</button>
         <button className={`tab${tab === "assignments" ? " on" : ""}`} onClick={() => setTab("assignments")}>📝 Topshiriqlar{pending > 0 ? ` · ${pending} ta baholanmagan` : ""}</button>
         <button className={`tab${tab === "groups" ? " on" : ""}`} onClick={() => setTab("groups")}>🏷️ Guruhlar ({data.groups.length})</button>
-        {(data.students.some((s) => s.plan === "self") || data.payments.length > 0) && <button className={`tab${tab === "payments" ? " on" : ""}`} onClick={() => setTab("payments")}>
+        {owner && (data.students.some((s) => s.plan === "self") || data.payments.length > 0) && <button className={`tab${tab === "payments" ? " on" : ""}`} onClick={() => setTab("payments")}>
           💳 To'lovlar{data.payments.some((p) => p.status === "pending") ? ` · ⏳ ${data.payments.filter((p) => p.status === "pending").length}` : ""}
         </button>}
-        <button className={`tab${tab === "settings" ? " on" : ""}`} onClick={() => setTab("settings")}>⚙️ Sozlamalar</button>
+        {owner && <button className={`tab${tab === "teachers" ? " on" : ""}`} onClick={() => setTab("teachers")}>👩‍🏫 O'qituvchilar</button>}
+        {owner && <button className={`tab${tab === "settings" ? " on" : ""}`} onClick={() => setTab("settings")}>⚙️ Sozlamalar</button>}
       </div>
       {tab === "students" && <StudentsTab data={data} reload={load} />}
       {tab === "lessons" && <LessonsTab data={data} reload={load} />}
       {tab === "assignments" && <AssignmentsTab data={data} reload={load} />}
       {tab === "groups" && <GroupsTab data={data} reload={load} />}
       {tab === "payments" && <PaymentsTab data={data} reload={load} />}
-      {tab === "settings" && <SettingsTab data={data} />}
+      {tab === "settings" && owner && <SettingsTab data={data} />}
+      {tab === "materials" && <MaterialsTab data={data} />}
+      {tab === "tracks" && <TracksTab data={data} />}
+      {tab === "teachers" && owner && <TeachersTab />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { filesLessons } from "@/lib/topics2";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Fayllar va papkalar — Kompyuter Akademiyasi" };
+export const metadata = { title: "Fayllar va papkalar" };
 
 export default function Index() {
   return (

@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { getStore } from "./store";
-import { getStudent, isAdmin, StudentRow } from "./auth";
+import { getStaff, getStudent, StudentRow } from "./auth";
 import { getSettings } from "./settings";
 import { lockKeyFor, openKeysOf, unlockSections } from "@/lib/unlockCatalog";
 import { lessonSections } from "@/lib/lessons";
 import { isPaid } from "@/lib/plans";
 import { packageKeys } from "@/lib/packages";
 import { groupIdsOf } from "./membership";
+import { openTrackKeys } from "./tracks";
 
 export type Visible = {
   all: boolean;
@@ -42,8 +43,18 @@ export function selfKeys(done: Set<string>, paid: boolean, trial: boolean): stri
 }
 
 async function access(): Promise<{ v: Visible; s: StudentRow | null }> {
+  const r = await access0();
+  if (r.v.all) return r;
+  const open = await openTrackKeys();
+  if (!open.length) return r;
+  const keys = [...new Set([...r.v.keys, ...open])];
+  // Hammaga ochiq yo'nalishlar paket cheklovidan qat'i nazar ko'rinadi
+  return { ...r, v: { ...r.v, keys, scope: r.v.scope ? [...new Set([...r.v.scope, ...open])] : r.v.scope } };
+}
+
+async function access0(): Promise<{ v: Visible; s: StudentRow | null }> {
   if (process.env.PUBLIC_LESSONS === "1") return { v: { all: true, keys: [], who: "public" }, s: null };
-  if (await isAdmin()) return { v: { all: true, keys: [], who: "admin" }, s: null };
+  if (await getStaff()) return { v: { all: true, keys: [], who: "admin" }, s: null };
   const s = await getStudent();
   if (!s) return { v: { all: false, keys: [], who: "guest" }, s };
   if (s.plan === "self") {

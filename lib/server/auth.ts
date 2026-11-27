@@ -140,6 +140,31 @@ export async function startAdminSession() {
 export async function endAdminSession() {
   (await cookies()).set(A_COOKIE, "", cookieOpts(0));
 }
+/** Dashboardga kirgan xodim: egasi (ADMIN_PASSWORD) yoki o'qituvchi (o'z akkaunti). */
+export type Staff = { role: "owner" | "teacher"; id: string; name: string };
+
+export async function startTeacherSession(t: Row) {
+  (await cookies()).set(A_COOKIE, signToken({ tid: t.id, tsv: t.sv ?? 0 }, 7 * DAY), cookieOpts(7 * DAY));
+}
+
+export async function getStaff(): Promise<Staff | null> {
+  const t = readToken((await cookies()).get(A_COOKIE)?.value);
+  if (!t) return null;
+  if (t.admin === true) {
+    if (!adminPassword() || t.pf !== adminFingerprint()) return null;
+    const st = await getStore().get("settings", { id: "main" });
+    const name = typeof st?.data?.owner_name === "string" && st.data.owner_name.trim() ? st.data.owner_name.trim() : "Administrator";
+    return { role: "owner", id: "owner", name };
+  }
+  if (typeof t.tid === "string") {
+    const row = await getStore().get("teachers", { id: t.tid });
+    if (!row || row.active === false || (row.sv ?? 0) !== (t.tsv ?? 0)) return null;
+    return { role: "teacher", id: row.id, name: row.name };
+  }
+  return null;
+}
+
+/** Faqat egasi (ADMIN_PASSWORD bilan kirgan). */
 export async function isAdmin(): Promise<boolean> {
   const t = readToken((await cookies()).get(A_COOKIE)?.value);
   return !!adminPassword() && t?.admin === true && t.pf === adminFingerprint();

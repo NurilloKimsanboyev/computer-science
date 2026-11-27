@@ -5,7 +5,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Shortkey mashqi — Kompyuter Akademiyasi" };
+export const metadata = { title: "Shortkey mashqi" };
 
 export default async function Page() {
   await gate("/quiz/drill");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import Reveal from "@/components/Reveal";
 import { hardware } from "@/lib/hardware";
 import { everyShortcut } from "@/lib/shortcuts";
@@ -42,16 +43,16 @@ export default function Home() {
             </g>
           ))}
         </svg>
-        <span className="badge">Kompyuter savodxonligi kursi</span>
+        <span className="badge">{BRAND.name} · {BRAND.tagline}</span>
         <h1 style={{ marginTop: 14 }}>
-          Kompyuterni <span style={{ color: "var(--a)" }}>ko'rib</span> o'rganing
+          Kerakli yo'nalishni <span style={{ color: "var(--a)" }}>o'zbek tilida</span> o'rganing
         </h1>
         <p className="lead">
-          Interaktiv darslar, animatsiyali infografikalar va tayyor yo'riqnomalar. Qismlardan tortib Windows o'rnatishgacha — hammasi bir joyda.
+          Kompyuter savodxonligidan dasturlash va sun'iy intellektgacha: interaktiv darslar, amaliy mashqlar, testlar va AI ustoz — hammasi bir joyda.
         </p>
         <div className="row">
-          <Link href="/hardware" className="btn pri">Darsni boshlash →</Link>
-          <Link href="/shortcuts" className="btn">⌨️ Shortkeylar</Link>
+          <Link href="/yonalish" className="btn pri">🧭 Yo'nalishni tanlash →</Link>
+          <Link href="/yonalish/tanlash" className="btn">🤔 Menga qaysi yo'nalish mos?</Link>
           <Link href="/courses" className="btn">📄 Kurslar va o'quv rejalar</Link>
         </div>
       </section>
@@ -60,7 +61,7 @@ export default function Home() {
         <ProgressCard />
       </div>
 
-      <h2>Bo'limlar</h2>
+      <h2>Kompyuter va IT bo'limlari</h2>
       <div className="grid">
         {sections.map((s, i) => (
           <Reveal key={s.href}>

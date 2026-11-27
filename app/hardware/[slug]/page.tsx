@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const h = hardwareBySlug(slug);
-  return { title: h ? `${h.title} — Kompyuter Akademiyasi` : "Topilmadi" };
+  return { title: h ? `${h.title}` : "Topilmadi" };
 }
 
 export default async function HardwarePage({ params }: { params: Promise<{ slug: string }> }) {

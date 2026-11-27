@@ -45,6 +45,12 @@ export default function SettingsTab({ data }: { data: Overview }) {
 
   return (
     <div style={{ maxWidth: 760 }}>
+      <h3>👤 Administrator</h3>
+      <div className="field" style={{ maxWidth: 420 }}>
+        <label>Sizning F.I.Sh.</label>
+        <input value={s.owner_name} onChange={(e) => set("owner_name", e.target.value)} placeholder="Masalan: Kimsanboyev Nurillo" />
+        <span className="hint">Siz qo'shgan materiallar talabalarga "by …" bo'lib shu ism bilan ko'rinadi.</span>
+      </div>
       <h3>🎓 Mustaqil (pullik) o'qish</h3>
       <label className="row" style={{ gap: 8, cursor: "pointer", marginBottom: 6 }}>
         <input type="checkbox" checked={s.self_enabled} onChange={(e) => set("self_enabled", e.target.checked)} /> Yoqilgan: istalgan odam guruh ro'yxatisiz ro'yxatdan o'tib, obuna bilan o'qiy oladi

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { internetLessons } from "@/lib/topics";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Internet — Kompyuter Akademiyasi" };
+export const metadata = { title: "Internet" };
 
 export default function InternetIndex() {
   return (
