@@ -1,5 +1,5 @@
 import { ok, ownerGuard, serverError, fail } from "@/lib/server/http";
-import { tgApi, tgBot, tgEnabled, webhookSecret } from "@/lib/server/telegram";
+import { siteOrigin, tgApi, tgBot, tgEnabled, webhookSecret } from "@/lib/server/telegram";
 
 /** Holat: bot sozlanganmi, webhook qayerga ulangan */
 export async function GET() {
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (g) return g;
   try {
     if (!tgEnabled()) return fail("Avval TELEGRAM_BOT_TOKEN va TELEGRAM_BOT_USERNAME ni kiriting.");
-    const origin = process.env.SITE_URL || new URL(req.url).origin;
+    const origin = siteOrigin(new URL(req.url).origin);
     if (!origin.startsWith("https://")) return fail("Webhook faqat https manzilga ulanadi. Lokal kompyuterda TELEGRAM_POLLING=1 ishlating.");
     const url = `${origin}/api/telegram/webhook`;
     await tgApi("setWebhook", { url, secret_token: webhookSecret(), allowed_updates: ["message"], drop_pending_updates: true });

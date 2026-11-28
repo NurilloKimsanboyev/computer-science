@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { getStore } from "@/lib/server/store";
 import { throttle } from "@/lib/server/auth";
 import { fail, ipOf, ok, serverError } from "@/lib/server/http";
-import { randomHex, sha, tgBot, tgEnabled, TG_NONCE_COOKIE, TG_TTL_MS } from "@/lib/server/telegram";
+import { randomHex, sha, siteOrigin, tgBot, tgEnabled, TG_NONCE_COOKIE, TG_TTL_MS } from "@/lib/server/telegram";
 
 /** Telegram orqali kirishni boshlash: bir martalik havola + shu brauzerga bog'langan nonce */
 export async function POST(req: Request) {
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
       token,
       nonce_hash: sha(nonce),
       status: "pending",
-      origin: process.env.SITE_URL || origin,
+      origin: siteOrigin(origin),
       created_at: new Date().toISOString(),
     });
     (await cookies()).set(TG_NONCE_COOKIE, nonce, {

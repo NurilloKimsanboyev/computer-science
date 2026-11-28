@@ -26,6 +26,16 @@ export function webhookSecret(): string {
   return crypto.createHash("sha256").update("tg-webhook:" + (process.env.SESSION_SECRET || "") + tgToken()).digest("hex").slice(0, 48);
 }
 
+/** Saytning ochiq manzili: oxiridagi "/" belgilarisiz (aks holda "//api/..." bo'lib, Vercel yo'naltiradi) */
+export function siteOrigin(fallback?: string): string {
+  const v = (process.env.SITE_URL || fallback || "").trim();
+  try {
+    return new URL(v).origin;
+  } catch {
+    return v.replace(/\/+$/, "");
+  }
+}
+
 export const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 export const randomHex = (n: number) => crypto.randomBytes(n).toString("hex");
 
@@ -93,7 +103,7 @@ export async function handleUpdate(u: Update): Promise<void> {
       chat_id: chat,
       parse_mode: "HTML",
       text: "👋 Assalomu alaykum! Bu <b>BilimHub</b> rasmiy boti.\n\nSaytga kirish uchun saytdagi «Telegram orqali kirish» tugmasini bosing — bot sizni bir bosishda tizimga kiritadi.",
-      reply_markup: siteButton(process.env.SITE_URL, "🎓 BilimHub'ni ochish"),
+      reply_markup: siteButton(siteOrigin(), "🎓 BilimHub'ni ochish"),
     });
     return;
   }
