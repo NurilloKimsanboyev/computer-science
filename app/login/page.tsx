@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, homeOf, setMe, useMe } from "@/lib/account";
+import TelegramLogin from "@/components/auth/TelegramLogin";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -38,6 +39,12 @@ export default function LoginPage() {
     <div className="authbox">
       <h1>🔑 Kirish</h1>
       <p style={{ color: "var(--muted)" }}>Progressingizni saqlash va obuna kurslari uchun hisobingizga kiring.</p>
+      <TelegramLogin
+        onDone={(s) => {
+          setMe(s as any);
+          router.replace(homeOf(s as any));
+        }}
+      />
       <div className="tabs">
         <button className={`tab${tab === "login" ? " on" : ""}`} onClick={() => { setTab("login"); setErr(""); }}>Kirish</button>
         <button className={`tab${tab === "register" ? " on" : ""}`} onClick={() => { setTab("register"); setErr(""); }}>Ro'yxatdan o'tish</button>

@@ -67,6 +67,8 @@ export const nav: NavSection[] = [
     children: [
       { href: "/typing/learn", label: "Darslar (0 dan Pro gacha)", emoji: "📚" },
       { href: "/typing/test", label: "Tezlik testi", emoji: "⏱️" },
+      { href: "/typing/games/stars", label: "O'yin: Yulduz otish", emoji: "🚀" },
+      { href: "/typing/games/archer", label: "O'yin: Kamonchi", emoji: "🏹" },
       { href: "/typing/games/rain", label: "O'yin: So'z yomg'iri", emoji: "🌧️" },
       { href: "/typing/games/race", label: "O'yin: Poyga", emoji: "🏁" },
       { href: "/typing/games/blitz", label: "O'yin: Harf blitsi", emoji: "⚡" },
@@ -124,6 +126,8 @@ export const searchIndex: SearchItem[] = [
   { title: "Typing — tez yozish", sub: "Ko'r-ko'rona yozishni 0 dan o'rganing", href: "/typing", emoji: "🚀" },
   ...typingLessons.map((l) => ({ title: `Typing: ${l.title}`, sub: `${l.level} · ${l.desc}`, href: `/typing/learn/${l.id}`, emoji: "⌨️" })),
   { title: "Typing tezlik testi", sub: "WPM ni o'lchang", href: "/typing/test", emoji: "⏱️" },
+  { title: "O'yin: Yulduz otish", sub: "Harfli yulduzlarni lazer bilan uring", href: "/typing/games/stars", emoji: "🚀" },
+  { title: "O'yin: Kamonchi", sub: "Harfli sharlarni o'q bilan yoring", href: "/typing/games/archer", emoji: "🏹" },
   { title: "O'yin: So'z yomg'iri", sub: "Typing o'yini", href: "/typing/games/rain", emoji: "🌧️" },
   { title: "O'yin: Typing poygasi", sub: "Botlar bilan poyga", href: "/typing/games/race", emoji: "🏁" },
   { title: "O'yin: Harf blitsi", sub: "60 soniyalik o'yin", href: "/typing/games/blitz", emoji: "⚡" },

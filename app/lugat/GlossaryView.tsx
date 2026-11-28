@@ -1,11 +1,18 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Term } from "@/lib/glossary";
 import { matches } from "@/lib/translit";
 
 export default function GlossaryView({ items, groups }: { items: Term[]; groups: string[] }) {
   const [q, setQ] = useState("");
   const [g, setG] = useState("");
+  // Qidiruv oynasidan kelganda: /lugat?q=atama
+  useEffect(() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get("q");
+      if (v) setQ(v);
+    } catch {}
+  }, []);
   const list = useMemo(
     () => items.filter((t) => (!g || t.group === g) && (!q.trim() || matches(`${t.uz} ${t.en} ${t.ru} ${(t.avoid ?? []).join(" ")}`, q))),
     [items, q, g],

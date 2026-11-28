@@ -1,0 +1,126 @@
+import crypto from "crypto";
+import { getStore, Row } from "./store";
+
+/**
+ * Telegram orqali bir bosishda kirish (deep-link usuli).
+ *
+ *  1. Sayt bir martalik token yaratadi va brauzerga maxfiy "nonce" cookie qo'yadi.
+ *  2. Foydalanuvchi t.me/<bot>?start=login_<token> havolasini ochib «Start» ni bosadi.
+ *  3. Bot (webhook) tokenni tasdiqlaydi: Telegram ID va ism yoziladi.
+ *  4. Brauzer so'rab turadi (poll) — nonce cookie mos kelsa, sessiya ochiladi.
+ *
+ * Nonce cookie tufayli tasdiqlangan token faqat uni boshlagan brauzerda ishlaydi.
+ */
+
+export const TG_TTL_MS = 5 * 60_000;
+export const TG_NONCE_COOKIE = "kn_tg";
+
+export const tgToken = () => process.env.TELEGRAM_BOT_TOKEN?.trim() || "";
+export const tgBot = () => (process.env.TELEGRAM_BOT_USERNAME || "").trim().replace(/^@/, "");
+export const tgEnabled = () => !!tgToken() && !!tgBot();
+
+/** Webhook maxfiy kaliti: alohida berilmasa SESSION_SECRET dan hosil qilinadi */
+export function webhookSecret(): string {
+  const s = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  if (s) return s;
+  return crypto.createHash("sha256").update("tg-webhook:" + (process.env.SESSION_SECRET || "") + tgToken()).digest("hex").slice(0, 48);
+}
+
+export const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
+export const randomHex = (n: number) => crypto.randomBytes(n).toString("hex");
+
+export async function tgApi(method: string, body: Record<string, unknown>): Promise<any> {
+  const token = tgToken();
+  if (!token) throw new Error("TELEGRAM_BOT_TOKEN berilmagan");
+  const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!d.ok) throw new Error(`Telegram ${method}: ${d.description ?? r.status}`);
+  return d.result;
+}
+
+const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+
+function siteButton(origin: string | undefined, text = "🌐 Saytga qaytish") {
+  // Telegram URL tugmalari faqat ochiq (https) manzilni qabul qiladi
+  if (!origin || !/^https:\/\//.test(origin)) return undefined;
+  return { inline_keyboard: [[{ text, url: origin }]] };
+}
+
+export const expired = (row: Row) => Date.now() - new Date(String(row.created_at)).getTime() > TG_TTL_MS;
+
+type TgUser = { id: number; first_name?: string; last_name?: string; username?: string; is_bot?: boolean };
+type Update = { update_id: number; message?: { chat: { id: number; type: string }; from?: TgUser; text?: string } };
+
+/** Botga kelgan bitta yangilanishni qayta ishlaydi (webhook ham, lokal polling ham shu yerdan) */
+export async function handleUpdate(u: Update): Promise<void> {
+  const m = u.message;
+  if (!m || !m.from || m.from.is_bot || m.chat.type !== "private") return;
+  const text = (m.text ?? "").trim();
+  const chat = m.chat.id;
+  const login = /^\/start\s+login_([a-f0-9]{32})$/.exec(text);
+
+  if (login) {
+    const store = getStore();
+    const row = await store.get("tg_logins", { token: login[1] });
+    if (!row || row.status !== "pending" || expired(row)) {
+      await tgApi("sendMessage", { chat_id: chat, text: "⌛ Bu kirish havolasi eskirgan yoki ishlatilgan.\n\nSaytda «Telegram orqali kirish» tugmasini qaytadan bosing." });
+      return;
+    }
+    const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ").trim() || m.from.username || "O'quvchi";
+    await store.update("tg_logins", { token: login[1] }, {
+      status: "ok",
+      tg_id: String(m.from.id),
+      tg_name: name.slice(0, 80),
+      tg_username: m.from.username ?? null,
+      confirmed_at: new Date().toISOString(),
+    });
+    await tgApi("sendMessage", {
+      chat_id: chat,
+      parse_mode: "HTML",
+      text: `✅ <b>${esc(name)}</b>, siz BilimHub'ga kirdingiz!\n\nBrauzerga qayting — sahifa o'zi yangilanadi.\n\n<i>Agar kirishni siz boshlamagan bo'lsangiz, bu xabarga e'tibor bermang va havolani hech kimga bermang.</i>`,
+      reply_markup: siteButton(String(row.origin ?? "")),
+    });
+    return;
+  }
+
+  if (text.startsWith("/start")) {
+    await tgApi("sendMessage", {
+      chat_id: chat,
+      parse_mode: "HTML",
+      text: "👋 Assalomu alaykum! Bu <b>BilimHub</b> rasmiy boti.\n\nSaytga kirish uchun saytdagi «Telegram orqali kirish» tugmasini bosing — bot sizni bir bosishda tizimga kiritadi.",
+      reply_markup: siteButton(process.env.SITE_URL, "🎓 BilimHub'ni ochish"),
+    });
+    return;
+  }
+
+  await tgApi("sendMessage", { chat_id: chat, text: "Men faqat saytga kirishni tasdiqlayman. Saytdagi «Telegram orqali kirish» tugmasidan foydalaning." });
+}
+
+/**
+ * Lokal ishlab chiqish uchun: webhook localhost'ga kela olmaydi, shuning uchun
+ * TELEGRAM_POLLING=1 bo'lsa server yangilanishlarni o'zi so'rab oladi (getUpdates).
+ */
+const gp = globalThis as unknown as { __tgOffset?: number; __tgBusy?: Promise<void> | null };
+export async function pumpUpdates(): Promise<void> {
+  if (process.env.TELEGRAM_POLLING !== "1" || !tgToken()) return;
+  if (gp.__tgBusy) return gp.__tgBusy;
+  gp.__tgBusy = (async () => {
+    try {
+      const ups: Update[] = await tgApi("getUpdates", { offset: gp.__tgOffset ?? 0, timeout: 0, allowed_updates: ["message"] });
+      for (const u of ups) {
+        gp.__tgOffset = u.update_id + 1;
+        try { await handleUpdate(u); } catch (e) { console.error("[telegram]", e); }
+      }
+    } catch (e) {
+      console.error("[telegram polling]", e);
+    } finally {
+      gp.__tgBusy = null;
+    }
+  })();
+  return gp.__tgBusy;
+}

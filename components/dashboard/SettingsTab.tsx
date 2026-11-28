@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/account";
 import { DEFAULT_SETTINGS, fmtSum, Settings } from "@/lib/plans";
 import type { Overview } from "@/lib/dashboardTypes";
+import TelegramCard from "./TelegramCard";
 
 export default function SettingsTab({ data }: { data: Overview }) {
   const [s, setS] = useState<Settings | null>(null);
@@ -103,6 +104,7 @@ export default function SettingsTab({ data }: { data: Overview }) {
         <button className="btn pri" disabled={busy} onClick={save}>{busy ? "Saqlanmoqda…" : "Saqlash"}</button>
         <button className="btn" onClick={() => setS({ ...DEFAULT_SETTINGS, card: s.card, holder: s.holder })}>Standart qiymatlar</button>
       </div>
+      <TelegramCard />
     </div>
   );
 }

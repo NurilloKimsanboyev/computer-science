@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { nav, searchIndex, SearchItem } from "@/lib/nav";
-import { matches } from "@/lib/translit";
+import { nav, SearchItem } from "@/lib/nav";
 import { allLessons, lessonHrefs } from "@/lib/lessons";
 import { lockKeyFor } from "@/lib/unlockCatalog";
 import { isDynKey } from "@/lib/trackKeys";
@@ -13,6 +12,7 @@ import ProgressSync from "./ProgressSync";
 import AiChat from "./ai/AiChat";
 import AccountMenu from "./AccountMenu";
 import ScriptSwitch from "./ScriptSwitch";
+import CommandPalette, { rememberVisit } from "./CommandPalette";
 import { BRAND } from "@/lib/brand";
 import LessonDone from "./LessonDone";
 import LessonExtras from "./LessonExtras";
@@ -45,60 +45,6 @@ function useTrackSearch(): SearchItem[] {
   );
 }
 
-function Palette({ onClose }: { onClose: () => void }) {
-  const router = useRouter();
-  const u = useUnlocks();
-  const extra = useTrackSearch();
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
-  const items = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    const pool = [...searchIndex.filter((s) => inScope(u, s.href.split("?")[0])), ...extra];
-    const list = t ? pool.filter((s) => matches(`${s.title} ${s.sub}`, t)) : pool.slice(0, 12);
-    return list.slice(0, 30);
-  }, [q, u, extra]);
-
-  const open = (href: string) => {
-    if (isLocked(u, href)) return;
-    onClose();
-    router.push(href);
-  };
-
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="palette" onClick={(e) => e.stopPropagation()}>
-        <input
-          autoFocus
-          placeholder="Qidirish (lotin yoki kirill): protsessor, Excel, Python…"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setSel(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") onClose();
-            if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(s + 1, items.length - 1)); }
-            if (e.key === "ArrowUp") { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
-            if (e.key === "Enter" && items[sel]) open(items[sel].href);
-          }}
-        />
-        <div className="plist">
-          {items.map((it, i) => (
-            <div key={it.href + i} className={`pitem${i === sel ? " sel" : ""}${isLocked(u, it.href) ? " disabled" : ""}`} onMouseEnter={() => setSel(i)} onClick={() => open(it.href)}>
-              <span style={{ fontSize: "1.4rem" }}>{isLocked(u, it.href) ? "🔒" : it.emoji}</span>
-              <div>
-                {it.title}
-                <small>{it.sub}</small>
-              </div>
-            </div>
-          ))}
-          {items.length === 0 && <div className="pitem">Hech narsa topilmadi</div>}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
@@ -109,6 +55,7 @@ export default function Shell({ children }: { children: ReactNode }) {
   const me = useMe();
   const u = useUnlocks();
   const tracks = useTracks();
+  const trackSearch = useTrackSearch();
   // Dashboardda yaratilgan barcha e'lon qilingan yo'nalishlar (pulliklari qulf belgisi bilan)
   const customTracks = tracks;
   const lockHref = (href: string) => `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`;
@@ -132,6 +79,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     setMenu(false);
     refreshUnlocks();
     if (lessonHrefs.has(path) || isDynKey(path)) markVisited(path);
+    if (path !== "/") rememberVisit(path);
   }, [path]);
 
   useEffect(() => {
@@ -139,6 +87,13 @@ export default function Shell({ children }: { children: ReactNode }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPal((p) => !p);
+        return;
+      }
+      // "/" — tezkor qidiruv (matn kiritilayotgan joyda emas)
+      const t = e.target as HTMLElement | null;
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !(t && t.closest("input,textarea,select,[contenteditable]"))) {
+        e.preventDefault();
+        setPal(true);
       }
     };
     window.addEventListener("keydown", h);
@@ -156,6 +111,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
+      <a href="#main" className="skip-link">Asosiy mazmunga o&apos;tish</a>
       <aside className={`side${menu ? " open" : ""}`}>
         <Link href="/" className="brand">
           <span className="logo">{BRAND.logo}</span>
@@ -265,8 +221,8 @@ export default function Shell({ children }: { children: ReactNode }) {
           <button className="iconbtn menubtn" onClick={() => setMenu((m) => !m)} aria-label="Menyu">
             ☰
           </button>
-          <button className="searchbtn" onClick={() => setPal(true)}>
-            🔍 <span style={{ flex: 1, textAlign: "left" }}>Qidirish…</span>
+          <button className="searchbtn" onClick={() => setPal(true)} aria-label="Qidirish (Ctrl + K)" aria-haspopup="dialog">
+            🔍 <span style={{ flex: 1, textAlign: "left" }}>Dars, atama yoki o&apos;yin qidirish…</span>
             <span className="kbd">
               <kbd>Ctrl</kbd>
               <kbd>K</kbd>
@@ -278,7 +234,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </button>
           <AccountMenu me={me} u={u} />
         </div>
-        <main>
+        <main id="main" tabIndex={-1}>
           {children}
           <LessonExtras />
           <LessonDone />
@@ -286,7 +242,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </div>
       <ProgressSync />
       <AiChat me={me} />
-      {pal && <Palette onClose={() => setPal(false)} />}
+      {pal && <CommandPalette onClose={() => setPal(false)} extra={trackSearch} />}
     </div>
   );
 }

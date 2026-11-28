@@ -265,3 +265,36 @@ create table if not exists purchases (
   unique (student_id, track_id)
 );
 alter table purchases enable row level security;
+
+-- ============ v9: o'yinlar reytingi (kunlik / haftalik) ============
+-- Har o'quvchining har o'yin bo'yicha KUNLIK eng yaxshi natijasi. Haftalik reyting shu kunlardan yig'iladi.
+create table if not exists game_scores (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  game        text not null,
+  day         date not null,                 -- Toshkent vaqti bo'yicha sana
+  score       int  not null default 0,
+  name        text not null default '',      -- reytingda ko'rsatiladigan ism (yozilgan paytdagi)
+  updated_at  timestamptz not null default now(),
+  unique (student_id, game, day)
+);
+create index if not exists game_scores_board on game_scores (game, day, score desc);
+alter table game_scores enable row level security;
+
+-- ============ v10: Telegram orqali kirish ============
+alter table students add column if not exists tg_id text unique;
+alter table students add column if not exists tg_username text;
+create table if not exists tg_logins (
+  id            uuid primary key default gen_random_uuid(),
+  token         text not null unique,          -- havoladagi bir martalik token
+  nonce_hash    text not null,                 -- brauzer cookie'sining sha256 si
+  status        text not null default 'pending' check (status in ('pending','ok','used')),
+  tg_id         text,
+  tg_name       text,
+  tg_username   text,
+  origin        text,
+  created_at    timestamptz not null default now(),
+  confirmed_at  timestamptz
+);
+alter table tg_logins enable row level security;
+-- eski so'rovlarni vaqti-vaqti bilan tozalash:  delete from tg_logins where created_at < now() - interval '1 day';

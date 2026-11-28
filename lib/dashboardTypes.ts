@@ -70,4 +70,4 @@ export function studentTaskStats(s: S, asg: A[], subs: Sub[]) {
 
 export const isLate = (a: A, s: Sub) => !!a.due_at && Date.parse(s.first_submitted_at) > Date.parse(a.due_at);
 
-export const formatPhone = (p: string) => (p.length === 12 ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : p);
+export const formatPhone = (p: string) => (/^tg\d+$/.test(p) ? "✈️ Telegram orqali" : p.length === 12 ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : p);

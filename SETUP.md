@@ -189,3 +189,26 @@ siz **💳 To'lovlar** bo'limida pul tushganini bank ilovangizdan tekshirib **�
 - Talaba bir nechta qurilmadan kirsa, natijalar avtomatik birlashadi (eng yaxshisi saqlanadi).
 - Bepul Supabase tarifida uzoq vaqt faolsiz qolgan loyiha to'xtatilishi mumkin. Kurs davomida bu muammo bo'lmaydi,
   lekin tanaffusdan keyin dashboarddan tekshirib oling.
+
+## 4h. Telegram orqali kirish (bir bosishda)
+
+Saytdagi «Telegram orqali kirish» tugmasi → Telegram'da bot ochiladi → «Start» → sayt o'zi kiradi.
+Birinchi marta kirgan foydalanuvchiga hisob avtomatik ochiladi (telefon raqam so'ralmaydi).
+PIN bilan kirgan o'quvchi Telegram orqali kirsa, Telegram uning mavjud hisobiga bog'lanadi.
+
+1. Telegram'da **@BotFather** → `/newbot` → bot nomi (masalan `bilimhub_bot`) → token oling.
+   Tokenni chatga, GitHub'ga yoki skrinshotga qo'ymang.
+2. Supabase → SQL Editor → `supabase/schema.sql` ni qayta ishga tushiring (v10: `tg_logins`, `students.tg_id`).
+3. Vercel → Settings → Environment Variables:
+   - `TELEGRAM_BOT_TOKEN` — BotFather bergan token
+   - `TELEGRAM_BOT_USERNAME` — bot nomi, @ siz
+   - `SITE_URL` — saytning to'liq manzili (masalan `https://bilimhub.uz`)
+   - `TELEGRAM_WEBHOOK_SECRET` — ixtiyoriy (bo'sh bo'lsa SESSION_SECRET dan hosil qilinadi)
+4. Redeploy → Dashboard → **Sozlamalar** → «✈️ Telegram orqali kirish» → **Webhook'ni shu saytga ulash**.
+
+Lokal kompyuterda (localhost) webhook ishlamaydi: `.env.local` ga yuqoridagi ikki qiymat va
+`TELEGRAM_POLLING=1` ni yozing — server bot xabarlarini o'zi so'rab oladi. Lokal sinov uchun
+alohida (test) bot oching: webhook ulangan bot bilan polling ishlamaydi.
+
+Xavfsizlik: havola 5 daqiqa amal qiladi, bir marta ishlaydi va faqat tugmani bosgan brauzerda
+kirishni ochadi (maxfiy cookie). Webhook faqat to'g'ri maxfiy sarlavha bilan qabul qilinadi.

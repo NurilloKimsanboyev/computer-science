@@ -13,7 +13,7 @@ export default async function Page() {
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/typing">Typing</Link> / O'yinlar</div>
       <h1>🎮 Typing o'yinlari</h1>
-      <p style={{ color: "var(--muted)", maxWidth: 720 }}>O'ynab turib tezlik va aniqlikni oshiring. Eng yaxshi natijalar saqlanadi.</p>
+      <p className="lead">O'ynab turib tezlik va aniqlikni oshiring. Yangi boshlovchilar «Harflar» rejimidan, tajribalilar «So'zlar» rejimi va «Qiyin» darajadan boshlashsin. Eng yaxshi natijalar saqlanadi.</p>
       <GamesIndex />
     </div>
   );
