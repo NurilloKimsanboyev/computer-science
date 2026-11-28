@@ -178,7 +178,7 @@ function Devices() {
   return (
     <g>
       {lines.map((d, i) => <path key={i} d={d} className="nofill sa flow" strokeWidth="2" opacity={0.8} />)}
-      {[["☁️", 240, 40, "Internet"], ["📟", 240, 90, "Modem"], ["📡", 240, 140, "Router"], ["🔀", 120, 215, "Switch"], ["💻", 240, 215, "Kompyuter"], ["📶", 360, 215, "Access Point"], ["📱", 420, 275, "Telefon"]].map(([e, x, y, l]) => (
+      {[["☁️", 240, 40, "Internet"], ["📟", 240, 90, "Modem"], ["📡", 240, 140, "Router"], ["🔀", 120, 215, "Svitch"], ["💻", 240, 215, "Kompyuter"], ["📶", 360, 215, "Access Point"], ["📱", 420, 275, "Telefon"]].map(([e, x, y, l]) => (
         <g key={l as string}>
           <circle cx={x as number} cy={y as number} r={22} className="fp2 sl" strokeWidth="2" />
           <text x={x as number} y={(y as number) + 8} textAnchor="middle" fontSize="22">{e}</text>
@@ -192,7 +192,7 @@ function Devices() {
 }
 
 function Osi() {
-  const L = [["Ilova", "HTTP · DNS · SMTP", "fa"], ["Transport", "TCP · UDP", "fb"], ["Internet", "IP-manzil", "fc"], ["Kanal", "Ethernet · Wi-Fi · MAC", "fd"]] as const;
+  const L = [["Ilova", "HTTP · DNS · SMTP", "fa"], ["Transport", "TCP · UDP", "fb"], ["Internet", "IP manzili", "fc"], ["Kanal", "Ethernet · Wi-Fi · MAC", "fd"]] as const;
   return (
     <g>
       {L.map(([n, d, c], i) => (
@@ -325,7 +325,7 @@ function Paths() {
           <text x={c.x + 69} y={250} textAnchor="middle" fontSize="18">📘</text>
         </g>
       ))}
-      <T x={240} y={296} t="Ildiz → papkalar → fayl: manzil shunday hosil bo'ladi" s />
+      <T x={240} y={296} t="Ildiz → jildlar → fayl: manzil shunday hosil bo'ladi" s />
     </g>
   );
 }

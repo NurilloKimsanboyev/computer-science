@@ -46,7 +46,7 @@ export async function ensureBuiltinTracks(): Promise<void> {
         summary: "",
         category: BUILTIN_CAT[sec.id] ?? "Kompyuter va ofis",
         level: "boshlang'ich",
-        access: "group",
+        access: "open",
         status: "published",
         author_id: "system",
         author_name: "",
@@ -69,7 +69,10 @@ export type CatalogTrack = {
   summary: string;
   category: string;
   level: string;
-  access: "open" | "group";
+  /** open — bepul (hammaga), paid — obuna yoki alohida xarid bilan */
+  access: "open" | "paid";
+  /** alohida sotib olish narxi (so'm); 0 — faqat obuna orqali */
+  price: number;
   href: string;
   author_name: string;
   lessons: CatalogLesson[];
@@ -110,15 +113,33 @@ const base = (t: Row) => ({
   summary: (t.summary as string) ?? "",
   category: (t.category as string) || "Boshqa",
   level: (t.level as string) || "",
-  access: (t.access === "open" ? "open" : "group") as "open" | "group",
+  access: (t.access === "paid" ? "paid" : "open") as "open" | "paid",
+  price: Math.max(0, Math.round(Number(t.price) || 0)),
   author_name: (t.author_name as string) ?? "",
 });
 
 /** Hammaga ochiq (access = open) yo'nalishlardagi e'lon qilingan darslar — qisqa muddatli kesh bilan. */
 let openCache: { keys: string[]; at: number } | null = null;
+let idxCache: (AccessIndex & { at: number }) | null = null;
 export const invalidateTracks = () => {
   openCache = null;
+  idxCache = null;
 };
+
+export type PaidTrack = { id: string; slug: string; title: string; emoji: string; price: number; href: string; keys: string[] };
+export type AccessIndex = { paid: PaidTrack[]; customKeys: string[] };
+
+/** Kirish huquqi uchun: pullik yo'nalishlar va ularning dars kalitlari, hamda e'lon qilingan barcha dinamik darslar (20 s kesh). */
+export async function accessIndex(): Promise<AccessIndex> {
+  if (idxCache && Date.now() - idxCache.at < 20_000) return idxCache;
+  const cat = await catalog();
+  const paid = cat
+    .filter((t) => t.access === "paid")
+    .map((t) => ({ id: t.id, slug: t.slug, title: t.title, emoji: t.emoji, price: t.price, href: t.href, keys: t.lessons.map((l) => l.href) }));
+  const customKeys = cat.filter((t) => t.kind === "custom").flatMap((t) => t.lessons.map((l) => l.href));
+  idxCache = { paid, customKeys, at: Date.now() };
+  return idxCache;
+}
 export async function openTrackKeys(): Promise<string[]> {
   if (openCache && Date.now() - openCache.at < 20_000) return openCache.keys;
   const store = getStore();
@@ -132,10 +153,9 @@ export async function openTrackKeys(): Promise<string[]> {
   return keys;
 }
 
-/** Guruhlarga ochiladigan (access = group) e'lon qilingan darslar — "Darslarni ochish" bo'limi uchun. */
+/** Eski "Darslarni ochish" bo'limi uchun edi; v8 dan guruhlar yo'q — bo'sh ro'yxat. */
 export async function groupTrackSections(): Promise<{ id: string; label: string; emoji: string; lessons: { href: string; title: string }[] }[]> {
-  const cat = await catalog();
-  return cat.filter((t) => t.kind === "custom" && t.access === "group").map((t) => ({ id: "t:" + t.slug, label: t.title, emoji: t.emoji, lessons: t.lessons.map((l) => ({ href: l.href, title: l.title })) }));
+  return [];
 }
 
 /** Kalit haqiqiy e'lon qilingan dinamik darsmi */

@@ -51,22 +51,18 @@ export default function SettingsTab({ data }: { data: Overview }) {
         <input value={s.owner_name} onChange={(e) => set("owner_name", e.target.value)} placeholder="Masalan: Kimsanboyev Nurillo" />
         <span className="hint">Siz qo'shgan materiallar talabalarga "by …" bo'lib shu ism bilan ko'rinadi.</span>
       </div>
-      <h3>🎓 Mustaqil (pullik) o'qish</h3>
-      <label className="row" style={{ gap: 8, cursor: "pointer", marginBottom: 6 }}>
-        <input type="checkbox" checked={s.self_enabled} onChange={(e) => set("self_enabled", e.target.checked)} /> Yoqilgan: istalgan odam guruh ro'yxatisiz ro'yxatdan o'tib, obuna bilan o'qiy oladi
-      </label>
-      <p className="small" style={{ marginTop: 0 }}>O'chiq bo'lsa (hozir): faqat guruh ro'yxatidagi raqamlar kiradi; quyidagi obuna sozlamalari ishlatilmaydi.</p>
-      <h3>💳 Obuna va to'lov</h3>
+      <h3>⭐ Obuna va to'lov</h3>
+      <p className="small" style={{ marginTop: 0 }}>Asosiy darslar bepul. Maxsus kurslarni Yo'nalishlar bo'limida "⭐ Maxsus kurs" deb belgilaysiz; ular oylik obuna yoki alohida narxi bilan ochiladi.</p>
       <div className="row" style={{ alignItems: "flex-start" }}>
         <div className="field" style={{ width: 200 }}>
-          <label>Bir oy narxi (so'm)</label>
+          <label>Oylik obuna narxi (so'm)</label>
           <input type="number" min={0} value={s.price} onChange={(e) => set("price", Number(e.target.value))} />
           <span className="hint">{fmtSum(s.price)}</span>
         </div>
         <div className="field" style={{ flex: 1, minWidth: 220 }}>
           <label>Karta raqami</label>
           <input value={s.card} onChange={(e) => set("card", e.target.value)} placeholder="8600 1234 5678 9012" />
-          <span className="hint">Talabalar shu kartaga o'tkazadi (Obuna sahifasida ko'rinadi).</span>
+          <span className="hint">O'quvchilar shu kartaga o'tkazadi (Obuna sahifasida ko'rinadi).</span>
         </div>
       </div>
       <div className="row" style={{ alignItems: "flex-start" }}>
@@ -78,14 +74,6 @@ export default function SettingsTab({ data }: { data: Overview }) {
           <label>Aloqa (chek yuborish uchun)</label>
           <input value={s.contact} onChange={(e) => set("contact", e.target.value)} placeholder="@telegram" />
         </div>
-      </div>
-      <label className="row" style={{ gap: 8, cursor: "pointer", marginBottom: 6 }}>
-        <input type="checkbox" checked={s.trial} onChange={(e) => set("trial", e.target.checked)} /> Sinov: obunasiz ham har bo'limning 1-darsi ochiq
-      </label>
-      <div className="field" style={{ width: 280 }}>
-        <label>"Darsni tugatdim" uchun minimal vaqt (soniya)</label>
-        <input type="number" min={0} max={3600} value={s.min_seconds} onChange={(e) => set("min_seconds", Number(e.target.value))} />
-        <span className="hint">Mustaqil o'quvchi darsni ochgandan keyin shuncha vaqt o'tmaguncha keyingisini ocha olmaydi.</span>
       </div>
 
       <h3 style={{ marginTop: 24 }}>🤖 AI ustoz</h3>

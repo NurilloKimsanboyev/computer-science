@@ -2,39 +2,68 @@ import { getStore } from "@/lib/server/store";
 import { getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
+import { accessIndex } from "@/lib/server/tracks";
 
-const pub = (p: Record<string, any>) => ({ id: p.id, months: p.months, amount: p.amount, note: p.note, status: p.status, admin_note: p.admin_note, created_at: p.created_at, decided_at: p.decided_at ?? null });
+const pub = (p: Record<string, any>, titles: Map<string, string>) => ({
+  id: p.id,
+  kind: p.kind === "track" ? "track" : "sub",
+  track_id: p.track_id ?? null,
+  track_title: p.track_id ? titles.get(String(p.track_id)) ?? "Kurs" : null,
+  months: p.months,
+  amount: p.amount,
+  note: p.note,
+  status: p.status,
+  admin_note: p.admin_note,
+  created_at: p.created_at,
+  decided_at: p.decided_at ?? null,
+});
 
 export async function GET() {
   try {
     const s = await getStudent();
     if (!s) return fail("Kirish talab qilinadi.", 401);
-    const rows = await getStore().list("payments", { eq: { student_id: s.id }, order: "created_at", asc: false });
-    return ok({ items: rows.map(pub), paid_until: s.paid_until ?? null });
+    const [rows, idx] = await Promise.all([getStore().list("payments", { eq: { student_id: s.id }, order: "created_at", asc: false }), accessIndex()]);
+    const titles = new Map(idx.paid.map((t) => [t.id, t.title]));
+    return ok({ items: rows.map((r) => pub(r, titles)), paid_until: s.paid_until ?? null });
   } catch (e) {
     return serverError(e);
   }
 }
 
-/** Talaba: "Pul o'tkazdim" xabari. Summa server narxidan hisoblanadi; ochilishi faqat ustoz tasdig'idan keyin. */
+/**
+ * O'quvchi: "Pul o'tkazdim" xabari.
+ *  { kind: "sub", months }        — oylik obuna (barcha pullik kurslar)
+ *  { kind: "track", track }       — bitta kursni muddatsiz sotib olish (track = slug)
+ * Summa serverdagi narxdan hisoblanadi; kurs faqat administrator tasdig'idan keyin ochiladi.
+ */
 export async function POST(req: Request) {
   try {
     const s = await getStudent();
     if (!s) return fail("Kirish talab qilinadi.", 401);
-    if (s.plan !== "self") return fail("Guruh talabalari uchun to'lov kurs orqali amalga oshiriladi.", 403);
-    if (!(await getSettings()).self_enabled) return fail("Mustaqil o'qish hozircha yopiq.", 403);
-    if (!throttle("pay:" + s.id, 6, 60 * 60_000)) return fail("Juda ko'p so'rov. Keyinroq urinib ko'ring.", 429);
+    if (!throttle("pay:" + s.id, 10, 60 * 60_000)) return fail("Juda ko'p so'rov. Keyinroq urinib ko'ring.", 429);
     const b = await readJson(req, 4000);
-    const months = Math.round(Number(b?.months));
-    if (![1, 2, 3, 6, 12].includes(months)) return fail("Muddatni tanlang.");
     const note = String(b?.note ?? "").trim().slice(0, 500);
     if (note.length < 4) return fail("To'lov haqida yozing: qaysi kartadan (oxirgi 4 raqam), qachon, qancha.");
     const store = getStore();
     const pending = await store.list("payments", { eq: { student_id: s.id, status: "pending" } });
     if (pending.length >= 2) return fail("Oldingi xabaringiz hali ko'rib chiqilmoqda. Biroz kuting.", 409);
     const st = await getSettings();
-    const row = await store.insert("payments", { student_id: s.id, months, amount: st.price * months, note, status: "pending", admin_note: "", decided_at: null });
-    return ok({ payment: pub(row) });
+    const idx = await accessIndex();
+    const titles = new Map(idx.paid.map((t) => [t.id, t.title]));
+
+    if (b?.kind === "track") {
+      const t = idx.paid.find((x) => x.slug === String(b?.track ?? ""));
+      if (!t) return fail("Bu kurs sotuvda yo'q.", 404);
+      if (t.price <= 0) return fail("Bu kurs faqat oylik obuna orqali ochiladi.");
+      if (await store.get("purchases", { student_id: s.id, track_id: t.id })) return fail("Bu kurs sizda allaqachon ochiq.", 409);
+      const row = await store.insert("payments", { student_id: s.id, kind: "track", track_id: t.id, months: 0, amount: t.price, note, status: "pending", admin_note: "", decided_at: null });
+      return ok({ payment: pub(row, titles) });
+    }
+    const months = Math.round(Number(b?.months));
+    if (![1, 3, 6, 12].includes(months)) return fail("Muddatni tanlang.");
+    if (st.price <= 0) return fail("Obuna narxi hali belgilanmagan.");
+    const row = await store.insert("payments", { student_id: s.id, kind: "sub", track_id: null, months, amount: st.price * months, note, status: "pending", admin_note: "", decided_at: null });
+    return ok({ payment: pub(row, titles) });
   } catch (e) {
     return serverError(e);
   }

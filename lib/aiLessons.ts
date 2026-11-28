@@ -241,7 +241,7 @@ Kurs: AI dan samarali foydalanish`,
     facts: ["Tadqiqotlar faol takrorlash (o'zini test qilish) qayta o'qishdan ko'ra ancha samarali ekanini ko'rsatadi — AI bunga juda qulay vosita."],
     tips: ["Imtihonga tayyorlanishda: \"Menga eng ko'p adashtiriladigan 5 ta jihatni ayt\" deb so'rang."],
     warns: ["AI keltirgan maqola, kitob yoki qonun nomini tekshirmasdan ishingizga kiritmang."],
-    lab: "Men tarmoqlardagi IP-manzil va MAC-manzil farqini tushunmayapman. Menga oddiy tilda, pochta manzili misolida tushuntir, keyin bilimimni tekshirish uchun 3 ta savol ber (javoblarini hali aytma).",
+    lab: "Men tarmoqlardagi IP manzili va MAC manzili farqini tushunmayapman. Menga oddiy tilda, pochta manzili misolida tushuntir, keyin bilimimni tekshirish uchun 3 ta savol ber (javoblarini hali aytma).",
     task: "AI bergan savollarga javob yozib yuboring (laboratoriyada yangi prompt sifatida) va xatolaringizni tushuntirishni so'rang.",
   },
   {

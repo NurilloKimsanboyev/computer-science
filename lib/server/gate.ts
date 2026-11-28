@@ -1,78 +1,66 @@
 import { redirect } from "next/navigation";
 import { getStore } from "./store";
 import { getStaff, getStudent, StudentRow } from "./auth";
-import { getSettings } from "./settings";
-import { lockKeyFor, openKeysOf, unlockSections } from "@/lib/unlockCatalog";
-import { lessonSections } from "@/lib/lessons";
+import { lockKeyFor, unlockSections } from "@/lib/unlockCatalog";
 import { isPaid } from "@/lib/plans";
-import { packageKeys } from "@/lib/packages";
-import { groupIdsOf } from "./membership";
-import { openTrackKeys } from "./tracks";
-
-export type Visible = {
-  all: boolean;
-  keys: string[];
-  who: "public" | "admin" | "student" | "guest" | "self";
-  /** faqat mustaqil o'quvchi uchun */
-  paid?: boolean;
-  paid_until?: string | null;
-  done?: string[];
-  trial?: boolean;
-  /** Guruh talabasi: paketlaridagi mavzular (menyuda faqat shular ko'rsatiladi); null — cheklovsiz */
-  scope?: string[] | null;
-  groups?: string[];
-};
-
-const quizKeys = unlockSections.filter((s) => !lessonSections.some((l) => l.id === s.id)).flatMap((s) => s.lessons.map((l) => l.href));
+import { accessIndex, type PaidTrack } from "./tracks";
 
 /**
- * Mustaqil o'quvchi: har bo'lim ichida darslar KETMA-KET ochiladi
- * (oldingisini "tugatdim" qilmaguncha keyingisi yopiq). Obunasiz — faqat har bo'limning 1-darsi (sinov).
+ * Kirish modeli (v8):
+ *  - Barcha darslar bepul va hammaga ochiq — ro'yxatdan o'tmagan mehmonga ham.
+ *  - Dashboardda "Obuna bilan" (access = paid) deb belgilangan yo'nalishlar darslari faqat
+ *    faol oylik obunasi bor yoki shu kursni alohida sotib olgan o'quvchiga ochiladi.
+ *  - Ustoz va administrator hammasini ko'radi.
  */
-export function selfKeys(done: Set<string>, paid: boolean, trial: boolean): string[] {
-  const out: string[] = [];
-  for (const sec of lessonSections) {
-    sec.lessons.forEach((l, i) => {
-      const reachable = i === 0 || done.has(sec.lessons[i - 1].href) || done.has(l.href);
-      const allowed = paid || (trial && i === 0);
-      if (reachable && allowed) out.push(l.href);
-    });
-  }
-  if (paid) out.push(...quizKeys);
-  return out;
+export type Visible = {
+  all: boolean;
+  /** ochiq dars kalitlari */
+  keys: string[];
+  who: "public" | "admin" | "student" | "guest";
+  /** faol oylik obuna */
+  paid?: boolean;
+  paid_until?: string | null;
+  /** alohida sotib olingan kurslar (slug) */
+  owned?: string[];
+  /** yopiq (pullik) yo'nalishlar: menyu va qulf sahifasi uchun */
+  locked?: { slug: string; title: string; emoji: string; price: number; href: string }[];
+  /** eski mijozlar bilan moslik uchun: cheklov yo'q */
+  scope?: null;
+};
+
+const builtinKeys = unlockSections.flatMap((s) => s.lessons.map((l) => l.href));
+
+async function ownedTrackIds(s: StudentRow | null): Promise<Set<string>> {
+  if (!s) return new Set();
+  const rows = await getStore().list("purchases", { eq: { student_id: s.id } });
+  return new Set(rows.map((r) => String(r.track_id)));
 }
+
+/** Pullik yo'nalish shu o'quvchiga ochiqmi */
+export const trackOpenFor = (t: PaidTrack, sub: boolean, owned: Set<string>) => sub || owned.has(t.id);
 
 async function access(): Promise<{ v: Visible; s: StudentRow | null }> {
-  const r = await access0();
-  if (r.v.all) return r;
-  const open = await openTrackKeys();
-  if (!open.length) return r;
-  const keys = [...new Set([...r.v.keys, ...open])];
-  // Hammaga ochiq yo'nalishlar paket cheklovidan qat'i nazar ko'rinadi
-  return { ...r, v: { ...r.v, keys, scope: r.v.scope ? [...new Set([...r.v.scope, ...open])] : r.v.scope } };
-}
-
-async function access0(): Promise<{ v: Visible; s: StudentRow | null }> {
-  if (process.env.PUBLIC_LESSONS === "1") return { v: { all: true, keys: [], who: "public" }, s: null };
-  if (await getStaff()) return { v: { all: true, keys: [], who: "admin" }, s: null };
+  if (process.env.PUBLIC_LESSONS === "1") return { v: { all: true, keys: [], who: "public", scope: null }, s: null };
+  if (await getStaff()) return { v: { all: true, keys: [], who: "admin", scope: null }, s: null };
   const s = await getStudent();
-  if (!s) return { v: { all: false, keys: [], who: "guest" }, s };
-  if (s.plan === "self") {
-    if (!s.approved) return { v: { all: false, keys: [], who: "self", paid: false, done: [] }, s }; // ustoz kirishni to'xtatgan
-    const [logs, st] = await Promise.all([getStore().list("lesson_log", { eq: { student_id: s.id } }), getSettings()]);
-    if (!st.self_enabled) return { v: { all: false, keys: [], who: "self", paid: false, done: [] }, s }; // mustaqil o'qish o'chirilgan
-    const done = new Set(logs.filter((l) => l.done_at).map((l) => l.key as string));
-    const paid = isPaid(s.paid_until);
-    return { v: { all: false, keys: selfKeys(done, paid, st.trial), who: "self", paid, paid_until: s.paid_until ?? null, done: [...done], trial: st.trial }, s };
-  }
-  const ids = s.approved ? await groupIdsOf(s) : [];
-  if (!ids.length) return { v: { all: false, keys: [], who: "student" }, s };
-  const groups = (await Promise.all(ids.map((id) => getStore().get("groups", { id })))).filter(Boolean) as Record<string, any>[];
-  const keys = new Set<string>();
-  for (const g of groups) for (const k of openKeysOf(g)) keys.add(k);
-  // Paketi belgilanmagan (eski) guruh bo'lsa — menyu cheklanmaydi
-  const scope = groups.some((g) => !g.package) ? null : [...new Set(groups.flatMap((g) => packageKeys(g.package, g.hours)))];
-  return { v: { all: false, keys: [...keys], who: "student", scope, groups: groups.map((g) => g.id) }, s };
+  const [idx, owned] = await Promise.all([accessIndex(), ownedTrackIds(s)]);
+  const sub = !!s && isPaid(s.paid_until);
+  const lockedTracks = idx.paid.filter((t) => !trackOpenFor(t, sub, owned));
+  const lockedKeys = new Set(lockedTracks.flatMap((t) => t.keys));
+  const keys = [...new Set([...builtinKeys, ...idx.customKeys])].filter((k) => !lockedKeys.has(k));
+  return {
+    v: {
+      all: false,
+      keys,
+      who: s ? "student" : "guest",
+      paid: sub,
+      paid_until: s?.paid_until ?? null,
+      owned: idx.paid.filter((t) => owned.has(t.id)).map((t) => t.slug),
+      locked: lockedTracks.map((t) => ({ slug: t.slug, title: t.title, emoji: t.emoji, price: t.price, href: t.href })),
+      scope: null,
+    },
+    s,
+  };
 }
 
 export async function visibleKeys(): Promise<Visible> {
@@ -81,17 +69,10 @@ export async function visibleKeys(): Promise<Visible> {
 
 export const canSee = (v: Visible, key: string) => v.all || v.keys.includes(key);
 
-/** Dars sahifasining eng boshida chaqiriladi: yopiq bo'lsa sahifa umuman yuborilmaydi. */
+/** Dars sahifasining eng boshida chaqiriladi: yopiq (pullik) bo'lsa sahifa umuman yuborilmaydi. */
 export async function gate(path: string) {
   const key = lockKeyFor(path);
   if (!key) return;
-  const { v, s } = await access();
+  const { v } = await access();
   if (!canSee(v, key)) redirect(`/locked?l=${encodeURIComponent(key)}`);
-  // Mustaqil o'quvchi darsni birinchi marta ochgan vaqt (server soati) — "tugatdim" tekshiruvi uchun
-  if (s && v.who === "self") {
-    const store = getStore();
-    if (!(await store.get("lesson_log", { student_id: s.id, key }))) {
-      await store.insert("lesson_log", { student_id: s.id, key, opened_at: new Date().toISOString(), done_at: null }).catch(() => undefined);
-    }
-  }
 }

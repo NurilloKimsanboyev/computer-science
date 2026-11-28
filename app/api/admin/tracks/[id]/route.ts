@@ -4,7 +4,7 @@ import { fail, ok, ownerGuard, readJson, serverError } from "@/lib/server/http";
 import { invalidateTracks } from "@/lib/server/tracks";
 import { cleanTrack } from "@/lib/server/trackRules";
 
-/** Yo'nalishni tahrirlash. Kodda yozilgan bo'limlarda faqat nom, emoji, tavsif, toifa, daraja va tartib o'zgaradi. */
+/** Yo'nalishni tahrirlash. Kodda yozilgan bo'limlarda holat (e'lon) o'zgarmaydi; bepul/obuna va narx — faqat administrator. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     if (!(await getStaff())) return fail("Ruxsat yo'q. Qaytadan kiring.", 401);
@@ -14,9 +14,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!t) return fail("Yo'nalish topilmadi.", 404);
     const c = cleanTrack(await readJson(req, 10_000), true);
     if (typeof c === "string") return fail(c);
-    if (t.kind === "builtin") {
-      delete c.access; // kodda yozilgan bo'limlar guruh qulfi bilan ishlaydi
-      delete c.status;
+    if (t.kind === "builtin") delete c.status; // kodda yozilgan bo'limlar doim e'lon qilingan
+    if ((c.access !== undefined || c.price !== undefined) && (await getStaff())?.role !== "owner") {
+      return fail("Bepul/obuna va narxni faqat administrator o'zgartiradi.", 403);
     }
     const [row] = await store.update("tracks", { id }, { ...c, updated_at: new Date().toISOString() });
     invalidateTracks();

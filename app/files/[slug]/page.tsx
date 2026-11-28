@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const l = filesBySlug(slug);
   if (!l) notFound();
   return (
-    <LessonPage lesson={l} list={filesLessons} base="/files" baseLabel="Fayllar va papkalar" quizId="files">
+    <LessonPage lesson={l} list={filesLessons} base="/files" baseLabel="Fayllar va jildlar" quizId="files">
       {slug === "file-system" && <FsTable />}
       {slug === "paths" && <RootsTable />}
       {slug === "deletion" && <RecoveryOdds />}

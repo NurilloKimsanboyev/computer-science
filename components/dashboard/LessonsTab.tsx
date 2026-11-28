@@ -42,7 +42,12 @@ export default function LessonsTab({ data, reload }: { data: Overview; reload: (
   const plan = one ? planOf(one.package, one.hours) : [];
   const inPkg = new Set(plan.flatMap((s) => s.lessons));
   const title = (k: string) => unlockSections.flatMap((s) => s.lessons).find((l) => l.href === k)?.title ?? k;
-  const sections = pkg && !allTopics ? unlockSections.map((s) => ({ ...s, lessons: s.lessons.filter((l) => inPkg.has(l.href)) })).filter((s) => s.lessons.length) : unlockSections;
+  // Dashboardda yaratilgan yo'nalishlar paketga bog'liq emas — doim ko'rinadi
+  const customIds = new Set((data.track_sections ?? []).map((t) => t.id));
+  const sections =
+    pkg && !allTopics
+      ? unlockSections.map((s) => (customIds.has(s.id) ? s : { ...s, lessons: s.lessons.filter((l) => inPkg.has(l.href)) })).filter((s) => s.lessons.length)
+      : unlockSections;
   const total = sections.reduce((n, s) => n + s.lessons.length, 0);
   const openCount = sections.flatMap((s) => s.lessons).filter((l) => isOpen(l.href)).length;
 

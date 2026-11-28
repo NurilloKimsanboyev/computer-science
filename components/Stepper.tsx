@@ -16,6 +16,7 @@ export type Step = {
 export default function Stepper({ steps, autoMs = 6000 }: { steps: Step[]; autoMs?: number }) {
   const [i, setI] = useState(0);
   const [play, setPlay] = useState(false);
+  const [dir, setDir] = useState<1 | -1>(1);
   const last = steps.length - 1;
 
   useEffect(() => {
@@ -24,12 +25,19 @@ export default function Stepper({ steps, autoMs = 6000 }: { steps: Step[]; autoM
       setPlay(false);
       return;
     }
-    const t = setTimeout(() => setI((v) => Math.min(v + 1, last)), autoMs);
+    const t = setTimeout(() => {
+      setDir(1);
+      setI((v) => Math.min(v + 1, last));
+    }, autoMs);
     return () => clearTimeout(t);
   }, [play, i, last, autoMs]);
 
   const s = steps[i];
-  const go = (n: number) => setI(Math.max(0, Math.min(last, n)));
+  const go = (n: number) => {
+    const v = Math.max(0, Math.min(last, n));
+    setDir(v >= i ? 1 : -1);
+    setI(v);
+  };
 
   return (
     <div
@@ -40,11 +48,12 @@ export default function Stepper({ steps, autoMs = 6000 }: { steps: Step[]; autoM
         if (e.key === "ArrowLeft") go(i - 1);
       }}
     >
-      <div className="steplist">
+      <div className="steplist" style={{ ["--sp" as string]: i / Math.max(1, last) }}>
         {steps.map((st, n) => (
           <button
             key={n}
             className={`stepitem${n === i ? " on" : ""}${n < i ? " done" : ""}`}
+            style={{ ["--k" as string]: n }}
             onClick={() => {
               setPlay(false);
               go(n);
@@ -59,7 +68,8 @@ export default function Stepper({ steps, autoMs = 6000 }: { steps: Step[]; autoM
         <div className="progress">
           <i style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
         </div>
-        <div className="stepbody" key={i}>
+        {play && i < last && <div className="autobar" key={`a${i}`} style={{ animationDuration: `${autoMs}ms` }} />}
+        <div className={`stepbody ${dir > 0 ? "from-r" : "from-l"}`} key={i}>
           <span className="badge">
             {i + 1} / {steps.length}
           </span>

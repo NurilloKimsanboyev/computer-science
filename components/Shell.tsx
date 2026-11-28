@@ -18,27 +18,31 @@ import LessonDone from "./LessonDone";
 import LessonExtras from "./LessonExtras";
 import { inScope, isLocked, refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 
-/** Qidiruvga dashboardda yaratilgan yo'nalish va darslarni ham qo'shadi */
-let trackCache: SearchItem[] | null = null;
-function useTrackSearch(): SearchItem[] {
-  const [v, set] = useState<SearchItem[]>(trackCache ?? []);
+/** Dashboardda yaratilgan yo'nalishlar (menyu va qidiruv uchun) */
+type TrackItem = { slug: string; kind: string; title: string; emoji: string; category: string; href: string; access: "open" | "paid"; price?: number; lesson_list: { title: string; href: string }[] };
+let trackCache: TrackItem[] | null = null;
+let trackAt = 0;
+function useTracks(): TrackItem[] {
+  const [v, set] = useState<TrackItem[]>(trackCache ?? []);
   useEffect(() => {
-    if (trackCache) return;
-    fetch("/api/tracks")
+    if (trackCache && Date.now() - trackAt < 60_000) return;
+    fetch("/api/tracks", { cache: "no-store" })
       .then((r) => r.json())
       .then((j) => {
-        const items: SearchItem[] = [];
-        for (const t of j.items ?? []) {
-          if (t.kind !== "custom") continue;
-          items.push({ title: t.title, sub: `Yo'nalish · ${t.category}`, href: t.href, emoji: t.emoji });
-          for (const l of t.lesson_list ?? []) items.push({ title: l.title, sub: t.title, href: l.href, emoji: t.emoji });
-        }
-        trackCache = items;
-        set(items);
+        trackCache = (j.items ?? []).filter((t: TrackItem) => t.kind === "custom");
+        trackAt = Date.now();
+        set(trackCache!);
       })
       .catch(() => undefined);
   }, []);
   return v;
+}
+function useTrackSearch(): SearchItem[] {
+  const tracks = useTracks();
+  return useMemo(
+    () => tracks.flatMap((t) => [{ title: t.title, sub: `Yo'nalish · ${t.category}`, href: t.href, emoji: t.emoji }, ...t.lesson_list.map((l) => ({ title: l.title, sub: t.title, href: l.href, emoji: t.emoji }))]),
+    [tracks],
+  );
 }
 
 function Palette({ onClose }: { onClose: () => void }) {
@@ -100,10 +104,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [menu, setMenu] = useState(false);
   const [exp, setExp] = useState<Record<string, boolean>>({});
   const [pal, setPal] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
   const progress = useProgress();
   const me = useMe();
   const u = useUnlocks();
+  const tracks = useTracks();
+  // Dashboardda yaratilgan barcha e'lon qilingan yo'nalishlar (pulliklari qulf belgisi bilan)
+  const customTracks = tracks;
+  const lockHref = (href: string) => `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`;
   const seen = new Set(progress.visited);
   const openLessons = allLessons.filter((l) => inScope(u, l.href) && !isLocked(u, l.href));
   const doneCount = openLessons.filter((l) => seen.has(l.href)).length;
@@ -116,7 +124,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      setTheme(document.documentElement.dataset.theme || "dark");
+      setTheme(document.documentElement.dataset.theme || "light");
     } catch {}
   }, []);
 
@@ -167,10 +175,13 @@ export default function Shell({ children }: { children: ReactNode }) {
         <Link href="/yonalish" className={`navhead${path.startsWith("/yonalish") ? " on" : ""}`}>
           <span>🧭</span> Barcha yo&apos;nalishlar
         </Link>
+        <Link href="/lugat" className={`navhead${path.startsWith("/lugat") ? " on" : ""}`}>
+          <span>📖</span> AKT atamalari
+        </Link>
         {u?.who === "admin" && (
           <div className="msg" style={{ margin: "0 6px 10px", fontSize: ".8rem" }}>
-            👁️ <b>Ustoz rejimi:</b> sizga hamma darslar ochiq ko'rinadi. Talabalarga faqat siz ochgan darslar ochiq.
-            Talaba ko'rinishini tekshirish uchun inkognito oynada talaba sifatida kiring.
+            👁️ <b>Ustoz rejimi:</b> sizga hamma darslar ochiq. O'quvchilarga ⭐ obuna kurslari yopiq ko'rinadi —
+            tekshirish uchun inkognito oynada oching.
           </div>
         )}
         {nav.map((s0) => {
@@ -187,9 +198,9 @@ export default function Shell({ children }: { children: ReactNode }) {
           return (
             <div className="navsec" key={s.href}>
               {!anyOpen ? (
-                <span className="navhead disabled" aria-disabled="true" title="Ustoz bu bo'limni hali ochmagan">
-                  <span>🔒</span> {s.label}
-                </span>
+                <Link href={lockHref(s.href)} className="navhead locked" title="Obuna bilan ochiladi">
+                  <span>🔒</span> {s.label} <span className="nav-star">⭐</span>
+                </Link>
               ) : headLocked ? (
                 <button type="button" className={`navhead navbtn${on ? " on" : ""}`} onClick={() => setExp((x) => ({ ...x, [s.href]: !expanded }))}>
                   <span>{s.emoji}</span> {s.label} <span className="nav-check">{expanded ? "▾" : "▸"}</span>
@@ -204,9 +215,9 @@ export default function Shell({ children }: { children: ReactNode }) {
                 expanded &&
                 s.children.map((c) =>
                   isLocked(u, c.href) ? (
-                    <span key={c.href} className="navlink disabled" aria-disabled="true" title="Ustoz bu darsni hali ochmagan">
+                    <Link key={c.href} href={lockHref(c.href)} className="navlink locked" title="Obuna bilan ochiladi">
                       🔒 {c.label}
-                    </span>
+                    </Link>
                   ) : (
                     <Link key={c.href} href={c.href} className={`navlink${path === c.href ? " on" : ""}`}>
                       {c.emoji} {c.label}
@@ -217,7 +228,35 @@ export default function Shell({ children }: { children: ReactNode }) {
             </div>
           );
         })}
+        {customTracks.map((t) => {
+          const on = path.startsWith(t.href);
+          const open = on || !!exp[t.href];
+          return (
+            <div className="navsec" key={t.slug}>
+              <button type="button" className={`navhead navbtn${on ? " on" : ""}`} onClick={() => setExp((x) => ({ ...x, [t.href]: !open }))}>
+                <span>{t.emoji}</span> {t.title} {t.access === "paid" && <span className="nav-star" title="Obuna bilan">⭐</span>}<span className="nav-check">{open ? "▾" : "▸"}</span>
+              </button>
+              {open && (
+                <>
+                  <Link href={t.href} className={`navlink${path === t.href ? " on" : ""}`}>📋 Yo&apos;nalish sahifasi</Link>
+                  {t.lesson_list.map((l) =>
+                    isLocked(u, l.href) ? (
+                      <Link key={l.href} href={lockHref(l.href)} className="navlink locked" title="Obuna bilan ochiladi">🔒 {l.title}</Link>
+                    ) : (
+                      <Link key={l.href} href={l.href} className={`navlink${path === l.href ? " on" : ""}`}>
+                        {l.title}
+                        {seen.has(l.href) && <span className="nav-check"> ✓</span>}
+                      </Link>
+                    ),
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
         <p style={{ color: "var(--muted)", fontSize: ".78rem", padding: "10px 10px 0" }}>
+          <Link href="/subscribe">⭐ Obuna va maxsus kurslar</Link>
+          <br />
           <Link href="/courses">📄 Kurslar va o'quv rejalar</Link>
         </p>
       </aside>

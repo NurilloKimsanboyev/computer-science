@@ -25,6 +25,12 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
   }, [open]);
 
   if (me === undefined) return <span style={{ width: 40 }} />;
+  if (!me && u?.who === "admin")
+    return (
+      <Link href="/dashboard" className="btn pri acct-login">
+        🛠️ <span className="acct-label">Ustoz paneli</span>
+      </Link>
+    );
   if (!me)
     return (
       <Link href="/login" className="btn pri acct-login">
@@ -32,7 +38,7 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
       </Link>
     );
 
-  const sub = me.plan === "self" ? (u?.paid ? `Obuna: ${fmtDate(u.paid_until)} gacha` : "Mustaqil · sinov rejimi") : me.groups?.length ? me.groups.map((g) => g.name).join(", ") : me.group?.name ?? "Guruhsiz";
+  const sub = u?.paid ? `⭐ Obuna: ${fmtDate(u.paid_until)} gacha` : u?.owned?.length ? `⭐ ${u.owned.length} ta kurs sotib olingan` : "Bepul hisob";
   const first = me.name.split(" ")[0];
   return (
     <div className="acct" ref={box}>
@@ -45,15 +51,8 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
             <b>{me.name}</b>
             <div className="small">{sub}</div>
           </div>
-          {!me.approved && me.plan !== "self" && <div className="msg" style={{ margin: "0 0 8px", fontSize: ".82rem" }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
-          {me.plan === "self" ? (
-            <>
-              <Link href="/learn" className="acct-item">🗺️ Mening yo&apos;lim</Link>
-              {!u?.paid && <Link href="/subscribe" className="acct-item">💳 Obuna</Link>}
-            </>
-          ) : (
-            <Link href="/assignments" className="acct-item">📝 Topshiriqlar</Link>
-          )}
+          <Link href="/subscribe" className="acct-item">⭐ {u?.paid ? "Obunam" : "Obuna va maxsus kurslar"}</Link>
+          {me.plan !== "self" && <Link href="/assignments" className="acct-item">📝 Topshiriqlar</Link>}
           <Link href="/yonalish" className="acct-item">🧭 Barcha yo&apos;nalishlar</Link>
           <button
             className="acct-item"

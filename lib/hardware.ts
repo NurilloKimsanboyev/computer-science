@@ -46,11 +46,11 @@ export const hardware: HW[] = [
       "Asosiy ishlab chiqaruvchilar: Intel, AMD (kompyuter), Apple, Qualcomm (mobil/noutbuk).",
       "Yadro soni ko'p bo'lishi har doim tezroq degani emas — dastur ko'p yadrodan foydalanishi kerak.",
     ],
-    tips: ["Protsessorni almashtirishdan oldin anakart soketi (LGA1700, AM5 va h.k.) mosligini tekshiring.", "Termopasta har 2–3 yilda yangilanadi."],
+    tips: ["Protsessorni almashtirishdan oldin ona platasi soketi (LGA1700, AM5 va h.k.) mosligini tekshiring.", "Termopasta har 2–3 yilda yangilanadi."],
   },
   {
     slug: "ram",
-    title: "Operativ xotira (RAM)",
+    title: "Tezkor xotira (RAM)",
     emoji: "⚡",
     tagline: "Hozir ishlayotgan dasturlar uchun tez vaqtinchalik xotira",
     what:
@@ -63,9 +63,9 @@ export const hardware: HW[] = [
     parts: [
       { name: "DRAM chiplari", desc: "Har bir chip milliardlab kondensator-tranzistor juftligidan iborat; har biri 1 bit saqlaydi." },
       { name: "PCB plata", desc: "Chiplarni bog'lovchi ko'p qatlamli bosma plata." },
-      { name: "Oltin kontaktlar", desc: "Anakart slotiga ulanadigan joy. Chang bo'lsa, tozalanadi." },
+      { name: "Oltin kontaktlar", desc: "Ona platasi slotiga ulanadigan joy. Chang bo'lsa, tozalanadi." },
       { name: "Kalit (Notch)", desc: "DDR4 va DDR5 ni adashtirmaslik uchun joylashuvi farq qiladigan kesik." },
-      { name: "SPD chip", desc: "Tezlik va taymingni anakartga bildirib turuvchi kichik chip." },
+      { name: "SPD chip", desc: "Tezlik va taymingni ona platasiga bildirib turuvchi kichik chip." },
       { name: "Radiator", desc: "Tezkor modullarda issiqlikni tarqatuvchi metall qoplama." },
     ],
     specs: [
@@ -82,11 +82,11 @@ export const hardware: HW[] = [
   },
   {
     slug: "motherboard",
-    title: "Anakart (Motherboard)",
+    title: "Ona platasi (motherboard)",
     emoji: "🧩",
     tagline: "Hamma qismlarni birlashtiruvchi asosiy plata",
     what:
-      "Anakart — protsessor, RAM, video karta, disklar va boshqa qurilmalar ulanadigan asosiy plata. U qismlarga quvvat tarqatadi va ular o'rtasida ma'lumot almashinuvini ta'minlaydi.",
+      "Ona platasi — protsessor, RAM, videokarta, disklar va boshqa qurilmalar ulanadigan asosiy plata. U qismlarga quvvat tarqatadi va ular o'rtasida ma'lumot almashinuvini ta'minlaydi.",
     how: [
       "PSU dan kelgan elektr VRM orqali kerakli kuchlanishlarga aylantiriladi.",
       "Protsessor, RAM va chipset mis izlar (traces) orqali o'zaro bog'lanadi.",
@@ -98,7 +98,7 @@ export const hardware: HW[] = [
       { name: "RAM slotlari", desc: "Odatda 2 yoki 4 ta DIMM slot." },
       { name: "Chipset", desc: "Qurilmalarni boshqaruvchi mantiqiy chip (Z790, B650 va h.k.)." },
       { name: "VRM", desc: "Protsessorga barqaror kuchlanish beruvchi quvvat bloki." },
-      { name: "PCIe slotlari", desc: "Video karta, tarmoq karta, ovoz karta uchun kengaytirish slotlari." },
+      { name: "PCIe slotlari", desc: "Videokarta, tarmoq karta, tovush karta uchun kengaytirish slotlari." },
       { name: "M.2 va SATA", desc: "M.2 — tezkor NVMe SSD uchun; SATA — HDD va 2.5\" SSD uchun." },
       { name: "BIOS/UEFI chipi va CMOS batareya", desc: "Sozlamalar va vaqtni saqlaydi (CR2032 batareya)." },
       { name: "I/O panel", desc: "Orqa tarafdagi USB, HDMI, tarmoq, audio portlari." },
@@ -109,12 +109,12 @@ export const hardware: HW[] = [
       { k: "RAM slot", v: "2 – 4 (DDR4/DDR5)" },
       { k: "Kengaytirish", v: "PCIe x16, x4, x1; M.2" },
     ],
-    facts: ["Anakart o'lchami korpusga mos bo'lishi shart.", "CMOS batareya tugasa, soat va BIOS sozlamalari yo'qoladi."],
+    facts: ["Ona platasi o'lchami korpusga mos bo'lishi shart.", "CMOS batareya tugasa, soat va BIOS sozlamalari yo'qoladi."],
     tips: ["Qismlarni almashtirishdan oldin kompyuterni o'chirib, kabelni uzing va statik zaryaddan saqlaning."],
   },
   {
     slug: "gpu",
-    title: "Video karta (GPU)",
+    title: "Videokarta (GPU)",
     emoji: "🎮",
     tagline: "Tasvir, o'yin va grafik hisob-kitoblar uchun ixtisoslashgan protsessor",
     what:
@@ -129,7 +129,7 @@ export const hardware: HW[] = [
       { name: "GPU chip", desc: "Asosiy hisoblash qismi — minglab CUDA/Stream yadrolari." },
       { name: "VRAM", desc: "Video xotira (GDDR6/GDDR7): tekstura va kadrlar saqlanadi." },
       { name: "Sovutish tizimi", desc: "Radiator, issiqlik quvurlari va 2–3 ta fan." },
-      { name: "PCIe x16 kontakt", desc: "Anakartga ulanish va ma'lumot almashish interfeysi." },
+      { name: "PCIe x16 kontakt", desc: "Ona platasiga ulanish va ma'lumot almashish interfeysi." },
       { name: "Qo'shimcha quvvat ulagichi", desc: "6/8-pin yoki 12VHPWR — kuchli kartalar uchun alohida quvvat." },
       { name: "Video chiqishlar", desc: "HDMI, DisplayPort — monitor ulash uchun." },
     ],
@@ -139,8 +139,8 @@ export const hardware: HW[] = [
       { k: "Interfeys", v: "PCIe 4.0 / 5.0 x16" },
       { k: "Ishlab chiqaruvchi", v: "NVIDIA, AMD, Intel" },
     ],
-    facts: ["Ofis kompyuterlari uchun alohida video karta shart emas.", "GPU 'integrated' bo'lsa, RAMning bir qismini video xotira sifatida ishlatadi."],
-    tips: ["Kuchli video karta olishdan oldin quvvat bloki (PSU) yetarli ekanligini tekshiring."],
+    facts: ["Ofis kompyuterlari uchun alohida videokarta shart emas.", "GPU 'integrated' bo'lsa, RAMning bir qismini video xotira sifatida ishlatadi."],
+    tips: ["Kuchli videokarta olishdan oldin quvvat bloki (PSU) yetarli ekanligini tekshiring."],
   },
   {
     slug: "storage",
@@ -148,11 +148,11 @@ export const hardware: HW[] = [
     emoji: "💾",
     tagline: "Fayllar, dasturlar va tizim doimiy saqlanadigan joy",
     what:
-      "Disk kompyuter o'chganda ham ma'lumotni saqlaydi. HDD — aylanuvchi magnit plastinalar, SSD — flesh xotira chiplari. SSD ancha tez va jim, HDD esa arzon va hajmi katta.",
+      "Disk kompyuter o'chganda ham ma'lumotni saqlaydi. HDD — aylanuvchi magnit plastinalar, SSD — flesh-xotira chiplari. SSD ancha tez va jim, HDD esa arzon va hajmi katta.",
     how: [
       "HDD: bosh aylanuvchi plastinadagi magnit maydonni o'qiydi/yozadi.",
-      "SSD: elektr zaryadlari NAND yacheykalarida saqlanadi, harakatlanuvchi qism yo'q.",
-      "Kontroller ma'lumotni yacheykalar bo'ylab taqsimlab, xatolarni tuzatadi.",
+      "SSD: elektr zaryadlari NAND uyalarida saqlanadi, harakatlanuvchi qism yo'q.",
+      "Kontroller ma'lumotni uyalar bo'ylab taqsimlab, xatolarni tuzatadi.",
     ],
     parts: [
       { name: "HDD plastinalari", desc: "Magnit qatlam bilan qoplangan, 5400–7200 aylanish/daqiqa tezlikda aylanadi." },
@@ -189,8 +189,8 @@ export const hardware: HW[] = [
       { name: "Rektifikator + kondensatorlar", desc: "O'zgaruvchan tokni doimiy tokka aylantiradi va tekislaydi." },
       { name: "Transformator", desc: "Yuqori kuchlanishni past kuchlanishga o'tkazadi." },
       { name: "Fan", desc: "Blok ichini sovutadi; yuk oshganda tezlashadi." },
-      { name: "24-pin ATX kabeli", desc: "Anakartga asosiy quvvat." },
-      { name: "CPU 4/8-pin, PCIe, SATA kabellari", desc: "Protsessor, video karta va disklarga quvvat." },
+      { name: "24-pin ATX kabeli", desc: "Ona platasiga asosiy quvvat." },
+      { name: "CPU 4/8-pin, PCIe, SATA kabellari", desc: "Protsessor, videokarta va disklarga quvvat." },
       { name: "80 PLUS sertifikat", desc: "Foydali ish koeffitsienti: Bronze, Gold, Platinum." },
     ],
     specs: [
@@ -239,7 +239,7 @@ export const hardware: HW[] = [
     what:
       "Monitor video signalni millionlab kichik piksellar yordamida tasvirga aylantiradi. Har bir piksel qizil, yashil va ko'k (RGB) uchta subpikseldan iborat; ularning yorqinligi aralashib istalgan rangni hosil qiladi.",
     how: [
-      "Video karta kadrni HDMI/DisplayPort orqali yuboradi.",
+      "Videokarta kadrni HDMI/DisplayPort orqali yuboradi.",
       "Monitor kontrolleri signalni piksellar qatorlariga ajratadi.",
       "Orqa yoritish (backlight) yoki OLED pikseli yorug'lik beradi.",
       "Soniyasiga 60–240 marta kadr yangilanadi (Hz).",
@@ -257,7 +257,7 @@ export const hardware: HW[] = [
       { k: "Javob vaqti", v: "1 – 8 ms" },
       { k: "Diagonal", v: "21\" – 34\"" },
     ],
-    facts: ["1920×1080 = 2 073 600 piksel.", "Yuqori Hz silliq harakat beradi, lekin video karta ham mos bo'lishi kerak."],
+    facts: ["1920×1080 = 2 073 600 piksel.", "Yuqori Hz silliq harakat beradi, lekin videokarta ham mos bo'lishi kerak."],
     tips: ["Monitorni ko'z sathida, 50–70 sm masofada joylashtiring."],
   },
   {
@@ -324,8 +324,8 @@ export const hardware: HW[] = [
 export const hardwareBySlug = (slug: string) => hardware.find((h) => h.slug === slug);
 
 export const bootSteps = [
-  { title: "Quvvat tugmasi bosiladi", body: "PSU anakartga 'Power Good' signalini yuboradi. Fanlar aylana boshlaydi, hamma qismlarga kuchlanish keladi." },
-  { title: "POST (o'z-o'zini tekshirish)", body: "BIOS/UEFI protsessor, RAM, video karta va klaviaturani tekshiradi. Xato bo'lsa, ovozli signal (beep) yoki chiroq xabar beradi." },
+  { title: "Quvvat tugmasi bosiladi", body: "PSU ona platasiga 'Power Good' signalini yuboradi. Fanlar aylana boshlaydi, hamma qismlarga kuchlanish keladi." },
+  { title: "POST (o'z-o'zini tekshirish)", body: "BIOS/UEFI protsessor, RAM, videokarta va klaviaturani tekshiradi. Xato bo'lsa, ovozli signal (beep) yoki chiroq xabar beradi." },
   { title: "BIOS/UEFI sozlamalarni o'qiydi", body: "CMOS xotiradan sozlamalar (soat, yuklash tartibi) o'qiladi. Kerak bo'lsa Del yoki F2 bosib sozlamalarga kirasiz." },
   { title: "Yuklash qurilmasi tanlanadi", body: "BIOS yuklash tartibiga qarab SSD/HDD yoki USB dagi yuklagich (bootloader)ni topadi." },
   { title: "Operatsion tizim yuklanadi", body: "Yadro (kernel) va drayverlar RAMga yuklanadi, xizmatlar ishga tushadi." },

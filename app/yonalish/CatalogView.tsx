@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
+import SectionCard from "@/components/SectionCard";
+import { iconFor } from "@/lib/trackIcons";
 import { useMemo, useState } from "react";
 import { matches, norm } from "@/lib/translit";
 import { LEVELS } from "@/lib/trackKeys";
 
 type L = { title: string; href: string; module: string };
-type T = { slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "group"; href: string; author_name: string; lessons: L[] };
+type T = { slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "paid"; price: number; href: string; author_name: string; lessons: L[] };
 
 export default function CatalogView({ items, cats }: { items: T[]; cats: string[] }) {
   const [q, setQ] = useState("");
@@ -42,7 +44,7 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
           {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
         <label className="row" style={{ gap: 6, cursor: "pointer" }}>
-          <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} /> Faqat hammaga ochiq
+          <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} /> Faqat bepul
         </label>
       </div>
       <div className="cat-filter">
@@ -57,17 +59,19 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
       {shownCats.map((c) => (
         <section key={c} style={{ marginBottom: 30 }}>
           <h2>{c}</h2>
-          <div className="grid">
+          <div className="sc-grid">
             {res.filter((r) => r.t.category === c).map(({ t, hits }) => (
-              <div key={t.slug} className="card" style={{ display: "flex", flexDirection: "column" }}>
-                <Link href={link(t)} style={{ color: "inherit" }}>
-                  <span className="emoji">{t.emoji}</span>
-                  <h3 style={{ marginTop: 10 }}>{t.title}</h3>
-                  {t.summary && <p>{t.summary}</p>}
-                </Link>
-                <span className="small">{t.lessons.length} ta dars{t.level ? ` · ${t.level}` : ""}{t.access === "open" ? " · hammaga ochiq" : ""}</span>
+              <div key={t.slug} className="sc-wrap">
+                <SectionCard
+                  href={link(t)}
+                  icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: link(t), title: t.title, category: t.category })}
+                  title={t.title}
+                  text={t.summary || undefined}
+                  meta={<span>📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
+                  badge={<span className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
+                />
                 {hits.length > 0 && (
-                  <div style={{ marginTop: 8 }}>
+                  <div className="sc-hits">
                     <div className="small">🔎 Mos darslar:</div>
                     {hits.map((l) => <Link key={l.href} href={l.href} className="small" style={{ display: "block" }}>• {l.title}</Link>)}
                   </div>

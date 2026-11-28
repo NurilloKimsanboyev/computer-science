@@ -44,10 +44,10 @@ export type Sub = {
   submitted_at: string;
   edits: number;
 };
-export type Pay = { id: string; student_id: string; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string; decided_at: string | null };
+export type Pay = { id: string; student_id: string; kind?: "sub" | "track"; track_id?: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string; decided_at: string | null };
 export type Usage = { student_id: string; day: string; count: number; in_tok: number; out_tok: number };
 export type R = { id: string; group_id: string; phone: string; name: string; created_at: string };
-export type Overview = { track_sections: { id: string; label: string; emoji: string; lessons: { href: string; title: string }[] }[]; staff: { role: "owner" | "teacher"; id: string; name: string } | null; mode: "supabase" | "file"; groups: G[]; students: S[]; assignments: A[]; submissions: Sub[]; payments: Pay[]; ai_usage: Usage[]; roster: R[] };
+export type Overview = { tracks_lite?: { id: string; title: string; emoji: string }[]; track_sections: { id: string; label: string; emoji: string; lessons: { href: string; title: string }[] }[]; staff: { role: "owner" | "teacher"; id: string; name: string } | null; mode: "supabase" | "file"; groups: G[]; students: S[]; assignments: A[]; submissions: Sub[]; payments: Pay[]; ai_usage: Usage[]; roster: R[] };
 
 /* ── Taxminiy faollik (talaba brauzeridan; baho emas) ── */
 export const lessonPct = (p: Progress) => Math.round((p.visited.filter((h) => lessonHrefs.has(h)).length / allLessons.length) * 100);

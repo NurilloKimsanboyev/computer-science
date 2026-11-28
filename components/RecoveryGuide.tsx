@@ -1,47 +1,57 @@
 "use client";
 import { useState } from "react";
 import Stepper, { Step } from "./Stepper";
+import OsSim from "./install/OsSim";
+import DeletionSim from "./recovery/DeletionSim";
+import { REC } from "./recovery/recoveryScreens";
 
 type OS = "win" | "linux" | "mac";
+type S = Omit<Step, "visual"> & { scr: string };
 
-const guides: Record<OS, { label: string; emoji: string; steps: Step[] }> = {
+const guides: Record<OS, { label: string; emoji: string; steps: S[] }> = {
   win: {
     label: "Windows",
     emoji: "🪟",
     steps: [
-      { title: "Darhol to'xtang", body: "Fayl o'chirilganini payqagan zahoti diskka yozishni to'xtating: yuklash, o'rnatish, nusxalash. Windows'da Explorer'da darhol Ctrl + Z bosing — oxirgi o'chirishni bekor qiladi.", keys: "Ctrl + Z", warn: "Tiklash dasturini o'sha diskka o'rnatmang." },
-      { title: "Savatni tekshiring", body: "Ish stolidagi Recycle Bin'ni oching, faylni toping (qidiruv yoki 'Sana bo'yicha' saralash), o'ng tugma > Restore. Fayl asl joyiga qaytadi.", bullets: ["Savat: C:\\$Recycle.Bin (yashirin)", "Shift + Delete yoki Savat bo'shatilgan bo'lsa, bu usul ishlamaydi"] },
-      { title: "Oldingi versiyalar (File History / Shadow Copy)", body: "Fayl turgan papkani o'ng tugma > Properties > Previous Versions. Agar File History yoqilgan bo'lsa, kerakli sana tanlanib, Restore bosiladi.", bullets: ["Sozlash: Settings > System > Storage > Advanced storage settings > Backup options", "Yoqilmagan bo'lsa, bu yo'l bo'sh bo'ladi"], tip: "Kelgusida File History'ni tashqi diskka yoqib qo'ying." },
-      { title: "OneDrive va bulut Savati", body: "Fayl OneDrive papkasida bo'lsa, onedrive.com > Recycle bin ni oching: o'chirilgan fayllar 30 kun (ish/maktab hisobida 93 kun) saqlanadi. Google Drive'da: Trash (30 kun)." },
-      { title: "Windows File Recovery (winfr) — rasmiy vosita", body: "Microsoft Store'dan 'Windows File Recovery' ni o'rnating. Administrator CMD'da ishga tushiring. Manba va maqsad disk BOSHQA-BOSHQA bo'lishi shart.", code: ["winfr C: D:\\Tiklangan /regular /n \\Users\\Ali\\Documents\\*.docx", "winfr C: D:\\Tiklangan /extensive /n *.jpg", "winfr E: D:\\Tiklangan /extensive /y:JPEG,PNG"], bullets: ["NTFS: /regular (yaqinda o'chirilgan), /extensive (chuqur skan)", "FAT/exFAT (flesh, SD): /extensive rejimi", "/n — qidiriladigan nom/papka/kengaytma"] },
-      { title: "Uchinchi tomon dasturlari", body: "Recuva (oson, bepul), PhotoRec + TestDisk (bepul, kuchli, nomlarsiz), Disk Drill va EaseUS (pullik, qulay). Dasturni boshqa diskdan/USB'dan ishga tushiring. Natijani ham boshqa diskka saqlang.", bullets: ["Recuva: Wizard > fayl turi > joyi > Deep Scan", "PhotoRec: disk > bo'lim > fayl tizimi > Free/Whole > saqlash papkasi", "Natijada fayl nomlari yo'qolishi mumkin (f123456.docx)"] },
-      { title: "Mutaxassis", body: "Disk shovqin chiqarsa, ko'rinmasa yoki fayl juda muhim bo'lsa — qayta-qayta urinmang. Ma'lumotlarni tiklash laboratoriyasiga olib boring.", warn: "BitLocker yoqilgan diskda tiklash kaliti (Microsoft hisobida) kerak bo'ladi." },
+      { scr: "rw-undo", title: "Darhol to'xtang va Ctrl + Z", body: "O'chirilganini payqagan zahoti Explorer'da Ctrl + Z bosing — oxirgi o'chirish bekor qilinadi. Keyin diskka yozishni to'xtating: yuklab olish, dastur o'rnatish, nusxalash.", keys: "Ctrl + Z", warn: "Tiklash dasturini o'sha diskka o'rnatmang va natijani o'sha diskka saqlamang." },
+      { scr: "rw-bin", title: "Savatdan tiklash", body: "Ish stolidagi «Savat» (Recycle Bin) ni oching, «O'chirilgan sana» ustuni bo'yicha saralang, faylni topib o'ng tugma › «Tiklash». Fayl asl jildiga qaytadi.", bullets: ["Savat har disk uchun alohida: C:\\$Recycle.Bin (yashirin)", "Savat hajmi to'lsa, eng eski fayllar o'zi o'chadi", "Flesh-disk va tarmoq jildidan o'chirilganlar Savatga tushmaydi"] },
+      { scr: "rw-shift", title: "Savatga tushmagan bo'lsa: nima bo'ldi?", body: "Shift + Delete yoki Savat bo'shatilganda Windows faqat fayl jadvalidagi (MFT) yozuvni o'chiradi va bloklarni «bo'sh» deb belgilaydi. Ma'lumot ustidan yozilmaguncha diskda turadi — shuning uchun tezlik muhim.", tip: "Yuqoridagi simulyatorda buni o'zingiz sinab ko'ring." },
+      { scr: "rw-prev", title: "Oldingi versiyalar", body: "Fayl turgan jild ustida o'ng tugma › «Xususiyatlar» › «Oldingi versiyalar». Ro'yxatdan o'chirishdan oldingi sanani tanlab «Tiklash ▾ › Boshqa joyga tiklash» bosing.", bullets: ["Faqat Fayl tarixi yoki tiklash nuqtalari yoqilgan bo'lsa ishlaydi", "Bo'sh ro'yxat — demak zaxira yoqilmagan"] },
+      { scr: "rw-history", title: "Fayl tarixi (File History)", body: "Boshqaruv paneli › Fayl tarixi › «Shaxsiy fayllarni tiklash». ◀ ▶ bilan sanalar bo'ylab yuring, faylni tanlab yashil tugmani bosing.", tip: "Hozirdanoq yoqing: Boshqaruv paneli › Fayl tarixi › tashqi disk › «Yoqish». Har soatda nusxa oladi." },
+      { scr: "rw-cloud", title: "OneDrive va bulut Savati", body: "Fayl OneDrive jildida bo'lsa, onedrive.com › «Savat» ni oching: o'chirilganlar 30 kun (ish/o'qish hisobida 93 kun) saqlanadi. Google Drive'da ham «Savat» — 30 kun." },
+      { scr: "rw-winfr", title: "Windows File Recovery (winfr)", body: "Microsoft Store'dan bepul «Windows File Recovery» ni o'rnating va terminalni Administrator sifatida oching. Manba va natija disklari har doim boshqa-boshqa bo'lsin.", code: ["winfr C: D:\\Tiklangan /regular /n \\Users\\Ali\\Documents\\*.docx", "winfr C: D:\\Tiklangan /extensive /n *.jpg", "winfr E: D:\\Tiklangan /extensive /y:JPEG,PNG"], bullets: ["/regular — yaqinda o'chirilgan, NTFS, disk sog'", "/extensive — chuqur skan: formatlangan disk, FAT/exFAT flesh va SD karta", "/n — fayl nomi, jild yoki kengaytma bo'yicha filtr"] },
+      { scr: "rw-recuva", title: "Recuva — oson grafik dastur", body: "Recuva ustasi: fayl turi → joyi → «Chuqur skanerlash». Natijada rangli belgilar: yashil — a'lo, sariq — qisman, qizil — ustidan yozilgan. Yashillarni belgilab boshqa diskka tiklang.", bullets: ["Dasturni flesh-diskdan (portable) ishga tushirgan ma'qul", "Natijani albatta boshqa diskka saqlang"] },
+      { scr: "rw-photorec", title: "PhotoRec — imzo bo'yicha tiklash", body: "Bepul va kuchli: fayllarni fayl jadvalisiz, ichidagi «imzo» (masalan, JPEG boshidagi FF D8 baytlari) bo'yicha topadi. Formatlangan va buzilgan disklarda ham ishlaydi, lekin fayl nomlari saqlanmaydi.", bullets: ["Natija: recup_dir.1, recup_dir.2 … jildlari", "Fayllarni turiga qarab saralab, qidiruvdan foydalaning"] },
+      { scr: "rw-pro", title: "Qachon to'xtash kerak", body: "Disk g'ichirlasa, taqillasa, ko'rinmasa yoki salomatlik dasturi «Ogohlantirish» ko'rsatsa — o'zingiz urinmang. Har yoqilish zararni oshiradi. Ma'lumot tiklash laboratoriyasiga murojaat qiling.", warn: "BitLocker yoqilgan diskni tiklash uchun tiklash kaliti kerak (account.microsoft.com/devices/recoverykey)." },
     ],
   },
   linux: {
     label: "Linux (Ubuntu)",
     emoji: "🐧",
     steps: [
-      { title: "Darhol to'xtang va diskni himoyalang", body: "Fayl turgan bo'limni yozishdan himoya qiling: uni uzing yoki faqat o'qish rejimiga o'tkazing. Tizim diski bo'lsa, Live USB (Ubuntu 'Try Ubuntu') dan yuklab ishlang.", code: ["lsblk -f                      # disklar va fayl tizimlarini ko'rish", "sudo umount /dev/sdb1         # bo'limni uzish", "# yoki: sudo mount -o remount,ro /dev/sdb1"], warn: "Tiklash natijasini hech qachon o'sha bo'limga saqlamang." },
-      { title: "Trash (Savat)", body: "Fayllar menejerida chap paneldan 'Trash' ni oching, faylni tanlab 'Restore' bosing. Terminalda ham ko'rish mumkin.", code: ["ls ~/.local/share/Trash/files        # o'chirilgan fayllar", "cat ~/.local/share/Trash/info/*.trashinfo   # asl joyi", "mv ~/.local/share/Trash/files/referat.docx ~/Documents/", "# trash-cli bo'lsa:", "trash-list && trash-restore"], bullets: ["O'chirilgan fayl rm bilan o'chirilsa, Trash'ga tushmaydi"] },
-      { title: "Zaxira va snapshot", body: "Timeshift (tizim snapshotlari), Déjà Dup ('Backups' ilovasi), rsync zaxirasi, Btrfs/LVM snapshotlari bo'lsa, ulardan fayl nusxasini oling.", code: ["sudo timeshift --list", "ls /media/ali/ZAXIRA/Documents        # rsync zaxirasi", "sudo btrfs subvolume list /            # Btrfs snapshotlari"], tip: "Ubuntu'da 'Backups' (Déjà Dup) ni yoqib, tashqi diskka kunlik nusxa sozlang." },
-      { title: "Avval diskdan image oling (ddrescue)", body: "Muhim ma'lumot bo'lsa, tiklashdan oldin diskning to'liq nusxasini boshqa diskka oling va tiklashni shu nusxada bajaring. Asl disk zararsiz qoladi.", code: ["sudo apt install gddrescue", "sudo ddrescue -d /dev/sdb1 /mnt/boshqa/disk.img /mnt/boshqa/disk.map"], bullets: ["Maqsad disk hajmi manbadan katta bo'lsin", "Keyin tiklash dasturini disk.img ustida ishlating"] },
-      { title: "PhotoRec / TestDisk (har qanday fayl tizimi)", body: "Eng ko'p ishlatiladigan bepul vosita. Fayllarni imzosi bo'yicha topadi, shuning uchun ext4, NTFS, FAT hammasida ishlaydi (nomlar saqlanmaydi).", code: ["sudo apt install testdisk", "sudo photorec /d ~/Tiklangan/ /dev/sdb1"], bullets: ["1. Diskni/bo'limni tanlang", "2. Fayl tizimi turini tanlang: ext2/ext3/ext4 yoki 'Other'", "3. 'Free' (faqat bo'sh joy) — tezroq; 'Whole' — hamma joy", "4. Saqlash papkasini BOSHQA diskdan tanlang, C bosing", "5. Skan tugagach recup_dir.* papkalarini ko'ring"] },
-      { title: "extundelete / ext4magic (ext3/ext4)", body: "ext3/ext4 uchun maxsus vositalar. Zamonaviy ext4 jurnali ko'pincha fayl ma'lumotini tozalagani uchun natija kafolatlanmagan.", code: ["sudo apt install extundelete", "sudo extundelete /dev/sdb1 --restore-file Documents/referat.docx", "sudo extundelete /dev/sdb1 --restore-all --after $(date -d '1 hour ago' +%s)"], warn: "Bo'lim uzilgan (unmount) bo'lishi shart. Natija — RECOVERED_FILES papkasida." },
-      { title: "SSD, TRIM va mutaxassis", body: "SSD'da fstrim/discard yoqilgan bo'lsa, o'chirilgan ma'lumot odatda yo'qoladi. Jismoniy nosozlik yoki juda muhim ma'lumot uchun laboratoriyaga murojaat qiling.", code: ["systemctl status fstrim.timer         # TRIM yoqilganmi", "sudo systemctl stop fstrim.timer      # tiklashdan oldin to'xtatish"] },
+      { scr: "rl-protect", title: "Bo'limni himoyalang", body: "Fayl qaysi bo'limda bo'lganini lsblk bilan aniqlang va uni uzing yoki faqat o'qish rejimiga o'tkazing. Tizim bo'limi bo'lsa — Live USB (Try Ubuntu) dan yuklab ishlang.", code: ["lsblk -f", "sudo umount /dev/sdb1", "sudo mount -o remount,ro /dev/sdb1"], warn: "Natijani hech qachon o'sha bo'limga saqlamang." },
+      { scr: "rl-trash", title: "Savatdan tiklash (Fayllar ilovasi)", body: "Fayllar ilovasi › chap panel › «Savat». Faylni tanlab yuqoridagi «Tiklash» tugmasini bosing — u asl jildiga qaytadi." },
+      { scr: "rl-trashcli", title: "Savat terminalda", body: "Savat — oddiy jild: ~/.local/share/Trash. files — fayllarning o'zi, info — asl yo'li va sanasi. trash-cli paketi qulay buyruqlar beradi.", code: ["ls ~/.local/share/Trash/files", "sudo apt install trash-cli", "trash-list", "trash-restore"], bullets: ["rm bilan o'chirilgan fayl Savatga tushmaydi!", "O'rniga trash-put ishlatishni odat qiling"] },
+      { scr: "rl-timeshift", title: "Timeshift snapshotlari", body: "Timeshift yoqilgan bo'lsa, o'chirishdan oldingi snapshotni tanlab «Ko'rish» bosing va faylni nusxalang. Butun tizimni tiklash shart emas.", code: ["sudo timeshift --list"], tip: "Standart sozlamada Timeshift uy jildini zaxiralamaydi — buni sozlamalarda yoqing." },
+      { scr: "rl-dejadup", title: "«Zaxiralar» (Déjà Dup)", body: "Ubuntu'ning o'z zaxira ilovasi: «Tiklash» yorlig'ida sanani tanlab, faylni asl joyiga yoki boshqa jildga tiklang.", tip: "Hozirdanoq yoqing: tashqi disk yoki bulut, har kuni avtomatik." },
+      { scr: "rl-ddrescue", title: "Avval disk tasvirini oling", body: "Ma'lumot juda muhim yoki disk shubhali bo'lsa, ddrescue bilan to'liq nusxa (image) oling va barcha tajribalarni nusxada qiling. Asl disk zararsiz qoladi.", code: ["sudo apt install gddrescue", "sudo ddrescue -d /dev/sdb1 /mnt/boshqa/disk.img /mnt/boshqa/disk.map"], bullets: ["Maqsad disk manbadan katta bo'lsin", "disk.map — to'xtab qolsa, davom ettirish uchun"] },
+      { scr: "rl-photorec", title: "PhotoRec (testdisk paketi)", body: "Matnli interfeys: disk → bo'lim → fayl tizimi (ext2/3/4 yoki Other) → Free yoki Whole → saqlash jildi (boshqa disk) → C. Natija recup_dir.* jildlarida.", code: ["sudo apt install testdisk", "sudo photorec /d ~/Tiklangan/ /dev/sdb1"] },
+      { scr: "rl-extundelete", title: "extundelete (ext3/ext4)", body: "ext jurnalidan inode ma'lumotini izlaydi va fayl nomi bilan tiklashga urinadi. Bo'lim uzilgan bo'lishi shart. Zamonaviy ext4 da natija kafolatlanmaydi — bo'lmasa PhotoRec'ga qayting.", code: ["sudo extundelete /dev/sdb1 --restore-file Documents/referat.odt", "sudo extundelete /dev/sdb1 --restore-all --after $(date -d '1 hour ago' +%s)"] },
+      { scr: "rl-trim", title: "SSD va TRIM", body: "SSD da fstrim haftada bir marta bo'sh bloklarni tozalaydi. TRIM o'tgach ma'lumot qaytmaydi. Tiklash rejalashtirilsa, avval TRIM ni to'xtating. Jismoniy nosozlikda — mutaxassis.", code: ["systemctl status fstrim.timer", "sudo systemctl stop fstrim.timer"] },
     ],
   },
   mac: {
     label: "macOS",
     emoji: "🍎",
     steps: [
-      { title: "Darhol to'xtang", body: "Finder'da o'chirishdan keyin darhol ⌘ + Z bosing — oxirgi o'chirishni qaytaradi. So'ng diskka yangi narsa yozishni to'xtating.", keys: "⌘ + Z" },
-      { title: "Trash (Axlat qutisi)", body: "Dock'dagi Trash'ni oching. Faylni o'ng tugma > Put Back — fayl asl joyiga qaytadi. Yoki sudrab boshqa papkaga tashlang.", bullets: ["Papka: ~/.Trash", "Terminalda: ls ~/.Trash"], tip: "Trash'ni bo'shatgan bo'lsangiz, keyingi qadamlarga o'ting." },
-      { title: "Time Machine", body: "Tashqi disk ulangan bo'lishi kerak. Menyu qatoridagi Time Machine > Enter Time Machine. Fayl turgan papkani oching, vaqt chizig'ida o'chirishdan oldingi sanani tanlang, faylni belgilang va Restore bosing.", code: ["tmutil listbackups                 # zaxiralar ro'yxati", "tmutil listlocalsnapshots /        # mahalliy snapshotlar"], bullets: ["Disk ulanmagan bo'lsa ham macOS ba'zan mahalliy snapshot saqlaydi", "Sozlash: System Settings > General > Time Machine"] },
-      { title: "iCloud Drive va Photos", body: "Fayl iCloud Drive'da bo'lsa: icloud.com > Drive > Recently Deleted (30 kun) yoki Finder'da iCloud Drive > Recently Deleted. Rasmlar uchun: Photos > Recently Deleted albomi (30 kun).", bullets: ["Recover tugmasi bilan faylni qaytaring"] },
-      { title: "Dastur versiyalari (Pages, Numbers, TextEdit)", body: "Apple dasturlari hujjat versiyalarini avtomatik saqlaydi. Hujjatni oching > File > Revert To > Browse All Versions — kerakli oldingi holatni tanlab Restore.", tip: "O'chirilgan emas, balki o'zgartirib yuborilgan hujjat uchun ham ishlaydi." },
-      { title: "Tiklash dasturlari (Disk Drill, PhotoRec)", body: "Dasturni boshqa diskdan ishga tushiring, skanerlab natijani BOSHQA diskka saqlang. PhotoRec bepul: brew install testdisk, keyin sudo photorec.", code: ["brew install testdisk", "sudo photorec"], warn: "Apple Silicon va T2 Mac'larda ichki SSD doim shifrlangan va TRIM yoqiq, shuning uchun o'chirilgan fayllarni dasturlar bilan tiklash deyarli mumkin emas. Zaxira — yagona ishonchli yo'l." },
-      { title: "Apple Support / mutaxassis", body: "Disk ko'rinmasa, Disk Utility > First Aid ni ishga tushiring. Hal bo'lmasa, Apple Support yoki ma'lumot tiklash laboratoriyasiga murojaat qiling." },
+      { scr: "rm-undo", title: "Darhol ⌘ + Z", body: "Finder'da o'chirishdan keyin darhol ⌘ + Z — «Undo Move to Trash». Keyin diskka yangi narsa yozishni to'xtating.", keys: "⌘ + Z" },
+      { scr: "rm-trash", title: "Trash › Put Back", body: "Dock'dagi Trash'ni oching, fayl ustida o'ng tugma › «Put Back» — fayl asl jildiga qaytadi.", bullets: ["Jild: ~/.Trash", "«Delete Immediately» qilingan fayl Trash'da bo'lmaydi"] },
+      { scr: "rm-tm", title: "Time Machine", body: "Menyu qatoridagi Time Machine › «Browse Time Machine Backups». Fayl turgan jildni ochib, o'ngdagi vaqt chizig'idan o'chirishdan oldingi sanani tanlang, faylni belgilab «Restore».", tip: "Sozlash: System Settings › General › Time Machine › zaxira diskini qo'shing." },
+      { scr: "rm-snap", title: "Mahalliy snapshotlar (tmutil)", body: "Time Machine disk ulanmagan bo'lsa ham macOS ba'zan ichki diskda mahalliy snapshot saqlaydi. Terminalda tekshiring.", code: ["tmutil listbackups", "tmutil listlocalsnapshots /"] },
+      { scr: "rm-icloud", title: "iCloud: Recently Deleted", body: "icloud.com › Drive › «Recently Deleted» yoki Finder › iCloud Drive › Recently Deleted: 30 kun saqlanadi. Rasmlar — Photos › «Recently Deleted» albomi." },
+      { scr: "rm-versions", title: "Hujjat versiyalari", body: "Pages, Numbers, Keynote, TextEdit versiyalarni o'zi saqlaydi: File › Revert To › Browse All Versions. O'zgartirib yuborilgan hujjat uchun ham ishlaydi." },
+      { scr: "rm-tools", title: "Tiklash dasturlari va Apple SSD", body: "Tashqi disk, flesh yoki SD karta uchun Disk Drill yoki PhotoRec (brew install testdisk) ishlaydi. Apple Silicon va T2 Mac'larning ichki SSD si doim shifrlangan va TRIM yoqiq — o'chirilgan fayl dasturlar bilan deyarli tiklanmaydi.", code: ["brew install testdisk", "sudo photorec"], warn: "Mac uchun zaxira — yagona ishonchli yo'l." },
+      { scr: "rm-firstaid", title: "Disk Utility va mutaxassis", body: "Disk ko'rinmasa yoki xato bersa: Disk Utility › diskni tanlang › «First Aid». Hal bo'lmasa — Apple Support yoki ma'lumot tiklash laboratoriyasi." },
     ],
   },
 };
@@ -49,17 +59,23 @@ const guides: Record<OS, { label: string; emoji: string; steps: Step[] }> = {
 export default function RecoveryGuide() {
   const [os, setOs] = useState<OS>("win");
   const g = guides[os];
+  const steps: Step[] = g.steps.map(({ scr, ...s }) => ({ ...s, visual: <OsSim def={REC[scr]} /> }));
   return (
     <div style={{ marginTop: 24 }}>
-      <h2>Tizim bo'yicha bosqichma-bosqich tiklash</h2>
+      <h2>Fayl o&apos;chirilganda aslida nima bo&apos;ladi? — o&apos;zingiz sinab ko&apos;ring</h2>
+      <p style={{ color: "var(--muted)", maxWidth: 760 }}>
+        Tugmalarni ketma-ket bosing va disk ichida nima o&apos;zgarishini kuzating. HDD va SSD ni almashtirib, natijani solishtiring.
+      </p>
+      <DeletionSim />
+      <h2>Tizim bo&apos;yicha bosqichma-bosqich tiklash</h2>
       <div className="tabs">
         {(Object.keys(guides) as OS[]).map((k) => (
           <button key={k} className={`tab${os === k ? " on" : ""}`} onClick={() => setOs(k)}>
-            {guides[k].emoji} {guides[k].label}
+            {guides[k].emoji} {guides[k].label} · {guides[k].steps.length} qadam
           </button>
         ))}
       </div>
-      <Stepper key={os} steps={g.steps} autoMs={9000} />
+      <Stepper key={os} steps={steps} autoMs={10000} />
     </div>
   );
 }

@@ -33,6 +33,7 @@ export async function GET() {
       admin: await isAdmin(),
       staff: await getStaff(),
       track_sections: await groupTrackSections(),
+      tracks_lite: (await store.list("tracks")).map((t) => ({ id: t.id, title: t.title, emoji: t.emoji })),
       groups,
       students: students.map(({ pin_hash, fail_count, lock_level, sv, ...s }) => ({
         ...s,

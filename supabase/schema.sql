@@ -242,3 +242,26 @@ alter table lesson_versions enable row level security;
    alter table submissions add column if not exists edits int not null default 0;
    update students set approved = true;   -- eski talabalarni tasdiqlangan deb belgilash
 */
+
+/* ───────── v8: bepul darslar + obuna / kursni alohida sotib olish (guruhlarsiz) ───────── */
+-- access: 'open' — bepul, hammaga; 'paid' — obuna yoki alohida xarid bilan ('group' — eski qiymat, bepul deb hisoblanadi)
+alter table tracks drop constraint if exists tracks_access_check;
+alter table tracks add constraint tracks_access_check check (access in ('open','group','paid'));
+alter table tracks add column if not exists price int not null default 0;
+alter table tracks alter column access set default 'open';
+update tracks set access = 'open' where access = 'group';
+
+-- To'lov turi: 'sub' — oylik obuna, 'track' — bitta kursni sotib olish
+alter table payments add column if not exists kind text not null default 'sub';
+alter table payments add column if not exists track_id uuid references tracks(id) on delete set null;
+
+-- Sotib olingan kurslar (muddatsiz)
+create table if not exists purchases (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  track_id    uuid not null references tracks(id) on delete cascade,
+  payment_id  uuid,
+  created_at  timestamptz not null default now(),
+  unique (student_id, track_id)
+);
+alter table purchases enable row level security;

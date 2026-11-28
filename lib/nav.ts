@@ -50,7 +50,7 @@ export const nav: NavSection[] = [
   },
   {
     href: "/files",
-    label: "Fayllar va papkalar",
+    label: "Fayllar va jildlar",
     emoji: "📁",
     children: filesLessons.map((l) => ({ href: `/files/${l.slug}`, label: l.title, emoji: l.emoji })),
   },

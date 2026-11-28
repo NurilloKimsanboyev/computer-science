@@ -9,7 +9,7 @@ export const excelPack: SeedPack = {
     summary: "Ofis va buxgalteriya ishida eng kerakli Excel ko'nikmalari: formulalar, qidiruv funksiyalari, yig'ma jadval, diagramma va hisobot.",
     category: "Kompyuter va ofis",
     level: "o'rta",
-    access: "group",
+    access: "open",
   },
   lessons: [
     L("togri-jadval", "To'g'ri tuzilgan jadval", "1-modul: Asos", [

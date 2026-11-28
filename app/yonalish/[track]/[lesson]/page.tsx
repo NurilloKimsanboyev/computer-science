@@ -7,6 +7,7 @@ import { pubOf } from "@/lib/server/tracks";
 import { dynKey } from "@/lib/trackKeys";
 import type { Block } from "@/lib/blocks";
 import BlockView from "@/components/blocks/BlockView";
+import { infographicFor } from "@/lib/infographics";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +45,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         by {l.author_name || "—"}
         {l.reviewed_by && !preview ? ` · Tekshirgan: ${l.reviewed_by}${l.reviewed_at ? ", " + new Date(l.reviewed_at).toLocaleDateString("uz-UZ") : ""}` : ""}
       </p>
-      <BlockView blocks={shown.blocks} storeKey={`${t.slug}/${l.slug}`} />
+      <BlockView blocks={withInfographic(shown.blocks, `/yonalish/${t.slug}/${l.slug}`)} storeKey={`${t.slug}/${l.slug}`} />
       {!preview && (
         <div className="pager">
           {prev ? <Link className="btn" href={dynKey(t.slug, prev.slug)}>← {pubOf(prev)!.title}</Link> : <Link className="btn" href={`/yonalish/${t.slug}`}>← {t.title}</Link>}
@@ -53,4 +54,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       )}
     </div>
   );
+}
+
+/** Darsda o'z infografikasi bo'lmasa — tayyor infografikani birinchi matndan keyin qo'yadi */
+function withInfographic(blocks: Block[], key: string): Block[] {
+  if (blocks.some((b) => b.t === "anim")) return blocks;
+  const a = infographicFor(key);
+  if (!a) return blocks;
+  const at = Math.max(0, blocks.findIndex((b) => b.t === "text") + 1);
+  return [...blocks.slice(0, at), { t: "anim", ...a }, ...blocks.slice(at)];
 }

@@ -3,12 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/account";
 import { fmtDate } from "@/lib/format";
 import { CATEGORIES, LEVELS, slugify } from "@/lib/trackKeys";
-import type { Block } from "@/lib/blocks";
+import { blocksText, type Block } from "@/lib/blocks";
+import { termIssues } from "@/lib/glossary";
 import type { Overview } from "@/lib/dashboardTypes";
 import BlockEditor, { stripKeys, withKeys } from "./BlockEditor";
 
 type L = { id: string; slug: string; title: string; module: string; sort: number; status: "draft" | "review" | "published"; published: boolean; review_note: string; author_id: string; author_name: string; reviewed_by: string; reviewed_at: string | null; version: number; blocks_count: number; updated_at: string | null; created_at: string };
-type T = { id: string; slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "group"; status: "draft" | "published"; author_id: string; author_name: string; sort: number; lessons: L[]; builtin_lessons?: { href: string; title: string }[] };
+type T = { id: string; slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "group" | "paid"; price?: number; status: "draft" | "published"; author_id: string; author_name: string; sort: number; lessons: L[]; builtin_lessons?: { href: string; title: string }[] };
 
 const ST: Record<L["status"], [string, string]> = { draft: ["qoralama", ""], review: ["tekshiruvda", "warn"], published: ["e'lon qilingan", "good"] };
 
@@ -54,7 +55,7 @@ export default function TracksTab({ data }: { data: Overview }) {
         <button className="btn pri" onClick={() => setCreating(true)}>＋ Yangi yo&apos;nalish</button>
         <a className="small" href="/yonalish" target="_blank" rel="noreferrer">Katalogni ochish ↗</a>
       </div>
-      {creating && <TrackForm onClose={() => setCreating(false)} onSaved={(id) => { setCreating(false); setSel(id); load(); }} />}
+      {creating && <TrackForm owner={me.role === "owner"} onClose={() => setCreating(false)} onSaved={(id) => { setCreating(false); setSel(id); load(); }} />}
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(260px, 320px) 1fr", gap: 20, alignItems: "start" }}>
         <div>
@@ -63,7 +64,7 @@ export default function TracksTab({ data }: { data: Overview }) {
               <div className="small" style={{ fontWeight: 700, margin: "6px 0" }}>{c}</div>
               {items.filter((x) => (x.category || "Boshqa") === c).map((x) => (
                 <button key={x.id} className={`navhead${sel === x.id ? " on" : ""}`} style={{ width: "100%", background: "none", border: 0, cursor: "pointer", color: "inherit", font: "inherit", textAlign: "left" }} onClick={() => setSel(x.id)}>
-                  <span>{x.emoji}</span> {x.title}
+                  <span>{x.emoji}</span> {x.title}{x.access === "paid" && " ⭐"}
                   <span className="small" style={{ marginLeft: "auto" }}>{x.kind === "builtin" ? "kod" : x.status === "published" ? `${x.lessons.filter((l) => l.published).length}/${x.lessons.length}` : "qoralama"}</span>
                 </button>
               ))}
@@ -76,19 +77,20 @@ export default function TracksTab({ data }: { data: Overview }) {
   );
 }
 
-function TrackForm({ t, onClose, onSaved }: { t?: T; onClose: () => void; onSaved: (id: string) => void }) {
+function TrackForm({ t, owner, onClose, onSaved }: { t?: T; owner: boolean; onClose: () => void; onSaved: (id: string) => void }) {
   const [title, setTitle] = useState(t?.title ?? "");
   const [slug, setSlug] = useState(t?.slug ?? "");
   const [emoji, setEmoji] = useState(t?.emoji ?? "📘");
   const [summary, setSummary] = useState(t?.summary ?? "");
   const [category, setCategory] = useState(t?.category || CATEGORIES[0]);
   const [level, setLevel] = useState(t?.level || LEVELS[0]);
-  const [access, setAccess] = useState<"open" | "group">(t?.access ?? "group");
+  const [access, setAccess] = useState<"open" | "paid">(t?.access === "paid" ? "paid" : "open");
+  const [price, setPrice] = useState(String(t?.price ?? 0));
   const [err, setErr] = useState("");
   const builtin = t?.kind === "builtin";
   const save = async () => {
     setErr("");
-    const body = { title, emoji, summary, category, level, ...(builtin ? {} : { access }), ...(t ? {} : { slug: slug || slugify(title) }) };
+    const body = { title, emoji, summary, category, level, ...(owner ? { access, price: Number(price.replace(/\s/g, "")) || 0 } : {}), ...(t ? {} : { slug: slug || slugify(title) }) };
     const r = t ? await api(`/api/admin/tracks/${t.id}`, body, "PATCH") : await api("/api/admin/tracks", body);
     if (!r.ok) return setErr(r.data.error ?? "Xatolik");
     onSaved(r.data.track.id);
@@ -105,12 +107,18 @@ function TrackForm({ t, onClose, onSaved }: { t?: T; onClose: () => void; onSave
       <div className="row" style={{ alignItems: "flex-start" }}>
         <div className="field"><label>Toifa</label><select value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div className="field"><label>Daraja</label><select value={level} onChange={(e) => setLevel(e.target.value)}>{LEVELS.map((c) => <option key={c}>{c}</option>)}</select></div>
-        {!builtin && (
-          <div className="field"><label>Kimga ochiq</label>
-            <select value={access} onChange={(e) => setAccess(e.target.value as "open")}>
-              <option value="group">Guruhlarga — ustoz ochib boradi</option>
-              <option value="open">Hammaga ochiq (ro&apos;yxatdan o&apos;tmaganlarga ham)</option>
+        {owner && (
+          <div className="field"><label>Kirish</label>
+            <select value={access} onChange={(e) => setAccess(e.target.value as "open" | "paid")}>
+              <option value="open">✅ Bepul — hammaga ochiq</option>
+              <option value="paid">⭐ Maxsus kurs — obuna yoki xarid bilan</option>
             </select>
+          </div>
+        )}
+        {owner && access === "paid" && (
+          <div className="field" style={{ width: 200 }}><label>Alohida narxi (so&apos;m)</label>
+            <input value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d\s]/g, ""))} inputMode="numeric" placeholder="0" />
+            <span className="hint">0 — faqat oylik obuna orqali ochiladi</span>
           </div>
         )}
       </div>
@@ -127,7 +135,7 @@ function TrackPanel({ t, me, reload, openLesson }: { t: T; me: NonNullable<Overv
   const [err, setErr] = useState("");
   const mods = [...new Set(t.lessons.map((l) => l.module).filter(Boolean))];
 
-  if (edit) return <TrackForm t={t} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); reload(); }} />;
+  if (edit) return <TrackForm owner={me.role === "owner"} t={t} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); reload(); }} />;
 
   return (
     <div>
@@ -135,7 +143,7 @@ function TrackPanel({ t, me, reload, openLesson }: { t: T; me: NonNullable<Overv
         <div>
           <h2 style={{ margin: 0 }}>{t.emoji} {t.title}</h2>
           <p className="small" style={{ margin: "4px 0" }}>
-            {t.category} · {t.level} · {t.kind === "builtin" ? "kodda yozilgan interaktiv bo'lim" : t.access === "open" ? "hammaga ochiq" : "guruhlarga ochiladi"}
+            {t.category} · {t.level} · {t.kind === "builtin" ? "kodda yozilgan interaktiv bo'lim" : "dashboardda yaratilgan"} · {t.access === "paid" ? `⭐ obuna bilan${t.price ? ` · ${t.price.toLocaleString("ru-RU")} so'm` : ""}` : "✅ bepul"}
             {t.author_name ? ` · by ${t.author_name}` : ""}
           </p>
           {t.summary && <p style={{ margin: "4px 0" }}>{t.summary}</p>}
@@ -276,7 +284,10 @@ function LessonEditor({ id, track, me, onBack }: { id: string; track: T; me: Non
         <div className="field" style={{ flex: 1, minWidth: 180 }}><label>Modul</label><input value={module} disabled={!mine} onChange={(e) => { setModule(e.target.value); setDirty(true); }} /></div>
       </div>
       {mine ? (
-        <BlockEditor blocks={blocks} onChange={(b) => { setBlocks(b); setDirty(true); }} />
+        <>
+          <TermHints text={`${title}\n${module}\n${blocksText(stripKeys(blocks))}`} />
+          <BlockEditor blocks={blocks} onChange={(b) => { setBlocks(b); setDirty(true); }} />
+        </>
       ) : (
         <p className="small">Bu dars {l.author_name} niki — siz faqat ko&apos;rib chiqasiz (tasdiqlash yoki qaytarish). Mazmunini &quot;Oldindan ko&apos;rish&quot;da o&apos;qing.</p>
       )}
@@ -293,6 +304,21 @@ function LessonEditor({ id, track, me, onBack }: { id: string; track: T; me: Non
           ))}
         </details>
       )}
+    </div>
+  );
+}
+
+/** AKT izohli lug'atiga mos kelmaydigan atamalarni ko'rsatadi (saqlashni to'smaydi) */
+function TermHints({ text }: { text: string }) {
+  const issues = termIssues(text);
+  if (!issues.length) return null;
+  return (
+    <div className="msg" style={{ margin: "0 0 12px", fontSize: ".85rem" }}>
+      📖 <b>Atamalar:</b>{" "}
+      {issues.map((x, i) => (
+        <span key={x.found}>{i ? "; " : ""}&quot;{x.found}&quot; o&apos;rniga <b>&quot;{x.use}&quot;</b></span>
+      ))}
+      . Manba: AKT izohli lug&apos;ati — <a href="/lugat" target="_blank" rel="noreferrer">AKT atamalari</a>. Inglizcha nomni qavs ichida qoldirish mumkin: &quot;Jild (papka)&quot;.
     </div>
   );
 }

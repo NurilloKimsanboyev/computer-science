@@ -1,6 +1,6 @@
 "use client";
 import Stepper, { Step } from "@/components/Stepper";
-import { InstallVisual } from "@/components/visuals/InstallVisuals";
+import OsSim from "@/components/install/OsSim";
 import type { IStep } from "@/lib/install";
 
 export default function InstallClient({ steps }: { steps: IStep[] }) {
@@ -11,7 +11,7 @@ export default function InstallClient({ steps }: { steps: IStep[] }) {
     tip: s.tip,
     warn: s.warn,
     keys: s.keys,
-    visual: <InstallVisual kind={s.kind} />,
+    visual: <OsSim screen={s.kind} />,
   }));
-  return <Stepper steps={mapped} autoMs={7000} />;
+  return <Stepper steps={mapped} autoMs={11000} />;
 }

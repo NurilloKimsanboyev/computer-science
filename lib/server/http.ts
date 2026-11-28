@@ -31,6 +31,12 @@ export async function ownerGuard(): Promise<NextResponse | null> {
 export function serverError(e: unknown) {
   console.error(e);
   const msg = e instanceof Error ? e.message : String(e);
-  const hint = /SUPABASE|SESSION_SECRET|ADMIN_PASSWORD/.test(msg) ? msg : "Server xatosi. Birozdan keyin qayta urinib ko'ring.";
+  // Bazada jadval yoki ustun yo'q — schema.sql qayta ishga tushirilmagan
+  const missing = /does not exist|schema cache/i.test(msg) ? msg.match(/(?:relation|table|column)\s+["']?(?:public\.)?([a-z_.]+)/i) : null;
+  const hint = missing
+    ? `Bazada yangi jadval/ustun yo'q (${missing[1]}). Supabase → SQL Editor'da supabase/schema.sql faylini qayta Run qiling.`
+    : /SUPABASE|SESSION_SECRET|ADMIN_PASSWORD/.test(msg)
+      ? msg
+      : "Server xatosi. Birozdan keyin qayta urinib ko'ring.";
   return fail(hint, 500);
 }

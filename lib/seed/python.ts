@@ -9,7 +9,7 @@ export const pythonPack: SeedPack = {
     summary: "Noldan dasturlash: o'zgaruvchilar, shartlar, sikllar, ro'yxatlar, funksiyalar. Kod shu yerning o'zida, brauzerda ishlaydi.",
     category: "IT va dasturlash",
     level: "boshlang'ich",
-    access: "group",
+    access: "open",
   },
   lessons: [
     L("python-nima", "Python nima va birinchi dastur", "1-modul: Boshlanish", [

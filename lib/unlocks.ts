@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { lockKeyFor } from "./unlockCatalog";
 
-export type Unlocks = { all: boolean; keys: string[]; who?: string; paid?: boolean; paid_until?: string | null; done?: string[]; trial?: boolean; scope?: string[] | null };
+export type LockedTrack = { slug: string; title: string; emoji: string; price: number; href: string };
+export type Unlocks = { all: boolean; keys: string[]; who?: string; paid?: boolean; paid_until?: string | null; done?: string[]; trial?: boolean; scope?: string[] | null; owned?: string[]; locked?: LockedTrack[] };
 
 let cur: Unlocks | undefined;
 let at = 0;
@@ -19,6 +20,8 @@ export function setUnlocks(j: any, notify = true) {
     done: Array.isArray(j?.done) ? j.done : [],
     trial: j?.trial === true,
     scope: Array.isArray(j?.scope) ? j.scope : null,
+    owned: Array.isArray(j?.owned) ? j.owned : [],
+    locked: Array.isArray(j?.locked) ? j.locked : [],
   };
   at = Date.now();
   if (notify) subs.forEach((f) => f());

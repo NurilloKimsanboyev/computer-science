@@ -9,7 +9,7 @@ export default function Index() {
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kompyuter tarmoqlari</div>
       <h1>🕸️ Kompyuter tarmoqlari</h1>
-      <p style={{ color: "var(--muted)", maxWidth: 720 }}>Tarmoq turlari, qurilmalari, OSI/TCP-IP, IP-manzil va tarmoqni tekshirish vositalari.</p>
+      <p style={{ color: "var(--muted)", maxWidth: 720 }}>Tarmoq turlari, qurilmalari, OSI/TCP-IP, IP manzili va tarmoqni tekshirish vositalari.</p>
       <div className="grid">
         {networkLessons.map((l) => (
           <Link key={l.slug} href={`/networks/${l.slug}`} className="card">

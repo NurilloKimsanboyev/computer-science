@@ -115,6 +115,21 @@ darslar "Tekshiruv navbati"ga tushadi (muallif: "BilimHub tahririyati (AI yordam
 tahrirlang, **✓ Tasdiqlash** → yo'nalishni **📢 Katalogga chiqarish**. Kontent manbasi: `lib/seed/*.ts`.
 Python darslaridagi kod maydoni brauzerda Pyodide orqali ishlaydi (birinchi ochilishda ~10–20 soniya yuklanadi).
 
+## 4f. Bepul darslar va obuna (v8 — guruhlarsiz)
+
+- **Supabase → SQL Editor'da `supabase/schema.sql` ni qayta Run qiling** (v8: `tracks.price`, `payments.kind/track_id`, `purchases` jadvali).
+- Barcha darslar **bepul va hammaga ochiq** — ro'yxatdan o'tmagan mehmonga ham. Ro'yxatdan o'tish hamma uchun ochiq (ism, telefon, PIN).
+- **Maxsus kurs:** Dashboard → 🧱 Yo'nalishlar → yo'nalish → ✏️ Tahrirlash → "Kirish: ⭐ Maxsus kurs". Kodda yozilgan bo'limlarni ham shunday pullik qilish mumkin. Bu sozlamani faqat administrator o'zgartiradi.
+- **Narx:** oylik obuna narxi — ⚙️ Sozlamalarda; kursning alohida narxi — yo'nalish tahririda (0 bo'lsa, faqat obuna orqali).
+- O'quvchi **⭐ Obuna** sahifasida obuna muddatini yoki kursni tanlaydi, kartaga o'tkazadi va "To'lov qildim" yozadi. Siz 💳 To'lovlar bo'limida tasdiqlaysiz: obuna — muddat uzayadi, kurs — muddatsiz ochiladi.
+- Guruhlar, "Darslarni ochish" va guruh topshiriqlari bo'limlari dashboarddan olib tashlangan (eski ma'lumotlar bazada saqlanadi).
+- **Shaxsiy ma'lumotlar:** ro'yxatdan o'tish ochiq bo'lgani uchun telefon raqamlar bazaga yoziladi. O'zbekiston qonunchiligi bo'yicha fuqarolarning shaxsiy ma'lumotlari mamlakat hududidagi serverlarda saqlanishi talab qilinadi — ommaviy ishga tushirishdan oldin yurist bilan maslahatlashing.
+
+## 4g. Animatsion infografikalar
+
+- Darslarda **🎞️ Animatsion infografika** bloki: bosqichlar, oqim, sikl, qatlamlar, taqqoslash, vaqt chizig'i. Dars muharririda "＋ qo'shish → 🎞️" va har qatorga `emoji | nomi | izoh` yoziladi.
+- AI, dasturlash, tarmoq (qo'shimcha) darslari hamda Python, Kiberxavfsizlik va Excel to'plamlari uchun tayyor infografikalar `lib/infographics.ts` da — bazadagi darsga avtomatik qo'shiladi (darsda o'z infografikasi bo'lmasa).
+
 ## 5. Kundalik ish
 
 - **Darsni o'tib bo'lgach** → `/dashboard` → **📚 Darslarni ochish** → guruhni tanlang → o'tilgan darslar yonidagi **🔓 Ochish**.

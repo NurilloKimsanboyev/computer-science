@@ -72,9 +72,9 @@ export const netExtra: Lesson[] = [
     emoji: "🧮",
     tagline: "192.168.1.0/24 nimani bildiradi va manzillarni qanday taqsimlash kerak",
     what:
-      "IP-manzil ikki qismdan iborat: tarmoq qismi va qurilma (xost) qismi. Qaysi qism qayerda tugashini tarmoq maskasi (subnet mask) ko'rsatadi. Masalan 255.255.255.0 (/24) — oxirgi son qurilmalar uchun, ya'ni bitta tarmoqda 254 ta qurilma. Maskani tushunish ofis tarmog'ini rejalashtirish va muammolarni topish uchun kerak.",
+      "IP manzili ikki qismdan iborat: tarmoq qismi va qurilma (xost) qismi. Qaysi qism qayerda tugashini tarmoq maskasi (subnet mask) ko'rsatadi. Masalan 255.255.255.0 (/24) — oxirgi son qurilmalar uchun, ya'ni bitta tarmoqda 254 ta qurilma. Maskani tushunish ofis tarmog'ini rejalashtirish va muammolarni topish uchun kerak.",
     how: [
-      "IP-manzil 4 ta sondan iborat (har biri 0–255), har bir son 8 bit.",
+      "IP manzili 4 ta sondan iborat (har biri 0–255), har bir son 8 bit.",
       "Maska /24 = birinchi 24 bit tarmoq, oxirgi 8 bit qurilmalar uchun.",
       "Bir tarmoqdagi qurilmalar to'g'ridan-to'g'ri gaplashadi; boshqa tarmoqqa router (shlyuz) orqali.",
       "Tarmoq manzili (…0) va broadcast (…255) qurilmaga berilmaydi.",
@@ -108,14 +108,14 @@ export const netExtra: Lesson[] = [
       "Dastur ma'lum port raqamida \"tinglaydi\" (masalan veb-server 443 da).",
       "So'rov IP:port manziliga yuboriladi: 93.184.216.34:443.",
       "TCP ishonchli yetkazadi (tartib va qayta yuborish bilan), UDP tez, lekin kafolatsiz.",
-      "Firewall kerakli portlarni ochib, qolganlarini yopadi.",
+      "Brandmauer (firewall) kerakli portlarni ochib, qolganlarini yopadi.",
       "Routerda \"port forwarding\" tashqaridan ichki qurilmaga kirishga ruxsat beradi.",
     ],
     parts: [
       { name: "Port", desc: "0–65535 oralig'idagi raqam; xizmatni aniqlaydi." },
       { name: "TCP", desc: "Ishonchli ulanish: veb, pochta, fayl uzatish." },
       { name: "UDP", desc: "Tez, ulanishsiz: video qo'ng'iroq, o'yinlar, DNS." },
-      { name: "Firewall", desc: "Kiruvchi/chiquvchi ulanishlarni qoidalar bo'yicha filtrlaydi." },
+      { name: "Brandmauer (firewall)", desc: "Kiruvchi/chiquvchi ulanishlarni qoidalar bo'yicha filtrlaydi." },
       { name: "Port forwarding", desc: "Tashqi portni ichki qurilmaga yo'naltirish." },
     ],
     specs: [
@@ -163,18 +163,18 @@ export const netExtra: Lesson[] = [
     slug: "sharing",
     title: "Fayl va printerni tarmoqda ulashish",
     emoji: "🖨️",
-    tagline: "Ofisda bitta printer va umumiy papkadan hamma foydalansin",
+    tagline: "Ofisda bitta printer va umumiy jilddan hamma foydalansin",
     what:
-      "Lokal tarmoqning asosiy foydalaridan biri — resurslarni ulashish. Bitta kompyuterdagi papkani boshqalar ochishi, bitta printerga butun ofis chop etishi mumkin. Buning uchun qurilmalar bir tarmoqda bo'lishi, ulashish yoqilishi va ruxsatlar to'g'ri berilishi kerak.",
+      "Mahalliy tarmoqning asosiy foydalaridan biri — resurslarni ulashish. Bitta kompyuterdagi jildni boshqalar ochishi, bitta printerga butun ofis chop etishi mumkin. Buning uchun qurilmalar bir tarmoqda bo'lishi, ulashish yoqilishi va ruxsatlar to'g'ri berilishi kerak.",
     how: [
       "Barcha kompyuterlar bitta tarmoqqa ulanganini tekshiring (IP lar bir diapazonda).",
       "Windows: Sozlamalar → Tarmoq → tarmoq profili \"Private\" (Shaxsiy) bo'lsin.",
-      "Papkani o'ng tugma → Properties → Sharing → Share → foydalanuvchi va ruxsatni tanlang.",
+      "Jildni o'ng tugma → Properties → Sharing → Share → foydalanuvchi va ruxsatni tanlang.",
       "Boshqa kompyuterda Explorer manzil satriga \\\\KOMPYUTER-NOMI yoki \\\\192.168.1.10 yozing.",
       "Printer: uni tarmoqqa ulang (yoki bitta kompyuterda ulashing) va boshqa kompyuterlarda \"Printer qo'shish\" orqali toping.",
     ],
     parts: [
-      { name: "Umumiy papka", desc: "Tarmoq orqali boshqalar ochadigan papka." },
+      { name: "Umumiy jild", desc: "Tarmoq orqali boshqalar ochadigan jild." },
       { name: "Ruxsatlar", desc: "O'qish (Read) yoki o'qish-yozish (Read/Write)." },
       { name: "SMB", desc: "Windows'da fayl ulashish protokoli." },
       { name: "Tarmoq printeri", desc: "O'zi tarmoqqa (kabel/Wi-Fi) ulanadigan printer, o'z IP si bor." },

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Ribbon from "@/components/Ribbon";
+import OfficeDemo, { OfficeExplorer } from "@/components/office/OfficeDemo";
 import Stepper, { Step } from "@/components/Stepper";
 import ShortcutList from "@/components/ShortcutList";
 import FormulaDemo from "@/components/FormulaDemo";
@@ -14,16 +14,16 @@ export default function OfficeClient({ app, shortcuts }: { app: OfficeApp; short
   const steps: Step[] = guide.steps.map((s) => ({
     title: s.title,
     body: s.body,
-    keys: s.keys,
     tip: s.tip,
-    visual: s.hl ? <Ribbon app={app} tab={s.hl[0]} tool={s.hl[1]} /> : undefined,
+    visual: <OfficeDemo app={app} title={s.title} tab={s.hl?.[0]} tool={s.hl?.[1]} keys={s.keys} />,
+    keys: undefined,
   }));
 
   return (
     <div>
       <h2>1. Interfeys — lenta (Ribbon)</h2>
-      <p style={{ color: "var(--muted)" }}>Tablarni almashtiring va tugmalarni bosib, nima qilishini o'qing.</p>
-      <Ribbon app={app} />
+      <p style={{ color: "var(--muted)" }}>Tablarni almashtiring va tugmalarni bosing — har tugma hujjatda nima qilishini animatsiyada ko&apos;rasiz.</p>
+      <OfficeExplorer app={app} />
 
       <h2>2. Bosqichma-bosqich yo'riqnomalar</h2>
       <div className="chips">

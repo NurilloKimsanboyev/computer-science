@@ -35,10 +35,16 @@ export async function POST(req: Request) {
     if (!staff) return fail("Ruxsat yo'q. Qaytadan kiring.", 401);
     const c = cleanTrack(await readJson(req, 10_000));
     if (typeof c === "string") return fail(c);
+    if (staff.role !== "owner") {
+      c.access = "open"; // pullik qilish va narx — faqat administrator
+      delete c.price;
+    }
     const store = getStore();
     if (await store.get("tracks", { slug: c.slug })) return fail("Bu manzil (slug) band. Boshqasini yozing.", 409);
     const all = await store.list("tracks");
     const row = await store.insert("tracks", {
+      access: "open",
+      price: 0,
       ...c,
       kind: "custom",
       status: "draft",

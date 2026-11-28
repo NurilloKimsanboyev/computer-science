@@ -14,7 +14,7 @@ export default async function BuilderPage() {
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kompyuter yig'ish</div>
       <h1>🔧 Kompyuter yig'ish simulyatori (3D)</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
-        PC yoki noutbukni 3D'da ko'ring, qismlarga ajrating va 0 dan o'zingiz yig'ing: anakart, protsessor, RAM, video karta, SSD/HDD, kuller, kabellar va boshqalar. Har bir qism o'z joyiga qo'yiladi, xato bo'lsa tushuntirish chiqadi, oxirida kompyuterni yoqib sinaysiz.
+        PC yoki noutbukni 3D'da ko'ring, qismlarga ajrating va 0 dan o'zingiz yig'ing: ona platasi, protsessor, RAM, videokarta, SSD/HDD, kuller, kabellar va boshqalar. Har bir qism o'z joyiga qo'yiladi, xato bo'lsa tushuntirish chiqadi, oxirida kompyuterni yoqib sinaysiz.
       </p>
       <BuilderClient />
     </div>

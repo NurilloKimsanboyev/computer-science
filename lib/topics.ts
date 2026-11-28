@@ -23,15 +23,15 @@ export const internetLessons: Lesson[] = [
       "Internet — butun dunyodagi millionlab kompyuter va serverlarni bog'lovchi global tarmoq. Ma'lumot kichik bo'laklar (paketlar) shaklida kabellar, optik tolalar va radio to'lqinlar orqali uzatiladi va qabul qiluvchi tomonda qayta yig'iladi.",
     how: [
       "Brauzerga sayt manzilini (masalan, example.uz) yozasiz.",
-      "DNS server domen nomini IP-manzilga aylantiradi (telefon kitobi kabi).",
+      "DNS server domen nomini IP manziliga aylantiradi (telefon kitobi kabi).",
       "So'rovingiz paketlarga bo'linib, router va internet provayder (ISP) orqali serverga boradi.",
       "Server so'ralgan sahifani paketlar bilan yuboradi.",
       "Brauzer paketlarni yig'ib, sahifani ekranda chizadi.",
     ],
     parts: [
-      { name: "IP-manzil", desc: "Qurilmaning tarmoqdagi 'uy manzili', masalan 192.168.1.10 (IPv4) yoki uzunroq IPv6." },
+      { name: "IP manzili", desc: "Qurilmaning tarmoqdagi 'uy manzili', masalan 192.168.1.10 (IPv4) yoki uzunroq IPv6." },
       { name: "Domen nomi", desc: "Odamga qulay manzil (google.com). Raqamli IP o'rniga ishlatiladi." },
-      { name: "DNS", desc: "Domen nomini IP-manzilga o'giruvchi tizim." },
+      { name: "DNS", desc: "Domen nomini IP manziliga o'giruvchi tizim." },
       { name: "Router", desc: "Uyingizdagi qurilmalarni internetga ulaydi va paketlarni yo'naltiradi." },
       { name: "Provayder (ISP)", desc: "Sizni global internetga ulaydigan kompaniya." },
       { name: "Server", desc: "Saytlar va ma'lumotlar saqlanadigan doimiy yoqiq kompyuter." },
@@ -53,10 +53,10 @@ export const internetLessons: Lesson[] = [
     emoji: "🔍",
     tagline: "Saytlarni ochish, qidirish va havola (URL) tuzilishi",
     what:
-      "Brauzer — veb-sahifalarni ochib ko'rsatuvchi dastur (Chrome, Edge, Firefox, Safari). Qidiruv tizimi (Google, Bing) esa internetdagi sahifalarni topishga yordam beradi. Havola (URL) har bir sahifaning aniq manzili.",
+      "Brauzer — veb-sahifalarni ochib ko'rsatuvchi dastur (Chrome, Edge, Firefox, Safari). Izlash tizimi (Google, Bing) esa internetdagi sahifalarni topishga yordam beradi. Havola (URL) har bir sahifaning aniq manzili.",
     how: [
       "Manzil satriga sayt nomi yoki qidiruv so'zini yozasiz.",
-      "Brauzer manzil bo'lsa saytga o'tadi, aks holda qidiruv tizimiga yuboradi.",
+      "Brauzer manzil bo'lsa saytga o'tadi, aks holda izlash tizimiga yuboradi.",
       "Natijalar ro'yxatidan kerakli havolani tanlaysiz.",
       "Brauzer sahifa fayllarini yuklab, ularni ko'rsatadi va keshda saqlaydi.",
     ],
@@ -85,7 +85,7 @@ export const internetLessons: Lesson[] = [
     emoji: "📧",
     tagline: "Xat yozish, biriktirma yuborish va xat odobi",
     what:
-      "E-mail — internet orqali xat va fayllar yuboradigan xizmat. Har bir foydalanuvchi noyob manzilga ega: ism@domen.uz. Xat avval yuboruvchi pochta serveriga, keyin qabul qiluvchi serverga o'tadi va u yerda saqlanadi.",
+      "Elektron pochta (e-mail) — internet orqali xat va fayllar yuboradigan xizmat. Har bir foydalanuvchi noyob manzilga ega: ism@domen.uz. Xat avval yuboruvchi pochta serveriga, keyin qabul qiluvchi serverga o'tadi va u yerda saqlanadi.",
     how: [
       "Xat yozib 'Yuborish' tugmasini bosasiz.",
       "Pochta dasturi xatni SMTP protokoli orqali sizning serveringizga uzatadi.",
@@ -107,7 +107,7 @@ export const internetLessons: Lesson[] = [
       { k: "Ommaviy xat", v: "Bcc dan foydalaning" },
       { k: "Katta fayl", v: "Bulut havolasi yuboring" },
     ],
-    facts: ["Birinchi e-mail 1971-yilda yuborilgan va '@' belgisi shundan beri ishlatiladi."],
+    facts: ["Birinchi elektron xat 1971-yilda yuborilgan va '@' belgisi shundan beri ishlatiladi."],
     tips: ["Mavzuni bo'sh qoldirmang.", "Muhim xatda biriktirma haqida matnda eslatib o'ting.", "Yuborishdan oldin oluvchi manzilini qayta tekshiring."],
   },
   {
@@ -121,7 +121,7 @@ export const internetLessons: Lesson[] = [
       "Provayder kabeli modem/routerga keladi.",
       "Router radio to'lqinlar (2,4 yoki 5 GHz) orqali signal tarqatadi.",
       "Telefon yoki noutbuk tarmoq nomi (SSID) va parol bilan ulanadi.",
-      "Router har qurilmaga ichki IP-manzil beradi (DHCP).",
+      "Router har qurilmaga ichki IP manzili beradi (DHCP).",
     ],
     parts: [
       { name: "SSID", desc: "Wi-Fi tarmog'ining nomi." },
@@ -148,7 +148,7 @@ export const internetLessons: Lesson[] = [
     what:
       "Bulut — fayllaringiz internetdagi serverlarda saqlanishi. Shuning uchun ularga har qanday qurilmadan kirish va boshqalar bilan ulashish mumkin. Kompyuter buzilsa ham ma'lumot saqlanib qoladi.",
     how: [
-      "Fayl kompyuterdagi bulut papkasiga qo'yiladi.",
+      "Fayl kompyuterdagi bulut jildiga qo'yiladi.",
       "Dastur uni internet orqali serverga yuklaydi (sinxronlash).",
       "Boshqa qurilmangizda xuddi shu hisob bilan fayl avtomatik paydo bo'ladi.",
       "Ulashish havolasi orqali boshqalarga ko'rish yoki tahrirlash huquqi berasiz.",
@@ -163,7 +163,7 @@ export const internetLessons: Lesson[] = [
     specs: [
       { k: "Bepul hajm", v: "5 – 15 GB" },
       { k: "Kirish", v: "Hisob + 2 bosqichli tasdiq" },
-      { k: "Ulashish", v: "Havola yoki e-mail orqali" },
+      { k: "Ulashish", v: "Havola yoki elektron pochta orqali" },
       { k: "Zaxira", v: "Bulut — qo'shimcha nusxa" },
     ],
     facts: ["Bulut 'havoda' emas — u katta ma'lumot markazlaridagi haqiqiy kompyuterlar."],
@@ -217,7 +217,7 @@ export const securityLessons: Lesson[] = [
       "Firibgar ma'lumotni olib, hisobingizga kiradi yoki pulni yechadi.",
     ],
     parts: [
-      { name: "Soxta e-mail", desc: "Yuboruvchi manzili asl kompaniyaga o'xshash, lekin bir harf farq qiladi." },
+      { name: "Soxta elektron xat", desc: "Yuboruvchi manzili asl kompaniyaga o'xshash, lekin bir harf farq qiladi." },
       { name: "Soxta sayt", desc: "Dizayni asl saytdek, domeni boshqa (bank-uz.xyz)." },
       { name: "Smishing", desc: "SMS orqali fishing: 'kartangiz bloklandi, havolani bosing'." },
       { name: "Vishing", desc: "Telefon orqali bank xodimi bo'lib aldash. Kod va parol so'raydi." },

@@ -20,6 +20,7 @@ export default function Dashboard() {
   const [state, setState] = useState<"loading" | "auth" | "ready" | "error">("loading");
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<Tab>("students");
+  // v8: guruhlar, "Darslarni ochish" va guruh topshiriqlari bo'limlari yashirilgan (kodi saqlangan)
 
   const load = useCallback(async () => {
     const r = await api<Overview>("/api/admin/overview");
@@ -75,12 +76,9 @@ export default function Dashboard() {
         <button className={`tab${tab === "students" ? " on" : ""}`} onClick={() => setTab("students")}>
           👥 Talabalar ({data.students.filter((s) => s.approved).length}){data.students.some((s) => !s.approved) ? ` · ⏳ ${data.students.filter((s) => !s.approved).length} ta kutmoqda` : ""}
         </button>
-        <button className={`tab${tab === "lessons" ? " on" : ""}`} onClick={() => setTab("lessons")}>📚 Darslarni ochish</button>
         <button className={`tab${tab === "tracks" ? " on" : ""}`} onClick={() => setTab("tracks")}>🧱 Yo&apos;nalishlar</button>
         <button className={`tab${tab === "materials" ? " on" : ""}`} onClick={() => setTab("materials")}>🎬 Materiallar</button>
-        <button className={`tab${tab === "assignments" ? " on" : ""}`} onClick={() => setTab("assignments")}>📝 Topshiriqlar{pending > 0 ? ` · ${pending} ta baholanmagan` : ""}</button>
-        <button className={`tab${tab === "groups" ? " on" : ""}`} onClick={() => setTab("groups")}>🏷️ Guruhlar ({data.groups.length})</button>
-        {owner && (data.students.some((s) => s.plan === "self") || data.payments.length > 0) && <button className={`tab${tab === "payments" ? " on" : ""}`} onClick={() => setTab("payments")}>
+        {owner && <button className={`tab${tab === "payments" ? " on" : ""}`} onClick={() => setTab("payments")}>
           💳 To'lovlar{data.payments.some((p) => p.status === "pending") ? ` · ⏳ ${data.payments.filter((p) => p.status === "pending").length}` : ""}
         </button>}
         {owner && <button className={`tab${tab === "teachers" ? " on" : ""}`} onClick={() => setTab("teachers")}>👩‍🏫 O'qituvchilar</button>}

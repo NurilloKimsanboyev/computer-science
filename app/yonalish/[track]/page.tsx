@@ -23,7 +23,16 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / {t.title}</div>
       <h1>{t.emoji} {t.title}</h1>
       {t.summary && <p style={{ color: "var(--muted)" }}>{t.summary}</p>}
-      <p className="small">{t.lessons.length} ta dars · {t.level}{t.author_name ? ` · by ${t.author_name}` : ""}</p>
+      <p className="small">{t.lessons.length} ta dars · {t.level}{t.author_name ? ` · by ${t.author_name}` : ""} · {t.access === "paid" ? "⭐ Obuna bilan" : "✅ Bepul"}</p>
+      {t.access === "paid" && !v.all && !t.lessons.every((l) => canSee(v, l.href)) && (
+        <div className="paywall">
+          <div>
+            <b>⭐ Bu maxsus kurs</b>
+            <p>Darslari oylik obuna{t.price > 0 ? " yoki kursni alohida sotib olish" : ""} bilan ochiladi. Bir marta ochilgach, istalgan vaqtda takrorlaysiz.</p>
+          </div>
+          <Link href={`/subscribe?track=${t.slug}`} className="btn pri">{t.price > 0 ? `${t.price.toLocaleString("ru-RU")} so'm yoki obuna →` : "Obuna bo'lish →"}</Link>
+        </div>
+      )}
       {mods.map((m, i) => (
         <div key={i}>
           {m.name && <div className="trk-mod">{m.name}</div>}
@@ -33,12 +42,11 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
             return open ? (
               <Link key={l.href} href={l.href} className="trk-l"><b>{n}.</b> {l.title}</Link>
             ) : (
-              <div key={l.href} className="trk-l locked" title="Ustoz hali ochmagan">🔒 <b>{n}.</b> {l.title}</div>
+              <Link key={l.href} href={`/subscribe?track=${t.slug}`} className="trk-l locked" title="Obuna bilan ochiladi">🔒 <b>{n}.</b> {l.title}</Link>
             );
           })}
         </div>
       ))}
-      {t.access === "group" && <p className="small" style={{ marginTop: 16 }}>Bu yo&apos;nalish darslari guruhlarga ustoz o&apos;tgan sari ochiladi.</p>}
     </div>
   );
 }

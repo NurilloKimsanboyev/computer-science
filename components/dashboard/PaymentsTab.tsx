@@ -10,6 +10,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const stu = (id: string) => data.students.find((s) => s.id === id);
+  const trackTitle = (id?: string | null) => data.tracks_lite?.find((t) => t.id === id)?.title ?? "Kurs";
 
   const rows = data.payments.filter((p) => filter === "all" || p.status === "pending");
   const now = Date.now();
@@ -60,7 +61,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
       {err && <div className="msg err">{err}</div>}
       <div className="tblwrap">
         <table className="tbl">
-          <thead><tr><th>Sana</th><th>Talaba</th><th>Muddat · summa</th><th>Talaba yozgan</th><th>Holat</th></tr></thead>
+          <thead><tr><th>Sana</th><th>Talaba</th><th>Nima uchun · summa</th><th>Talaba yozgan</th><th>Holat</th></tr></thead>
           <tbody>
             {rows.map((p) => {
               const s = stu(p.student_id);
@@ -68,7 +69,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
                 <tr key={p.id}>
                   <td>{fmtDate(p.created_at)}</td>
                   <td><b>{s?.name ?? "o'chirilgan"}</b><div className="small">{s ? formatPhone(s.phone) : ""}{s?.paid_until ? ` · hozir: ${fmtDate(s.paid_until)} gacha` : ""}</div></td>
-                  <td>{p.months} oy<div className="small">{fmtSum(p.amount)}</div></td>
+                  <td>{p.kind === "track" ? `⭐ ${trackTitle(p.track_id)}` : `Obuna · ${p.months} oy`}<div className="small">{fmtSum(p.amount)}</div></td>
                   <td style={{ maxWidth: 280, whiteSpace: "pre-wrap" }}>{p.note}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {p.status === "pending" ? (

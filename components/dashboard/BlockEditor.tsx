@@ -1,8 +1,9 @@
 "use client";
 import { Block, BLOCK_LABEL } from "@/lib/blocks";
 import { parseVideo } from "@/lib/media";
+import { ANIM_KINDS, ANIM_KIND_LABEL, animToLines, linesToItems, type AnimKind } from "@/lib/anim";
 
-type Draft = Block & { _k?: number };
+type Draft = Block & { _k?: number; _src?: string };
 let seq = 1;
 const fresh = (t: Block["t"]): Draft => {
   const k = seq++;
@@ -15,10 +16,11 @@ const fresh = (t: Block["t"]): Draft => {
     case "quiz": return { t, q: "", options: ["", "", "", ""], answer: 0, why: "", _k: k };
     case "code": return { t, mode: "js", starter: "console.log(\"Salom!\");", _k: k };
     case "prompt": return { t, starter: "", task: "", _k: k };
+    case "anim": return { t, kind: "steps", title: "", items: [{ icon: "1️⃣", label: "Birinchi qadam", text: "" }, { icon: "2️⃣", label: "Ikkinchi qadam", text: "" }], _k: k };
   }
 };
 export const withKeys = (bs: Block[]): Draft[] => bs.map((b) => ({ ...b, _k: seq++ }));
-export const stripKeys = (bs: Draft[]): Block[] => bs.map(({ _k, ...b }) => b as Block);
+export const stripKeys = (bs: Draft[]): Block[] => bs.map(({ _k, _src, ...b }) => b as Block);
 
 const ta = { width: "100%", fontFamily: "inherit" } as const;
 
@@ -115,6 +117,30 @@ export default function BlockEditor({ blocks, onChange }: { blocks: Draft[]; onC
               <>
                 <textarea style={{ ...ta, minHeight: 90 }} value={b.starter} onChange={(e) => set(i, { starter: e.target.value })} placeholder="Boshlang'ich prompt" />
                 <input style={{ ...ta, marginTop: 6 }} value={b.task ?? ""} onChange={(e) => set(i, { task: e.target.value })} placeholder="Vazifa (ixtiyoriy)" />
+              </>
+            )}
+            {b.t === "anim" && (
+              <>
+                <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+                  <select value={b.kind} onChange={(e) => { const kind = e.target.value as AnimKind; set(i, { kind, items: linesToItems(kind, b._src ?? animToLines(b)), ...(kind === "compare" ? { a: b.a ?? "A", b: b.b ?? "B" } : {}) } as Partial<Block>); }}>
+                    {ANIM_KINDS.map((k) => <option key={k} value={k}>{ANIM_KIND_LABEL[k]}</option>)}
+                  </select>
+                  <input style={{ flex: 1, minWidth: 200 }} value={b.title ?? ""} onChange={(e) => set(i, { title: e.target.value } as Partial<Block>)} placeholder="Sarlavha (ixtiyoriy)" />
+                </div>
+                {b.kind === "compare" && (
+                  <div className="row" style={{ gap: 6, marginBottom: 6 }}>
+                    <input value={b.a ?? ""} onChange={(e) => set(i, { a: e.target.value } as Partial<Block>)} placeholder="1-ustun (masalan: HDD)" />
+                    <input value={b.b ?? ""} onChange={(e) => set(i, { b: e.target.value } as Partial<Block>)} placeholder="2-ustun (masalan: SSD)" />
+                  </div>
+                )}
+                <textarea
+                  style={{ ...ta, minHeight: 120, fontFamily: "ui-monospace, monospace", fontSize: ".85rem" }}
+                  value={b._src ?? animToLines(b)}
+                  onChange={(e) => onChange(blocks.map((x, j) => (j === i ? ({ ...x, _src: e.target.value, items: linesToItems(b.kind, e.target.value) } as Draft) : x)))}
+                />
+                <p className="small" style={{ margin: "6px 0 0" }}>
+                  {b.kind === "compare" ? "Har qatorda: mezon | 1-ustun qiymati | 2-ustun qiymati | izoh (ixtiyoriy)" : "Har qatorda bitta band: emoji | nomi | izoh (2–8 ta qator)"}. O&apos;quvchiga bandlar birin-ketin animatsiya bilan ochiladi.
+                </p>
               </>
             )}
           </div>

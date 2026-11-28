@@ -5,6 +5,7 @@ import { parseVideo } from "@/lib/media";
 import Markdownish from "@/components/ai/Markdownish";
 import Playground from "@/components/code/Playground";
 import PromptLab from "@/components/ai/PromptLab";
+import AnimInfo from "./AnimInfo";
 
 function QuizBlock({ b, n }: { b: Extract<Block, { t: "quiz" }>; n: number }) {
   const [pick, setPick] = useState<number | null>(null);
@@ -38,9 +39,11 @@ function QuizBlock({ b, n }: { b: Extract<Block, { t: "quiz" }>; n: number }) {
 
 export default function BlockView({ blocks, storeKey }: { blocks: Block[]; storeKey: string }) {
   let qn = 0;
+  let ri = -1; // saqlash kaliti uchun indeks: infografika bloklari hisobga olinmaydi (qo'shilsa saqlangan kod siljimaydi)
   return (
     <div className="blocks">
       {blocks.map((b, i) => {
+        if (b.t !== "anim") ri++;
         switch (b.t) {
           case "text":
             return <div key={i} className="bt"><Markdownish text={b.md} /></div>;
@@ -73,9 +76,11 @@ export default function BlockView({ blocks, storeKey }: { blocks: Block[]; store
             qn++;
             return <QuizBlock key={i} b={b} n={qn} />;
           case "code":
-            return <Playground key={i} mode={b.mode} starter={b.starter} storeKey={`${storeKey}:${i}`} />;
+            return <Playground key={i} mode={b.mode} starter={b.starter} storeKey={`${storeKey}:${ri}`} />;
           case "prompt":
-            return <PromptLab key={i} starter={b.starter} task={b.task} storeKey={`${storeKey}:${i}`} />;
+            return <PromptLab key={i} starter={b.starter} task={b.task} storeKey={`${storeKey}:${ri}`} />;
+          case "anim":
+            return <AnimInfo key={i} spec={b} />;
           case "task":
             return (
               <div key={i} className="panel task">

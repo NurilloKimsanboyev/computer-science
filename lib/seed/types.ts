@@ -3,7 +3,7 @@ import type { Block } from "../blocks";
 export type SeedLesson = { title: string; slug: string; module: string; blocks: Block[] };
 export type SeedPack = {
   id: string;
-  track: { slug: string; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "group" };
+  track: { slug: string; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "paid" };
   lessons: SeedLesson[];
 };
 

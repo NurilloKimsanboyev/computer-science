@@ -1,4 +1,5 @@
 import { cleanLink, parseVideo } from "./media";
+import { cleanAnim, type AnimSpec } from "./anim";
 
 /** Dars bloklari: dashboardda yig'iladi, dars sahifasida ko'rsatiladi. */
 export type Block =
@@ -9,7 +10,8 @@ export type Block =
   | { t: "quiz"; q: string; options: string[]; answer: number; why?: string }
   | { t: "code"; mode: "js" | "web" | "py"; starter: string }
   | { t: "prompt"; starter: string; task?: string }
-  | { t: "task"; md: string };
+  | { t: "task"; md: string }
+  | ({ t: "anim" } & AnimSpec);
 
 export const BLOCK_LABEL: Record<Block["t"], string> = {
   text: "📝 Matn",
@@ -20,6 +22,7 @@ export const BLOCK_LABEL: Record<Block["t"], string> = {
   code: "💻 Kod maydoni",
   prompt: "🤖 Prompt laboratoriyasi",
   task: "✍️ Mustaqil mashq",
+  anim: "🎞️ Animatsion infografika",
 };
 
 export const MAX_BLOCKS = 60;
@@ -76,6 +79,12 @@ export function cleanBlocks(raw: unknown): Block[] | string {
       case "prompt":
         out.push({ t: "prompt", starter: s(b.starter, 4000), task: s(b.task, 1000).trim() || undefined });
         break;
+      case "anim": {
+        const a = cleanAnim(b);
+        if (typeof a === "string") return `${n}: ${a}`;
+        out.push({ t: "anim", ...a });
+        break;
+      }
       default:
         return `${n}: noma'lum blok turi.`;
     }
@@ -86,6 +95,6 @@ export function cleanBlocks(raw: unknown): Block[] | string {
 /** AI ustoz va qidiruv uchun darsning oddiy matni */
 export const blocksText = (blocks: Block[]) =>
   blocks
-    .map((b) => (b.t === "text" || b.t === "task" || b.t === "callout" ? b.md : b.t === "quiz" ? b.q : b.t === "video" || b.t === "image" ? b.caption ?? "" : ""))
+    .map((b) => (b.t === "text" || b.t === "task" || b.t === "callout" ? b.md : b.t === "quiz" ? b.q : b.t === "video" || b.t === "image" ? b.caption ?? "" : b.t === "anim" ? [b.title, ...b.items.map((x) => [x.label, x.text, x.a, x.b].filter(Boolean).join(": "))].filter(Boolean).join("\n") : ""))
     .filter(Boolean)
     .join("\n");

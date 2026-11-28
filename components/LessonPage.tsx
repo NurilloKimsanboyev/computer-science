@@ -3,6 +3,8 @@ import { ReactNode } from "react";
 import { NetVisual } from "./visuals/NetVisuals";
 import QuizCta from "./QuizCta";
 import type { Lesson } from "@/lib/topics";
+import AnimInfo from "./blocks/AnimInfo";
+import { infographicFor } from "@/lib/infographics";
 
 export default function LessonPage({
   lesson,
@@ -25,6 +27,7 @@ export default function LessonPage({
   const i = list.findIndex((x) => x.slug === lesson.slug);
   const prev = list[i - 1];
   const next = list[i + 1];
+  const anim = infographicFor(`${base}/${lesson.slug}`);
   return (
     <div>
       <div className="crumbs">
@@ -48,6 +51,8 @@ export default function LessonPage({
           </ol>
         </div>
       </div>
+
+      {anim && <AnimInfo spec={anim} />}
 
       {children}
 

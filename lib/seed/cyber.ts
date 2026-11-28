@@ -9,7 +9,7 @@ export const cyberPack: SeedPack = {
     summary: "Parol, karta, telefon va akkauntlaringizni firibgarlardan himoya qilish. Hammaga kerakli amaliy ko'nikmalar va IT kasbiga birinchi qadam.",
     category: "Internet, tarmoq va xavfsizlik",
     level: "boshlang'ich",
-    access: "group",
+    access: "open",
   },
   lessons: [
     L("kiberxavfsizlik-nima", "Kiberxavfsizlik nima va nimani himoya qilamiz", "1-modul: Asoslar", [
@@ -139,7 +139,7 @@ Telefon — bugungi kunda eng muhim qurilma: unda bank, Telegram, rasmlar, hujja
 - Muhim fayllarning **zaxira nusxasini** saqlang — ransomware'dan eng yaxshi himoya.
       `),
       warn("Ransomware hujumida pul to'lash fayllarni qaytarishga kafolat bermaydi. Eng ishonchli yechim — oldindan olingan zaxira nusxa."),
-      quiz("Foydali dastur niqobida keladigan zararli dastur:", ["Virus", "Troyan", "Firewall", "Brauzer"], 1, "Troyan — 'Troya oti' kabi o'zini boshqa narsa qilib ko'rsatadi."),
+      quiz("Foydali dastur niqobida keladigan zararli dastur:", ["Virus", "Troyan", "Brandmauer", "Brauzer"], 1, "Troyan — 'Troya oti' kabi o'zini boshqa narsa qilib ko'rsatadi."),
       quiz("Ransomware'dan eng yaxshi himoya:", ["Pul to'lash", "Muntazam zaxira nusxa", "Kompyuterni o'chirib qo'yish", "Parolni almashtirish"], 1, "Zaxira bo'lsa, fayllarni o'zingiz tiklaysiz."),
       task("Kompyuteringizda tekshiring: Windows Defender (yoki boshqa antivirus) yoqilganmi, oxirgi yangilanish qachon bo'lgan? Shubhali yoki keraksiz dasturlarni ro'yxatdan o'chiring."),
     ]),
@@ -206,7 +206,7 @@ Muhim ma'lumotning **3 nusxasi**, **2 xil** saqlovchida (masalan, kompyuter va t
 Kiberxavfsizlik mutaxassislariga talab butun dunyoda o'sib bormoqda. Asosiy yo'nalishlar:
 - **SOC tahlilchisi** — tashkilot tarmog'ini kuzatadi, hujumlarni aniqlaydi.
 - **Pentester (etik xaker)** — ruxsat asosida tizimlardagi zaifliklarni topadi.
-- **Tarmoq xavfsizligi muhandisi** — firewall, VPN, himoya tizimlarini sozlaydi.
+- **Tarmoq xavfsizligi muhandisi** — brandmauer (firewall), VPN, himoya tizimlarini sozlaydi.
 - **Xavfsizlik bo'yicha maslahatchi / auditor** — qoidalar va standartlarga muvofiqlikni tekshiradi.
 
 ## Qayerdan boshlash

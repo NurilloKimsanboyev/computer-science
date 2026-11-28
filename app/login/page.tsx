@@ -7,8 +7,6 @@ export default function LoginPage() {
   const router = useRouter();
   const me = useMe();
   const [tab, setTab] = useState<"login" | "register">("login");
-  const [kind, setKind] = useState<"self" | "group">("group");
-  const [selfOn, setSelfOn] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [pin, setPin] = useState("");
@@ -16,10 +14,9 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    // Ustoz yuborgan havola (?reg=1) ro.yxatdan o.tish oynasini ochadi
+    // ?reg=1 havolasi ro'yxatdan o'tish oynasini ochadi
     const q = new URLSearchParams(window.location.search);
     if (q.get("reg") || q.get("code")) setTab("register");
-    api<{ self_enabled?: boolean }>("/api/settings").then((r) => setSelfOn(r.ok && r.data.self_enabled === true));
   }, []);
 
   useEffect(() => {
@@ -30,7 +27,7 @@ export default function LoginPage() {
     e.preventDefault();
     setErr("");
     setBusy(true);
-    const r = await api(tab === "login" ? "/api/auth/login" : "/api/auth/register", tab === "login" ? { phone, pin } : kind === "self" && selfOn ? { plan: "self", name, phone, pin } : { name, phone, pin });
+    const r = await api(tab === "login" ? "/api/auth/login" : "/api/auth/register", tab === "login" ? { phone, pin } : { name, phone, pin });
     setBusy(false);
     if (!r.ok) return setErr(r.data.error ?? "Xatolik yuz berdi.");
     setMe(r.data.student);
@@ -40,39 +37,18 @@ export default function LoginPage() {
   return (
     <div className="authbox">
       <h1>🔑 Kirish</h1>
-      <p style={{ color: "var(--muted)" }}>Mustaqil o'qish yoki guruh darslari uchun tizimga kiring.</p>
+      <p style={{ color: "var(--muted)" }}>Progressingizni saqlash va obuna kurslari uchun hisobingizga kiring.</p>
       <div className="tabs">
         <button className={`tab${tab === "login" ? " on" : ""}`} onClick={() => { setTab("login"); setErr(""); }}>Kirish</button>
         <button className={`tab${tab === "register" ? " on" : ""}`} onClick={() => { setTab("register"); setErr(""); }}>Ro'yxatdan o'tish</button>
       </div>
       <form className="panel" onSubmit={submit}>
-        {tab === "register" && selfOn && (
-          <>
-            <div className="field">
-              <label>Qanday o'qiysiz?</label>
-              <div className="row" style={{ gap: 8 }}>
-                <button type="button" className={`btn${kind === "self" ? " pri" : ""}`} onClick={() => setKind("self")}>🎓 Mustaqil o'qish</button>
-                <button type="button" className={`btn${kind === "group" ? " pri" : ""}`} onClick={() => setKind("group")}>👥 Guruh talabasiman</button>
-              </div>
-              <span className="hint">
-                {kind === "self"
-                  ? "Darslarni o'zingiz, AI ustoz yordamida o'rganasiz. Har bo'limning 1-darsi bepul, qolganlari obuna bilan ochiladi."
-                  : "Ustozingiz bergan guruh kodi bilan kiring. Darslarni ustoz o'tgan sari ochib boradi."}
-              </span>
-            </div>
-          </>
-        )}
-        {tab === "register" && (kind === "group" || !selfOn) && (
-          <div className="msg" style={{ marginTop: 0 }}>Ro'yxatdan faqat ustoz ro'yxatga qo'shgan telefon raqam bilan o'tish mumkin.</div>
-        )}
         {tab === "register" && (
-          <>
-            <div className="field">
-              <label>Ism va familiya{kind === "group" || !selfOn ? " (ixtiyoriy)" : ""}</label>
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ali Valiyev" autoComplete="name" required={kind === "self" && selfOn} />
-              <span className="hint">{kind === "self" && selfOn ? "Haqiqiy ismingizni yozing." : "Ustoz ro'yxatida ismingiz bo'lsa, o'sha ism ishlatiladi."}</span>
-            </div>
-          </>
+          <div className="field">
+            <label>Ism va familiya</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ali Valiyev" autoComplete="name" required />
+            <span className="hint">Ro'yxatdan o'tish bepul. Bepul darslarni ro'yxatdan o'tmasdan ham o'qish mumkin; hisob progressingizni saqlash va obuna uchun kerak.</span>
+          </div>
         )}
         <div className="field">
           <label>Telefon raqam</label>

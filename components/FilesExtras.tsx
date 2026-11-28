@@ -67,7 +67,7 @@ export function RecoveryOdds() {
     ["Qurilma", "Ehtimol", "Sabab"],
     [
       ["HDD", "Yuqori", "O'chirilgan ma'lumot ustiga yozilmaguncha joyida qoladi"],
-      ["SSD (TRIM yoqiq)", "Past", "TRIM yacheykalarni tozalaydi"],
+      ["SSD (TRIM yoqiq)", "Past", "TRIM uyalarni tozalaydi"],
       ["USB flesh / SD karta", "O'rtacha–yaxshi", "TRIM yo'q, yozilmasa ma'lumot saqlanadi"],
       ["Telefon (Android/iPhone)", "Juda past", "Odatda shifrlangan, TRIM bor; bulut zaxirasidan tiklang"],
       ["Shifrlangan disk", "Kalitsiz imkonsiz", "BitLocker, FileVault, LUKS"],

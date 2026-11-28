@@ -3,7 +3,7 @@ import { box, cyl, fan, grp, label, mat, plug } from "./geo";
 import type { BootReport, PartDef, Scenario, SlotDef, Vec3 } from "./types";
 
 /* Koordinatalar (sm). Korpusning ochiq tomoni +z (kameraga qaragan).
-   x: orqa (-) → old (+). y: pastdan yuqoriga. z: anakart tekisligi (-8) → yon panel (+10.5). */
+   x: orqa (-) → old (+). y: pastdan yuqoriga. z: ona platasi tekisligi (-8) → yon panel (+10.5). */
 
 const BOARD_C: Vec3 = [-6.25, 26.2, -8.0];
 
@@ -183,46 +183,46 @@ export const pcParts: PartDef[] = [
     where: "Korpus pastidagi alohida bo'lim (podval).", slot: "psu", build: psu,
   }),
   mk("motherboard", {
-    type: "motherboard", name: "Anakart", emoji: "🟩", group: "Asosiy",
+    type: "motherboard", name: "Ona platasi", emoji: "🟩", group: "Asosiy",
     desc: "Barcha qismlarni bog'lovchi asosiy plata: protsessor soketi, RAM slotlari, PCIe slotlari va portlar shu yerda.",
-    fact: "ATX anakart 30.5 × 24.4 sm. Korpusga 9 ta tayanch (standoff) vintlar bilan mahkamlanadi.",
+    fact: "ATX ona platasi 30.5 × 24.4 sm. Korpusga 9 ta tayanch (standoff) vintlar bilan mahkamlanadi.",
     where: "Korpusning orqa devoriga (motherboard tray).", slot: "mb", build: motherboard,
   }),
   mk("cpu", {
     type: "cpu", name: "Protsessor (CPU)", emoji: "🧠", group: "Asosiy",
     desc: "Kompyuterning \"miyasi\": dasturlar buyruqlarini bajaradi. Eng ko'p issiqlik chiqaradigan qism.",
     fact: "Oyoqchalari yoki kontaktlari tufayli faqat bir xil burchak bilan tushadi — burchagidagi uchburchak belgiga e'tibor bering.",
-    where: "Anakartdagi CPU soketi (markazda).", slot: "cpu", requires: ["motherboard"], why: "Protsessor anakartga o'rnatiladi — avval anakartni qo'ying.", build: cpu,
+    where: "Ona platasidagi CPU soketi (markazda).", slot: "cpu", requires: ["motherboard"], why: "Protsessor ona platasiga o'rnatiladi — avval ona platasini qo'ying.", build: cpu,
   }),
   mk("cooler", {
     type: "cooler", name: "Protsessor sovutgichi", emoji: "❄️", group: "Asosiy",
     desc: "Radiator va ventilyator protsessor issiqligini havoga uzatadi. Sovutgich bo'lmasa protsessor soniyalarda qizib ketadi.",
     fact: "Protsessor va radiator orasiga yupqa termopasta surtiladi — u havo bo'shliqlarini to'ldirib issiqlik o'tkazuvchanligini oshiradi.",
-    where: "Protsessor ustiga, anakartdagi mahkamlagichlarga.", slot: "cooler", requires: ["cpu"], why: "Sovutgich protsessor ustiga o'rnatiladi — avval protsessorni qo'ying.", build: cooler,
+    where: "Protsessor ustiga, ona platasidagi mahkamlagichlarga.", slot: "cooler", requires: ["cpu"], why: "Sovutgich protsessor ustiga o'rnatiladi — avval protsessorni qo'ying.", build: cooler,
   }),
   mk("ram_a", {
-    type: "ram", name: "Operativ xotira #1 (RAM)", emoji: "💾", group: "Xotira",
+    type: "ram", name: "Tezkor xotira #1 (RAM)", emoji: "💾", group: "Xotira",
     desc: "Protsessor hozir ishlatayotgan dastur va ma'lumotlar vaqtinchalik saqlanadigan tez xotira. Kompyuter o'chsa, RAM tozalanadi.",
     fact: "Ikki xotira bir xil kanallarda (A2 va B2 slotlar) ishlasa — dual-channel rejimida tezlik ~2 baravar oshadi.",
-    where: "Anakartdagi RAM slotlari (CPU o'ng tomonida).", slot: "ram_a", requires: ["motherboard"], why: "RAM anakart slotiga o'rnatiladi — avval anakartni qo'ying.", build: () => dimm(0x35d0ff),
+    where: "Ona platasidagi RAM slotlari (CPU o'ng tomonida).", slot: "ram_a", requires: ["motherboard"], why: "RAM ona platasi slotiga o'rnatiladi — avval ona platasini qo'ying.", build: () => dimm(0x35d0ff),
   }),
   mk("ram_b", {
-    type: "ram", name: "Operativ xotira #2 (RAM)", emoji: "💾", group: "Xotira",
+    type: "ram", name: "Tezkor xotira #2 (RAM)", emoji: "💾", group: "Xotira",
     desc: "Ikkinchi xotira moduli: umumiy hajm oshadi (masalan 8 + 8 = 16 GB) va dual-channel rejimi yoqiladi.",
     fact: "Slotga ikki chekkasidagi qisqichlar \"klik\" qilguncha bosiladi.",
-    where: "Anakartdagi ikkinchi RAM slot.", slot: "ram_b", requires: ["motherboard"], why: "RAM anakart slotiga o'rnatiladi — avval anakartni qo'ying.", build: () => dimm(0xff5ad1),
+    where: "Ona platasidagi ikkinchi RAM slot.", slot: "ram_b", requires: ["motherboard"], why: "RAM ona platasi slotiga o'rnatiladi — avval ona platasini qo'ying.", build: () => dimm(0xff5ad1),
   }),
   mk("gpu", {
     type: "gpu", name: "Videokarta (GPU)", emoji: "🎮", group: "Qo'shimcha",
     desc: "Grafikani (o'yinlar, video, 3D) hisoblaydi va monitorga tasvir yuboradi. O'zining protsessori (GPU), xotirasi va sovutgichi bor.",
     fact: "Kuchli videokartalar 300 Vt dan ortiq quvvat oladi — shuning uchun qo'shimcha PCIe 8-pin kabel talab qiladi.",
-    where: "Anakartdagi PCIe x16 slot (eng uzun slot).", slot: "gpu", requires: ["motherboard"], why: "Videokarta PCIe slotga o'rnatiladi — avval anakartni qo'ying.", build: gpu,
+    where: "Ona platasidagi PCIe x16 slot (eng uzun slot).", slot: "gpu", requires: ["motherboard"], why: "Videokarta PCIe slotga o'rnatiladi — avval ona platasini qo'ying.", build: gpu,
   }),
   mk("ssd", {
     type: "ssd", name: "M.2 NVMe SSD", emoji: "⚡", group: "Xotira",
     desc: "Operatsion tizim va fayllar saqlanadigan juda tez doimiy xotira. Harakatlanuvchi qismi yo'q, shovqinsiz.",
     fact: "NVMe SSD odatdagi HDD dan 20–50 baravar tezroq o'qiydi: Windows 10–15 soniyada yuklanadi.",
-    where: "Anakartdagi M.2 slot (videokarta ustida).", slot: "ssd", requires: ["motherboard"], why: "M.2 SSD anakartga o'rnatiladi — avval anakartni qo'ying.", build: ssd,
+    where: "Ona platasidagi M.2 slot (videokarta ustida).", slot: "ssd", requires: ["motherboard"], why: "M.2 SSD ona platasiga o'rnatiladi — avval ona platasini qo'ying.", build: ssd,
   }),
   mk("hdd", {
     type: "hdd", name: "Qattiq disk (HDD)", emoji: "💿", group: "Xotira",
@@ -244,16 +244,16 @@ export const pcParts: PartDef[] = [
   }),
   mk("atx24", {
     type: "atx24", name: "24-pin ATX kabeli", emoji: "🔌", group: "Kabellar",
-    desc: "Quvvat blokidan anakartga asosiy elektr quvvatini beradi. Eng keng kabel.",
+    desc: "Quvvat blokidan ona platasiga asosiy elektr quvvatini beradi. Eng keng kabel.",
     fact: "Ulagich faqat bir tomonlama kirishi uchun qulfli (ushlagich) bilan jihozlangan.",
-    where: "Anakartning o'ng chetidagi katta ulagich.", slot: "atx24", requires: ["psu", "motherboard"], why: "24-pin kabel quvvat bloki va anakart orasida ulanadi — ikkalasini avval o'rnating.", build: () => plug(1.2, 5.3, 1.5),
+    where: "Ona platasining o'ng chetidagi katta ulagich.", slot: "atx24", requires: ["psu", "motherboard"], why: "24-pin kabel quvvat bloki va ona platasi orasida ulanadi — ikkalasini avval o'rnating.", build: () => plug(1.2, 5.3, 1.5),
     cable: { from: [-14.5, 6.2, 6.3], via: [[-9, 11, 8.5], [3, 20, 6.5]], color: 0x2a2e38, radius: 0.55 },
   }),
   mk("cpu8", {
     type: "cpu8", name: "CPU 8-pin kabeli", emoji: "🔌", group: "Kabellar",
     desc: "Protsessorga alohida qo'shimcha quvvat beradi (VRM orqali). Bu kabelsiz kompyuter yoqilmaydi.",
-    fact: "U ko'pincha anakartning yuqori chap burchagida joylashadi.",
-    where: "Anakartning yuqori chap qismidagi 8-pin ulagich.", slot: "cpu8", requires: ["psu", "motherboard"], why: "CPU kabeli quvvat bloki va anakart orasida ulanadi — avval ularni o'rnating.", build: () => plug(4.1, 1.4, 1.5),
+    fact: "U ko'pincha ona platasining yuqori chap burchagida joylashadi.",
+    where: "Ona platasining yuqori chap qismidagi 8-pin ulagich.", slot: "cpu8", requires: ["psu", "motherboard"], why: "CPU kabeli quvvat bloki va ona platasi orasida ulanadi — avval ularni o'rnating.", build: () => plug(4.1, 1.4, 1.5),
     cable: { from: [-11.5, 6.2, 6.3], via: [[-12, 9, 8.5], [-21, 14, 6.8], [-21, 36, 6.2], [-11, 38, 1]], color: 0x2a2e38, radius: 0.5 },
   }),
   mk("pcie8", {
@@ -265,7 +265,7 @@ export const pcParts: PartDef[] = [
   }),
   mk("sata", {
     type: "sata", name: "SATA quvvat kabeli", emoji: "🔌", group: "Kabellar",
-    desc: "Qattiq diskka (HDD) elektr quvvati beradi. SATA ma'lumot kabeli esa diskni anakart bilan bog'laydi.",
+    desc: "Qattiq diskka (HDD) elektr quvvati beradi. SATA ma'lumot kabeli esa diskni ona platasi bilan bog'laydi.",
     fact: "SATA ulagichi G-shaklida — noto'g'ri ulab bo'lmaydi.",
     where: "Qattiq diskning orqa uchi.", slot: "sata", requires: ["psu", "hdd"], why: "SATA kabeli quvvat bloki va disk orasida ulanadi — avval ularni o'rnating.", build: () => plug(1.3, 0.9, 2.4),
     cable: { from: [-5, 3, 6.3], via: [[2, 2.5, 8.6], [15, 2.2, 8.0]], color: 0x2a2e38, radius: 0.4 },
@@ -274,11 +274,11 @@ export const pcParts: PartDef[] = [
     type: "panel", name: "Yon panel (oyna)", emoji: "🪟", group: "Yakuniy",
     desc: "Korpusni yopadi: changdan, shovqindan himoya qiladi va havo oqimini to'g'ri yo'naltiradi. Shisha panel ichki qismni ko'rsatadi.",
     fact: "Panelni yopishdan oldin barcha kabellarni tartibga keltiring — bu havo oqimini yaxshilaydi.",
-    where: "Korpusning ochiq (chap) tomoni.", slot: "panel", requires: ["motherboard", "psu"], why: "Panelni yopishdan oldin asosiy qismlarni (anakart, quvvat bloki) o'rnating.", build: sidePanel,
+    where: "Korpusning ochiq (chap) tomoni.", slot: "panel", requires: ["motherboard", "psu"], why: "Panelni yopishdan oldin asosiy qismlarni (ona platasi, quvvat bloki) o'rnating.", build: sidePanel,
   }),
   mk("monitor", {
     type: "monitor", name: "Monitor", emoji: "🖥️", group: "Tashqi qurilmalar",
-    desc: "Tasvirni ko'rsatadi. Videokartadagi HDMI/DisplayPort kabeli orqali ulanadi (videokarta bo'lmasa — anakartdan).",
+    desc: "Tasvirni ko'rsatadi. Videokartadagi HDMI/DisplayPort kabeli orqali ulanadi (videokarta bo'lmasa — ona platasidan).",
     fact: "Yangilanish chastotasi (Hz) — soniyasiga necha kadr: 60 Hz oddiy, 144 Hz o'yinlar uchun.",
     where: "Stol ustiga.", slot: "monitor", view: "desk", build: monitor,
   }),
@@ -298,18 +298,18 @@ export const pcParts: PartDef[] = [
 
 export const pcSlots: SlotDef[] = [
   { id: "psu", type: "psu", pos: [-11, 4.8, -1], explode: [-6, -8, 14], label: "Quvvat bloki bo'limi", hint: "Quvvat bloki korpus pastidagi bo'limga qo'yiladi." },
-  { id: "mb", type: "motherboard", pos: BOARD_C, explode: [0, 0, 10], label: "Anakart tagligi", hint: "Anakart korpusning orqa devoriga o'rnatiladi." },
-  { id: "cpu", type: "cpu", pos: [-5, 29, -7.6], explode: [0, 3, 16], label: "CPU soketi", hint: "Protsessor anakartning markazidagi kvadrat soketga qo'yiladi." },
+  { id: "mb", type: "motherboard", pos: BOARD_C, explode: [0, 0, 10], label: "Ona platasi tagligi", hint: "Ona platasi korpusning orqa devoriga o'rnatiladi." },
+  { id: "cpu", type: "cpu", pos: [-5, 29, -7.6], explode: [0, 3, 16], label: "CPU soketi", hint: "Protsessor ona platasining markazidagi kvadrat soketga qo'yiladi." },
   { id: "cooler", type: "cooler", pos: [-5, 29, -7.4], explode: [-4, 4, 30], label: "Sovutgich o'rni", hint: "Sovutgich protsessor ustiga o'rnatiladi." },
   { id: "ram_a", type: "ram", pos: [2.8, 29, -6.3], explode: [4, 4, 22], label: "RAM slot A2", hint: "RAM slotlari protsessorning o'ng tomonida, tik joylashgan." },
   { id: "ram_b", type: "ram", pos: [5.6, 29, -6.3], explode: [10, 4, 26], label: "RAM slot B2", hint: "RAM slotlari protsessorning o'ng tomonida, tik joylashgan." },
-  { id: "gpu", type: "gpu", pos: [-8, 18.3, -1.5], explode: [-3, -8, 16], label: "PCIe x16 slot", hint: "Videokarta anakartdagi eng uzun gorizontal (PCIe x16) slotga o'rnatiladi." },
+  { id: "gpu", type: "gpu", pos: [-8, 18.3, -1.5], explode: [-3, -8, 16], label: "PCIe x16 slot", hint: "Videokarta ona platasidagi eng uzun gorizontal (PCIe x16) slotga o'rnatiladi." },
   { id: "ssd", type: "ssd", pos: [-14.5, 24.5, -7.65], explode: [-6, 6, 16], label: "M.2 slot", hint: "M.2 SSD protsessorning chap tomonidagi kichik M.2 slotga yotqiziladi." },
   { id: "hdd", type: "hdd", pos: [13, 1.7, 0], explode: [8, -6, 14], label: "3.5\" disk savati", hint: "Qattiq disk korpus pastki old qismidagi savatga qo'yiladi." },
   { id: "fan_f", type: "fan", pos: [21.4, 28, 0], explode: [12, 0, 0], label: "Old ventilyator joyi", hint: "Ventilyator korpusning old paneliga o'rnatiladi." },
   { id: "fan_t", type: "fan", pos: [-5, 45.8, 0], explode: [0, 12, 0], label: "Tepa ventilyator joyi", hint: "Ventilyator korpusning tepa paneliga o'rnatiladi." },
-  { id: "atx24", type: "atx24", pos: [8, 27, -7.05], explode: [8, 0, 16], label: "24-pin ulagich", hint: "24-pin ulagich anakartning o'ng chetida (RAM yonida)." },
-  { id: "cpu8", type: "cpu8", pos: [-8, 37.55, -7.05], explode: [0, 6, 22], label: "CPU 8-pin ulagich", hint: "8-pin CPU ulagichi anakartning yuqori chap burchagida." },
+  { id: "atx24", type: "atx24", pos: [8, 27, -7.05], explode: [8, 0, 16], label: "24-pin ulagich", hint: "24-pin ulagich ona platasining o'ng chetida (RAM yonida)." },
+  { id: "cpu8", type: "cpu8", pos: [-8, 37.55, -7.05], explode: [0, 6, 22], label: "CPU 8-pin ulagich", hint: "8-pin CPU ulagichi ona platasining yuqori chap burchagida." },
   { id: "pcie8", type: "pcie8", pos: [3, 18.3, 4.85], explode: [4, -6, 22], label: "GPU quvvat ulagichi", hint: "Videokartaning yuqori chetidagi quvvat ulagichi." },
   { id: "sata", type: "sata", pos: [21, 1.7, 3], explode: [10, -6, 20], label: "Disk quvvat ulagichi", hint: "Qattiq diskning orqa uchidagi ulagich." },
   { id: "panel", type: "panel", pos: [0, 24, 10.7], explode: [0, 0, 42], label: "Yon panel", hint: "Panel korpusning ochiq tomonini yopadi." },
@@ -324,11 +324,11 @@ function bootCheck(p: Set<string>): BootReport {
   const has = (id: string) => p.has(id);
   const fail = (title: string, detail: string, beeps = 0, screen: BootReport["screen"] = "off"): BootReport => ({ ok: false, title, detail, lines: [], beeps, screen });
   if (!has("psu")) return fail("Kompyuter yonmadi", "Quvvat bloki yo'q — hech qaysi qismga elektr kelmaydi.");
-  if (!has("motherboard")) return fail("Kompyuter yonmadi", "Anakart yo'q — qismlarni bog'laydigan asosiy plata o'rnatilmagan.");
-  if (!has("atx24")) return fail("Kompyuter yonmadi", "24-pin ATX kabeli ulanmagan: anakart quvvat olmayapti.");
-  if (!has("cpu")) return fail("Signal berdi, lekin ishga tushmadi", "Protsessor yo'q — anakart POST testidan o'ta olmaydi (uzun-qisqa signallar).", 1);
+  if (!has("motherboard")) return fail("Kompyuter yonmadi", "Ona platasi yo'q — qismlarni bog'laydigan asosiy plata o'rnatilmagan.");
+  if (!has("atx24")) return fail("Kompyuter yonmadi", "24-pin ATX kabeli ulanmagan: ona platasi quvvat olmayapti.");
+  if (!has("cpu")) return fail("Signal berdi, lekin ishga tushmadi", "Protsessor yo'q — ona platasi POST testidan o'ta olmaydi (uzun-qisqa signallar).", 1);
   if (!has("cpu8")) return fail("Kompyuter yonmadi", "CPU 8-pin kabeli ulanmagan: protsessor quvvat olmaydi.");
-  if (!has("ram_a") && !has("ram_b")) return fail("Xotira xatosi", "Operativ xotira (RAM) yo'q: anakart 3 ta uzun signal bilan xabar beradi.", 3, "nodisplay");
+  if (!has("ram_a") && !has("ram_b")) return fail("Xotira xatosi", "Tezkor xotira (RAM) yo'q: ona platasi 3 ta uzun signal bilan xabar beradi.", 3, "nodisplay");
   if (!has("cooler")) return fail("Protsessor qizib ketdi", "Sovutgich yo'q — protsessor bir necha soniyada 100 °C dan oshib, himoya tufayli o'chadi.", 2, "nodisplay");
   if (has("gpu") && !has("pcie8")) return fail("Qora ekran", "Videokartaga qo'shimcha PCIe 8-pin quvvat ulanmagan — karta ishga tushmadi.", 2, "nodisplay");
   if (!has("monitor")) return fail("Tasvir yo'q", "Kompyuter ishlayapti (ventilyatorlar aylanyapti), ammo monitor ulanmagan.", 0, "nodisplay");
@@ -366,7 +366,7 @@ function buildStatic(root: THREE.Group) {
   root.add(box(0.8, 48, 21.6, dark, [23.2, 24, 0]));
   const tray = box(46, 48, 0.4, steel, [0, 24, -10.4], 0.6, 0.4);
   root.add(tray);
-  // anakart standofflari
+  // ona platasi standofflari
   [[-20, 36], [-20, 16], [8, 36], [8, 16], [-6, 26], [-6, 36], [-6, 16], [8, 26], [-20, 26]].forEach(([x, y]) => root.add(cyl(0.35, 0.35, 1.8, 0xc9a24a, [x, y, -9.3], "z")));
   // PSU shrouda va disk savati
   root.add(box(36, 0.5, 20, 0x181b24, [-5, 13.2, 0], 0.5, 0.3));

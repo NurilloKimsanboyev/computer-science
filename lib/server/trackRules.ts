@@ -20,7 +20,8 @@ export function cleanTrack(b: any, partial = false): Record<string, unknown> | s
   if (b?.summary !== undefined) out.summary = String(b.summary).trim().slice(0, 600);
   if (b?.category !== undefined) out.category = CATEGORIES.includes(b.category) ? b.category : CATEGORIES[0];
   if (b?.level !== undefined) out.level = LEVELS.includes(b.level) ? b.level : LEVELS[0];
-  if (b?.access !== undefined) out.access = b.access === "open" ? "open" : "group";
+  if (b?.access !== undefined) out.access = b.access === "paid" ? "paid" : "open";
+  if (b?.price !== undefined) out.price = Math.max(0, Math.min(100_000_000, Math.round(Number(b.price) || 0)));
   if (b?.sort !== undefined) out.sort = Math.max(-100000, Math.min(100000, Math.round(Number(b.sort) || 0)));
   if (b?.status !== undefined) out.status = b.status === "published" ? "published" : "draft";
   return out;

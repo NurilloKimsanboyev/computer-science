@@ -113,7 +113,7 @@ const mk = (id: string, p: Omit<PartDef, "id">): PartDef => ({ id, ...p });
 
 export const laptopParts: PartDef[] = [
   mk("motherboard", {
-    type: "motherboard", name: "Ona plata", emoji: "🟩", group: "Asosiy",
+    type: "motherboard", name: "Ona platasi", emoji: "🟩", group: "Asosiy",
     desc: "Noutbukning ona platasi: protsessor va ko'pincha videochip unga kavsharlangan, shuning uchun alohida almashtirib bo'lmaydi.",
     fact: "Noutbuk platalari kichik va har modelga maxsus — ular bir-biriga mos kelmaydi.",
     where: "Korpus asosiga, vintlar orqali.", slot: "mb", build: motherboard,
@@ -128,25 +128,25 @@ export const laptopParts: PartDef[] = [
     type: "cooling", name: "Sovutish moduli", emoji: "❄️", group: "Asosiy",
     desc: "Mis issiqlik quvurlari protsessor issiqligini chetga, radiator va ventilyatorga olib boradi; ventilyator uni tashqariga haydaydi.",
     fact: "Issiqlik quvuri ichidagi suyuqlik bug'lanib-quyuqlashib issiqlikni juda tez ko'chiradi.",
-    where: "Protsessor (kristal) ustiga, plata chetiga.", slot: "cooling", requires: ["motherboard"], why: "Sovutish moduli protsessor ustiga o'rnatiladi — avval ona platani qo'ying.", build: cooling,
+    where: "Protsessor (kristal) ustiga, plata chetiga.", slot: "cooling", requires: ["motherboard"], why: "Sovutish moduli protsessor ustiga o'rnatiladi — avval ona platasini qo'ying.", build: cooling,
   }),
   mk("ram_a", {
     type: "ram", name: "SO-DIMM xotira #1", emoji: "💾", group: "Xotira",
     desc: "Noutbuk uchun qisqa RAM moduli. Qiya burchak bilan slotga kiritilib, pastga bosiladi.",
     fact: "Ba'zi noutbuklarda RAM platag'a kavsharlangan va almashtirib bo'lmaydi.",
-    where: "Ona plata chapidagi RAM slotlari.", slot: "ram_a", requires: ["motherboard"], why: "RAM ona plataga o'rnatiladi — avval platani qo'ying.", build: dimm,
+    where: "Ona platasi chapidagi RAM slotlari.", slot: "ram_a", requires: ["motherboard"], why: "RAM ona platasiga o'rnatiladi — avval platani qo'ying.", build: dimm,
   }),
   mk("ram_b", {
     type: "ram", name: "SO-DIMM xotira #2", emoji: "💾", group: "Xotira",
     desc: "Ikkinchi modul umumiy hajmni oshiradi va dual-channel rejimini yoqadi.",
     fact: "Ikki bir xil modul bitta modulga qaraganda tezroq ishlaydi.",
-    where: "Ikkinchi RAM slot.", slot: "ram_b", requires: ["motherboard"], why: "RAM ona plataga o'rnatiladi — avval platani qo'ying.", build: dimm,
+    where: "Ikkinchi RAM slot.", slot: "ram_b", requires: ["motherboard"], why: "RAM ona platasiga o'rnatiladi — avval platani qo'ying.", build: dimm,
   }),
   mk("ssd", {
     type: "ssd", name: "M.2 SSD", emoji: "⚡", group: "Xotira",
     desc: "Tizim va fayllar uchun tez doimiy xotira. Bitta vint bilan mahkamlanadi.",
     fact: "SSD zarbaga chidamli — harakatlanuvchi qismi yo'q, noutbuk uchun ideal.",
-    where: "Ona plata chap-yuqorisidagi M.2 slot.", slot: "ssd", requires: ["motherboard"], why: "M.2 SSD ona plataga o'rnatiladi — avval platani qo'ying.", build: ssd,
+    where: "Ona platasi chap-yuqorisidagi M.2 slot.", slot: "ssd", requires: ["motherboard"], why: "M.2 SSD ona platasiga o'rnatiladi — avval platani qo'ying.", build: ssd,
   }),
   mk("hdd", {
     type: "hdd", name: "2.5\" qattiq disk (HDD)", emoji: "💿", group: "Xotira",
@@ -158,19 +158,19 @@ export const laptopParts: PartDef[] = [
     type: "wifi", name: "Wi-Fi moduli", emoji: "📶", group: "Qo'shimcha",
     desc: "Simsiz tarmoq va Bluetooth uchun kichik M.2 karta. Ikkita antenna kabeliga ulanadi.",
     fact: "Antenna simlari ekran ramkasi ichidan o'tadi — signal shu yerda yaxshi ushlanadi.",
-    where: "Ona plata chap-pastidagi kichik slot.", slot: "wifi", requires: ["motherboard"], why: "Wi-Fi moduli ona plataga o'rnatiladi — avval platani qo'ying.", build: wifi,
+    where: "Ona platasi chap-pastidagi kichik slot.", slot: "wifi", requires: ["motherboard"], why: "Wi-Fi moduli ona platasiga o'rnatiladi — avval platani qo'ying.", build: wifi,
   }),
   mk("deck", {
     type: "deck", name: "Klaviatura paneli", emoji: "⌨️", group: "Yakuniy",
     desc: "Klaviatura va sensorli panel (touchpad) ichki qismlarni yopadi. U yupqa lentali kabel bilan plataga ulanadi.",
     fact: "Klaviatura lentasi (ribbon) juda nozik — uni yirtmaslik uchun qulflovchi qisqichni avval oching.",
-    where: "Korpus ustiga, barcha ichki qismlar ustidan.", slot: "deck", requires: ["motherboard", "battery"], why: "Panelni yopishdan oldin ona plata va akkumulyatorni o'rnating.", build: deck,
+    where: "Korpus ustiga, barcha ichki qismlar ustidan.", slot: "deck", requires: ["motherboard", "battery"], why: "Panelni yopishdan oldin ona platasi va akkumulyatorni o'rnating.", build: deck,
   }),
   mk("display", {
     type: "display", name: "Ekran (qopqoq)", emoji: "🖥️", group: "Yakuniy",
-    desc: "LCD/IPS panel qopqoq ichida; ikki sharnir bilan korpusga ulanadi. Video kabel orqali ona plata bilan bog'lanadi.",
+    desc: "LCD/IPS panel qopqoq ichida; ikki sharnir bilan korpusga ulanadi. Video kabel orqali ona platasi bilan bog'lanadi.",
     fact: "Ekran burchagi odatda 135° gacha ochiladi; ba'zi modellarda 360° gacha.",
-    where: "Korpus orqa chetidagi sharnirlar.", slot: "display", requires: ["motherboard"], why: "Ekran ona plataga kabel orqali ulanadi — avval platani qo'ying.", build: lid,
+    where: "Korpus orqa chetidagi sharnirlar.", slot: "display", requires: ["motherboard"], why: "Ekran ona platasiga kabel orqali ulanadi — avval platani qo'ying.", build: lid,
   }),
   mk("charger", {
     type: "charger", name: "Zaryadlovchi", emoji: "🔌", group: "Tashqi qurilmalar",
@@ -182,12 +182,12 @@ export const laptopParts: PartDef[] = [
 ];
 
 export const laptopSlots: SlotDef[] = [
-  { id: "mb", type: "motherboard", pos: [-6, 0.65, -4], explode: [0, 8, 4], label: "Ona plata o'rni", hint: "Ona plata korpus asosining chap-orqa qismiga yotqiziladi." },
+  { id: "mb", type: "motherboard", pos: [-6, 0.65, -4], explode: [0, 8, 4], label: "Ona platasi o'rni", hint: "Ona platasi korpus asosining chap-orqa qismiga yotqiziladi." },
   { id: "battery", type: "battery", pos: [-4, 0.5, 8], explode: [0, 14, 8], label: "Batareya bo'limi", hint: "Akkumulyator korpusning old (sizga yaqin) qismiga qo'yiladi." },
   { id: "cooling", type: "cooling", pos: [-2, 1.1, -6], explode: [4, 18, -2], label: "Sovutish moduli o'rni", hint: "Sovutish moduli protsessor kristali ustiga, plata o'ng chetiga o'rnatiladi." },
-  { id: "ram_a", type: "ram", pos: [-12.5, 0.95, -5.8], explode: [-8, 12, 2], label: "RAM slot 1", hint: "RAM slotlari ona plataning chap tomonida." },
-  { id: "ram_b", type: "ram", pos: [-12.5, 0.95, -2.4], explode: [-8, 14, 6], label: "RAM slot 2", hint: "RAM slotlari ona plataning chap tomonida." },
-  { id: "ssd", type: "ssd", pos: [-12.5, 0.85, -9.8], explode: [-6, 10, -6], label: "M.2 slot", hint: "M.2 slot ona plataning chap-yuqori (orqa) burchagida." },
+  { id: "ram_a", type: "ram", pos: [-12.5, 0.95, -5.8], explode: [-8, 12, 2], label: "RAM slot 1", hint: "RAM slotlari ona platasining chap tomonida." },
+  { id: "ram_b", type: "ram", pos: [-12.5, 0.95, -2.4], explode: [-8, 14, 6], label: "RAM slot 2", hint: "RAM slotlari ona platasining chap tomonida." },
+  { id: "ssd", type: "ssd", pos: [-12.5, 0.85, -9.8], explode: [-6, 10, -6], label: "M.2 slot", hint: "M.2 slot ona platasining chap-yuqori (orqa) burchagida." },
   { id: "hdd", type: "hdd", pos: [12.8, 0.8, 6.6], explode: [8, 10, 4], label: "Disk savati", hint: "2.5\" disk korpusning o'ng-old burchagiga qo'yiladi." },
   { id: "wifi", type: "wifi", pos: [-12.5, 0.8, 1.6], explode: [-10, 10, 10], label: "Wi-Fi slot", hint: "Kichik Wi-Fi slot RAM slotlari ostida, plata chap chetida." },
   { id: "deck", type: "deck", pos: [0, 2.4, 0], explode: [0, 26, 8], label: "Klaviatura paneli o'rni", hint: "Panel butun korpusning ustidan yopiladi." },
@@ -200,9 +200,9 @@ const order = ["motherboard", "cooling", "ram_a", "ram_b", "ssd", "wifi", "batte
 function bootCheck(p: Set<string>): BootReport {
   const has = (id: string) => p.has(id);
   const fail = (title: string, detail: string, beeps = 0, screen: BootReport["screen"] = "off"): BootReport => ({ ok: false, title, detail, lines: [], beeps, screen });
-  if (!has("motherboard")) return fail("Noutbuk yonmadi", "Ona plata yo'q.");
+  if (!has("motherboard")) return fail("Noutbuk yonmadi", "Ona platasi yo'q.");
   if (!has("battery") && !has("charger")) return fail("Noutbuk yonmadi", "Quvvat manbai yo'q: akkumulyator ham, zaryadlovchi ham ulanmagan.");
-  if (!has("ram_a") && !has("ram_b")) return fail("Xotira xatosi", "Operativ xotira (RAM) yo'q: noutbuk signal berib to'xtadi.", 3, "nodisplay");
+  if (!has("ram_a") && !has("ram_b")) return fail("Xotira xatosi", "Tezkor xotira (RAM) yo'q: noutbuk signal berib to'xtadi.", 3, "nodisplay");
   if (!has("cooling")) return fail("Qizib ketdi", "Sovutish moduli yo'q — protsessor bir necha soniyada qizib, himoya o'chiradi.", 2, "nodisplay");
   if (!has("display")) return fail("Tasvir yo'q", "Noutbuk ishlayapti, ammo ekran ulanmagan.", 0, "nodisplay");
   const lines = [
