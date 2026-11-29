@@ -67,8 +67,8 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
                   icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: link(t), title: t.title, category: t.category })}
                   title={t.title}
                   text={t.summary || undefined}
-                  meta={<span>📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
-                  badge={<span className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
+                  meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
+                  badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
                 />
                 {hits.length > 0 && (
                   <div className="sc-hits">

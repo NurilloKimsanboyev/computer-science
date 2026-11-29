@@ -19,7 +19,7 @@ import { aiLessons } from "@/lib/aiLessons";
 export const dynamic = "force-dynamic";
 
 const sections = [
-  { href: "/hardware", title: "Kompyuter qismlari", text: "CPU, RAM, ona platasi va disk — har biri infografika bilan.", stat: `${hardware.length} ta qism` },
+  { href: "/hardware", title: "Kompyuter qismlari", text: "CPU, RAM, asosiy plata va disk — har biri infografika bilan.", stat: `${hardware.length} ta qism` },
   { href: "/shortcuts", title: "Shortkeylar", text: "Windows, macOS, Ubuntu va Office tezkor tugmalari.", stat: `${everyShortcut.length}+ shortkey` },
   { href: "/office", title: "Word · Excel · PowerPoint", text: "Interaktiv lenta va bosqichma-bosqich yo'riqnomalar.", stat: `${officeApps.length} ta dastur` },
   { href: "/install", title: "Windows va Ubuntu o'rnatish", text: "USB tayyorlashdan birinchi sozlashgacha.", stat: `${installGuides.length} ta qo'llanma` },
@@ -76,7 +76,7 @@ export default async function Home() {
       <section className="hero hero2">
         <div>
           <span className="badge">{BRAND.logo} {BRAND.name} · {BRAND.tagline}</span>
-          <h1>Tushunib o&apos;rganing, <span className="grad">qo&apos;lda sinab ko&apos;ring.</span></h1>
+          <h1>Ko&apos;rib tushuning, <span className="grad">sinab o&apos;rganing.</span></h1>
           <p className="lead">
             Kompyuter savodxonligi, dasturlash, tarmoqlar va sun&apos;iy intellekt — o&apos;zbek tilida, har darsda amaliy mashq bilan.
           </p>
@@ -145,8 +145,8 @@ export default async function Home() {
                 icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: t.href, title: t.title, category: t.category })}
                 title={t.title}
                 text={t.summary || t.category}
-                meta={<span>📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
-                badge={<span className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
+                meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
+                badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
               />
             ))}
           </div>
@@ -160,7 +160,7 @@ export default async function Home() {
         </div>
         <div className="sc-grid">
           {sections.map((x) => (
-            <SectionCard key={x.href} href={x.href} icon={iconFor({ href: x.href })} title={x.title} text={x.text} meta={<span className="tag">{x.stat}</span>} />
+            <SectionCard key={x.href} href={x.href} icon={iconFor({ href: x.href })} title={x.title} text={x.text} meta={<span key="meta" className="tag">{x.stat}</span>} />
           ))}
         </div>
       </section>

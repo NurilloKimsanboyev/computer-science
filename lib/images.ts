@@ -5,11 +5,11 @@ export const photos = data as Record<string, PhotoInfo>;
 export type PhotoId = keyof typeof data;
 
 export const alt: Record<string, string> = {
-  case: "Ochiq korpus ichidagi kompyuter: ona platasi, protsessor sovutgichi, videokarta, disklar",
+  case: "Ochiq korpus ichidagi kompyuter: asosiy plata, protsessor sovutgichi, videokarta, disklar",
   cpu: "Intel Core i7 protsessori, yuqoridan ko'rinish",
   cpu2: "Intel Core i7 protsessori, perspektiv ko'rinish",
   ram: "DDR4 tezkor xotira moduli",
-  motherboard: "Ona platasi (Gigabyte, mATX, Intel LGA1150)",
+  motherboard: "Asosiy plata (Gigabyte, mATX, Intel LGA1150)",
   gpu: "ASUS GeForce videokarta (PCI Express)",
   ssd: "Samsung M.2 NVMe SSD",
   hdd: "Ochilgan 3.5 dyuymli qattiq disk (HDD)",

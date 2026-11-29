@@ -8,6 +8,7 @@ import { dynKey } from "@/lib/trackKeys";
 import type { Block } from "@/lib/blocks";
 import BlockView from "@/components/blocks/BlockView";
 import { infographicFor } from "@/lib/infographics";
+import { withWidgets } from "@/lib/lessonWidgets";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         by {l.author_name || "—"}
         {l.reviewed_by && !preview ? ` · Tekshirgan: ${l.reviewed_by}${l.reviewed_at ? ", " + new Date(l.reviewed_at).toLocaleDateString("uz-UZ") : ""}` : ""}
       </p>
-      <BlockView blocks={withInfographic(shown.blocks, `/yonalish/${t.slug}/${l.slug}`)} storeKey={`${t.slug}/${l.slug}`} />
+      <BlockView blocks={withWidgets(withInfographic(shown.blocks, `/yonalish/${t.slug}/${l.slug}`), `/yonalish/${t.slug}/${l.slug}`)} storeKey={`${t.slug}/${l.slug}`} />
       {!preview && (
         <div className="pager">
           {prev ? <Link className="btn" href={dynKey(t.slug, prev.slug)}>← {pubOf(prev)!.title}</Link> : <Link className="btn" href={`/yonalish/${t.slug}`}>← {t.title}</Link>}

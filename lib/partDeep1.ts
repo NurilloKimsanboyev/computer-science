@@ -64,7 +64,7 @@ export const deep1: DeepMap = {
   "cpu:Soat generatori": {
     w: "Raqamli sxemalarda sinxronlash soati g'oyasi birinchi elektron kompyuterlardan beri bor. Chastota bo'yicha poyga 1990–2000-yillarda MHz dan GHz ga o'tdi.",
     t: [["1971", "Intel 4004: 740 kHz"], ["2000", "AMD Athlon va Pentium III 1 GHz ga yetadi"], ["2004", "Pentium 4 ~3.8 GHz — issiqlik devori"], ["2020-yillar", "5–6 GHz: yadrolar soniga e'tibor"]],
-    m: "Kvarts generator va PLL sxemalar ona platasida va protsessor ichida joylashgan. Kvarts rezonatorlarni Yaponiya, Tayvan va Xitoy kompaniyalari ishlab chiqaradi.",
+    m: "Kvarts generator va PLL sxemalar asosiy platada va protsessor ichida joylashgan. Kvarts rezonatorlarni Yaponiya, Tayvan va Xitoy kompaniyalari ishlab chiqaradi.",
     f: "🇯🇵 🇹🇼 🇨🇳",
     u: ["⏱️ Hamma raqamli qurilmalar", "🎮 Overklok (tezlashtirish)", "📡 Aloqa tizimlari", "🏭 Sanoat avtomatikasi"],
     n: "Zamonaviy protsessor yuk va haroratga qarab chastotasini o'zi o'zgartiradi (Turbo Boost / Precision Boost).",
@@ -134,7 +134,7 @@ export const deep1: DeepMap = {
   },
 
   "motherboard:CPU soketi": {
-    w: "Soket — protsessorni ona platasiga ulash standarti. Intel 2004-yilda LGA775 bilan LGA (kontakt ona platasida) usuliga o'tdi. AMD AM4 (2016) soketi uzoq muddat ishladi, AM5 (2022) esa LGA ga o'tdi.",
+    w: "Soket — protsessorni asosiy plataga ulash standarti. Intel 2004-yilda LGA775 bilan LGA (kontakt asosiy platada) usuliga o'tdi. AMD AM4 (2016) soketi uzoq muddat ishladi, AM5 (2022) esa LGA ga o'tdi.",
     t: [["1993", "Intel Pentium — Socket 4/5"], ["2004", "Intel LGA775"], ["2016", "AMD AM4 — uzoq yashagan soket"], ["2021–22", "Intel LGA1700, AMD AM5"]],
     m: "Soketlar Foxconn (Tayvan), Lotes, Amphenol kabi ulagich kompaniyalarida tayyorlanadi.",
     f: "🇹🇼 🇨🇳 🇺🇸",
@@ -146,7 +146,7 @@ export const deep1: DeepMap = {
   "motherboard:RAM slotlari": {
     w: "DIMM slotlar 1990-yillarda SIMM o'rnini egalladi. Slotlar soni va turi har DDR avlodi bilan o'zgaradi.",
     t: [["1980-yillar", "SIMM"], ["1997", "SDRAM DIMM"], ["2003–2014", "DDR2, DDR3, DDR4"], ["2021", "DDR5"]],
-    m: "Ona platasi ishlab chiqaruvchilari ASUS, MSI, Gigabyte (Tayvan), ASRock — Xitoy va Tayvan zavodlarida.",
+    m: "Asosiy plata ishlab chiqaruvchilari ASUS, MSI, Gigabyte (Tayvan), ASRock — Xitoy va Tayvan zavodlarida.",
     f: "🇹🇼 🇨🇳",
     u: ["🖥️ Kompyuterlar", "🧪 Ish stansiyalari", "🏢 Serverlar"],
     n: "Ikki kanalli xotira 2 ta modul bilan tezlikni deyarli ikki barobar oshiradi.",
@@ -154,7 +154,7 @@ export const deep1: DeepMap = {
     s: [["2–4", "oddiy slotlar soni"], ["2 kanal", "ikki kanalli rejim"], ["DDR5", "eng yangi"]],
   },
   "motherboard:Chipset": {
-    w: "Eski ona platalarda 'shimoliy' va 'janubiy' ko'prik bor edi. AMD xotira kontrollerini Athlon 64 (2003) ga, Intel esa Nehalem (2008) ga o'tkazib, chipsetni soddalashtirdi.",
+    w: "Eski asosiy platalarda 'shimoliy' va 'janubiy' ko'prik bor edi. AMD xotira kontrollerini Athlon 64 (2003) ga, Intel esa Nehalem (2008) ga o'tkazib, chipsetni soddalashtirdi.",
     t: [["1990-yillar", "Shimoliy va janubiy ko'prik"], ["2003", "AMD xotira kontrolleri protsessor ichida"], ["2008", "Intel Nehalem ham shunday"], ["2010-yillar", "Faqat bitta chipset (PCH) qoladi"]],
     m: "Chipsetlarni Intel va AMD loyihalaydi; AMD chipsetlarini ASMedia (Tayvan) ham ishlab chiqaradi.",
     f: "🇺🇸 🇹🇼",
@@ -165,13 +165,13 @@ export const deep1: DeepMap = {
   },
   "motherboard:VRM": {
     w: "Protsessor kuchlanishi 5 V dan 1 V atrofiga tushgani sari VRM zarurati oshdi. Intel Haswell (2013) da kuchlanish rostlagichini protsessorga ham qisman joylashtirgan.",
-    t: [["1990-yillar", "Protsessor 5 V → 3.3 V → 2 V"], ["2000-yillar", "Ko'p fazali VRM"], ["2013", "Intel Haswell: FIVR (ichki rostlagich)"], ["2020-yillar", "Yuqori darajali ona platalarda 20+ faza"]],
+    t: [["1990-yillar", "Protsessor 5 V → 3.3 V → 2 V"], ["2000-yillar", "Ko'p fazali VRM"], ["2013", "Intel Haswell: FIVR (ichki rostlagich)"], ["2020-yillar", "Yuqori darajali asosiy platalarda 20+ faza"]],
     m: "Quvvat tranzistorlari (MOSFET/DrMOS) kompaniyalar: Infineon (Germaniya), Vishay, Renesas (Yaponiya), onsemi.",
     f: "🇩🇪 🇺🇸 🇯🇵",
     u: ["🎮 O'yin kompyuterlari", "🔥 Overklok", "🧪 Ish stansiyalari"],
     n: "Yuqori sifatli VRM kuchli protsessorni uzoq vaqt barqaror ushlab turadi.",
     x: "GaN tranzistorlar va yanada aniq raqamli boshqaruv.",
-    s: [["5 V → ~1 V", "kuchlanish tushishi"], ["20+", "faza (eng kuchli ona platasi)"], ["100+ A", "tok kuchi"]],
+    s: [["5 V → ~1 V", "kuchlanish tushishi"], ["20+", "faza (eng kuchli asosiy plata)"], ["100+ A", "tok kuchi"]],
   },
   "motherboard:PCIe slotlari": {
     w: "PCI Express standartini PCI-SIG tashkiloti 2003-yilda chiqardi va u AGP hamda PCI ni almashtirdi. Standartni Intel boshchiligidagi sanoat jamoasi ishlab chiqqan.",
@@ -204,9 +204,9 @@ export const deep1: DeepMap = {
     s: [["1981", "BIOS yili"], ["2005", "UEFI"], ["3–10 yil", "CR2032 batareya umri"]],
   },
   "motherboard:I/O panel": {
-    w: "Zamonaviy ona platasi o'lchami va I/O panel standarti ATX (Intel, 1995) bilan joriy qilingan.",
+    w: "Zamonaviy asosiy plata o'lchami va I/O panel standarti ATX (Intel, 1995) bilan joriy qilingan.",
     t: [["1981", "IBM PC — birinchi portlar"], ["1995", "ATX standarti"], ["2000-yillar", "USB, HDMI, Ethernet ko'payadi"], ["2020-yillar", "USB-C va Wi-Fi 6/7 qo'shiladi"]],
-    m: "Ona platalar ASUS, MSI, Gigabyte, ASRock tomonidan, asosan Tayvan va Xitoy zavodlarida ishlab chiqariladi.",
+    m: "Asosiy platalar ASUS, MSI, Gigabyte, ASRock tomonidan, asosan Tayvan va Xitoy zavodlarida ishlab chiqariladi.",
     f: "🇹🇼 🇨🇳",
     u: ["🖥️ Qurilmalarni ulash", "🌐 Tarmoq", "🔊 Audio", "📺 Monitor"],
     n: "Zamonaviy I/O panelda USB-A, USB-C, HDMI/DisplayPort, Ethernet va audio portlari bo'ladi.",

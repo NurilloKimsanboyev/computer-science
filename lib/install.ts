@@ -61,13 +61,13 @@ const windows: OSGuide = {
     { kind: "w-region", title: "Mamlakat va klaviatura (OOBE)", body: "Dastlabki sozlash boshlanadi: mamlakat sifatida Uzbekistan, klaviatura — US. Ikkinchi klaviatura sifatida O'zbek (Lotin) yoki Rus qo'shishingiz mumkin.", keys: "Win + Space" },
     { kind: "w-account", title: "Kompyuter nomi va hisob", body: "Kompyuterga nom bering, so'ng hisob yarating. Microsoft hisobi — fayllar va sozlamalar bulutga sinxronlanadi. Internetsiz lokal hisob uchun Shift + F10 → OOBE\\BYPASSNRO buyrug'idan foydalaning, keyin PIN o'rnating.", keys: "Shift + F10", bullets: ["Parol yoki PIN ni yozib qo'ying", "Maxfiylik sozlamalarida keraksizlarini o'chiring"] },
     { kind: "w-desktop", title: "Ish stoli va yangilanishlar", body: "Windows 11 tayyor! Birinchi ish — Sozlamalar › Windows Update › «Yangilanishlarni tekshirish». Barcha yangilanishlar (ixtiyoriy drayverlar ham) o'rnatilib, kompyuter qayta yoqilsin.", keys: "Win + I" },
-    { kind: "w-drivers", title: "Drayverlar va kerakli dasturlar", body: "Win + X › Qurilmalar dispetcherida sariq ⚠ belgi qolmasligi kerak. Yetishmagan drayverlarni noutbuk/ona platasi ishlab chiqaruvchisi saytidan oling. So'ng brauzer, 7-Zip, Office, PDF o'quvchi kabi dasturlarni o'rnating.", keys: "Win + X", bullets: ["Defender (antivirus) yoqilganini tekshiring", "Tizimni tiklash nuqtasi yarating", "Zaxiradagi fayllarni qaytaring"] },
+    { kind: "w-drivers", title: "Drayverlar va kerakli dasturlar", body: "Win + X › Qurilmalar dispetcherida sariq ⚠ belgi qolmasligi kerak. Yetishmagan drayverlarni noutbuk/asosiy plata ishlab chiqaruvchisi saytidan oling. So'ng brauzer, 7-Zip, Office, PDF o'quvchi kabi dasturlarni o'rnating.", keys: "Win + X", bullets: ["Defender (antivirus) yoqilganini tekshiring", "Tizimni tiklash nuqtasi yarating", "Zaxiradagi fayllarni qaytaring"] },
   ],
   troubleshooting: [
     { q: "Flesh-disk Boot menyuda ko'rinmayapti", a: "Boshqa USB portni (USB 2.0) sinab ko'ring, Rufus da GPT/UEFI to'g'riligini tekshiring, BIOS da Secure Boot ni vaqtincha o'chiring." },
     { q: "'Bu kompyuter Windows 11 ni ishga tushira olmaydi' xabari", a: "TPM 2.0 va Secure Boot yoqilganini BIOS da tekshiring. Aks holda Windows 10 o'rnating yoki Rufus orqali cheklovsiz flesh yarating." },
     { q: "Diskni ko'rmayapti (Drive topilmadi)", a: "Disk RAID/Intel RST rejimida bo'lishi mumkin: BIOS da SATA rejimini AHCI ga o'zgartiring yoki drayverni 'Load driver' bilan yuklang." },
-    { q: "O'rnatishdan keyin Wi-Fi ishlamayapti", a: "Boshqa kompyuterda ona platasi/noutbuk ishlab chiqaruvchisi saytidan Wi-Fi drayverini flesh-diskka yuklab, o'rnating." },
+    { q: "O'rnatishdan keyin Wi-Fi ishlamayapti", a: "Boshqa kompyuterda asosiy plata/noutbuk ishlab chiqaruvchisi saytidan Wi-Fi drayverini flesh-diskka yuklab, o'rnating." },
     { q: "Qayta-qayta o'rnatish ekraniga qaytyapti", a: "USB ni birinchi qayta yuklashda ajratib oling yoki BIOS da Boot tartibida SSD ni birinchi qo'ying." },
   ],
 };

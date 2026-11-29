@@ -36,7 +36,7 @@ export const hardware: HW[] = [
       { name: "Soat generatori", desc: "Har soniyada milliardlab impuls beradi (GHz). Impuls — protsessorning «yurak urishi»." },
     ],
     specs: [
-      { k: "Chastota", v: "3.0 – 5.8 GHz" },
+      { k: "Chastota", v: "3.0 – 6.2 GHz (turbo rejimda)" },
       { k: "Yadrolar soni", v: "4 – 24 (ofis uchun 4–8 yetarli)" },
       { k: "Texnologik jarayon", v: "3 – 10 nm" },
       { k: "Issiqlik quvvati (TDP)", v: "15 – 250 W" },
@@ -46,7 +46,7 @@ export const hardware: HW[] = [
       "Asosiy ishlab chiqaruvchilar: Intel, AMD (kompyuter), Apple, Qualcomm (mobil/noutbuk).",
       "Yadro soni ko'p bo'lishi har doim tezroq degani emas — dastur ko'p yadrodan foydalanishi kerak.",
     ],
-    tips: ["Protsessorni almashtirishdan oldin ona platasi soketi (LGA1700, AM5 va h.k.) mosligini tekshiring.", "Termopasta har 2–3 yilda yangilanadi."],
+    tips: ["Protsessorni almashtirishdan oldin asosiy plata soketi (LGA1700, AM5 va h.k.) mosligini tekshiring.", "Termopasta har 2–3 yilda yangilanadi."],
   },
   {
     slug: "ram",
@@ -63,9 +63,9 @@ export const hardware: HW[] = [
     parts: [
       { name: "DRAM chiplari", desc: "Har bir chip milliardlab kondensator-tranzistor juftligidan iborat; har biri 1 bit saqlaydi." },
       { name: "PCB plata", desc: "Chiplarni bog'lovchi ko'p qatlamli bosma plata." },
-      { name: "Oltin kontaktlar", desc: "Ona platasi slotiga ulanadigan joy. Chang bo'lsa, tozalanadi." },
+      { name: "Oltin kontaktlar", desc: "Asosiy plata slotiga ulanadigan joy. Chang bo'lsa, tozalanadi." },
       { name: "Kalit (Notch)", desc: "DDR4 va DDR5 ni adashtirmaslik uchun joylashuvi farq qiladigan kesik." },
-      { name: "SPD chip", desc: "Tezlik va taymingni ona platasiga bildirib turuvchi kichik chip." },
+      { name: "SPD chip", desc: "Tezlik va taymingni asosiy plataga bildirib turuvchi kichik chip." },
       { name: "Radiator", desc: "Tezkor modullarda issiqlikni tarqatuvchi metall qoplama." },
     ],
     specs: [
@@ -82,11 +82,11 @@ export const hardware: HW[] = [
   },
   {
     slug: "motherboard",
-    title: "Ona platasi (motherboard)",
+    title: "Asosiy plata (motherboard)",
     emoji: "🧩",
     tagline: "Hamma qismlarni birlashtiruvchi asosiy plata",
     what:
-      "Ona platasi — protsessor, RAM, videokarta, disklar va boshqa qurilmalar ulanadigan asosiy plata. U qismlarga quvvat tarqatadi va ular o'rtasida ma'lumot almashinuvini ta'minlaydi.",
+      "Asosiy plata — protsessor, RAM, videokarta, disklar va boshqa qurilmalar ulanadigan asosiy plata. U qismlarga quvvat tarqatadi va ular o'rtasida ma'lumot almashinuvini ta'minlaydi.",
     how: [
       "PSU dan kelgan elektr VRM orqali kerakli kuchlanishlarga aylantiriladi.",
       "Protsessor, RAM va chipset mis izlar (traces) orqali o'zaro bog'lanadi.",
@@ -109,7 +109,7 @@ export const hardware: HW[] = [
       { k: "RAM slot", v: "2 – 4 (DDR4/DDR5)" },
       { k: "Kengaytirish", v: "PCIe x16, x4, x1; M.2" },
     ],
-    facts: ["Ona platasi o'lchami korpusga mos bo'lishi shart.", "CMOS batareya tugasa, soat va BIOS sozlamalari yo'qoladi."],
+    facts: ["Asosiy plata o'lchami korpusga mos bo'lishi shart.", "CMOS batareya tugasa, soat va BIOS sozlamalari yo'qoladi."],
     tips: ["Qismlarni almashtirishdan oldin kompyuterni o'chirib, kabelni uzing va statik zaryaddan saqlaning."],
   },
   {
@@ -129,13 +129,13 @@ export const hardware: HW[] = [
       { name: "GPU chip", desc: "Asosiy hisoblash qismi — minglab CUDA/Stream yadrolari." },
       { name: "VRAM", desc: "Video xotira (GDDR6/GDDR7): tekstura va kadrlar saqlanadi." },
       { name: "Sovutish tizimi", desc: "Radiator, issiqlik quvurlari va 2–3 ta fan." },
-      { name: "PCIe x16 kontakt", desc: "Ona platasiga ulanish va ma'lumot almashish interfeysi." },
+      { name: "PCIe x16 kontakt", desc: "Asosiy plataga ulanish va ma'lumot almashish interfeysi." },
       { name: "Qo'shimcha quvvat ulagichi", desc: "6/8-pin yoki 12VHPWR — kuchli kartalar uchun alohida quvvat." },
       { name: "Video chiqishlar", desc: "HDMI, DisplayPort — monitor ulash uchun." },
     ],
     specs: [
       { k: "VRAM", v: "2 – 24 GB" },
-      { k: "Quvvat", v: "75 – 450 W" },
+      { k: "Quvvat", v: "75 – 575 W (flagman kartalar)" },
       { k: "Interfeys", v: "PCIe 4.0 / 5.0 x16" },
       { k: "Ishlab chiqaruvchi", v: "NVIDIA, AMD, Intel" },
     ],
@@ -179,9 +179,10 @@ export const hardware: HW[] = [
     what:
       "PSU (Power Supply Unit) o'zgaruvchan tok (220V AC)ni doimiy tok (+12V, +5V, +3.3V DC)ga aylantirib, barcha qismlarga tarqatadi. Sifatsiz blok butun kompyuterni buzishi mumkin.",
     how: [
-      "220V AC kirish filtrdan o'tadi.",
-      "Rektifikator toki to'g'rilaydi (AC → DC).",
-      "Transformator kuchlanishni pasaytiradi.",
+      "220V AC kirish filtrdan o'tadi (shovqin va kuchlanish sakrashlari ushlanadi).",
+      "Rektifikator toki to'g'rilaydi (AC → DC), katta kondensatorlar uni silliqlaydi.",
+      "Kalitli tranzistorlar to'g'ri tokni sekundiga o'n minglab marta uzib-ulab, yuqori chastotali impulsga aylantiradi — shuning uchun transformator kichik va yengil.",
+      "Transformator kuchlanishni pasaytiradi, chiqishda u yana to'g'rilanib filtrlanadi.",
       "Chiqish kabellari +12V, +5V, +3.3V ni qismlarga uzatadi.",
     ],
     parts: [
@@ -189,7 +190,7 @@ export const hardware: HW[] = [
       { name: "Rektifikator + kondensatorlar", desc: "O'zgaruvchan tokni doimiy tokka aylantiradi va tekislaydi." },
       { name: "Transformator", desc: "Yuqori kuchlanishni past kuchlanishga o'tkazadi." },
       { name: "Fan", desc: "Blok ichini sovutadi; yuk oshganda tezlashadi." },
-      { name: "24-pin ATX kabeli", desc: "Ona platasiga asosiy quvvat." },
+      { name: "24-pin ATX kabeli", desc: "Asosiy plataga asosiy quvvat." },
       { name: "CPU 4/8-pin, PCIe, SATA kabellari", desc: "Protsessor, videokarta va disklarga quvvat." },
       { name: "80 PLUS sertifikat", desc: "Foydali ish koeffitsienti: Bronze, Gold, Platinum." },
     ],
@@ -324,7 +325,7 @@ export const hardware: HW[] = [
 export const hardwareBySlug = (slug: string) => hardware.find((h) => h.slug === slug);
 
 export const bootSteps = [
-  { title: "Quvvat tugmasi bosiladi", body: "PSU ona platasiga 'Power Good' signalini yuboradi. Fanlar aylana boshlaydi, hamma qismlarga kuchlanish keladi." },
+  { title: "Quvvat tugmasi bosiladi", body: "PSU asosiy plataga 'Power Good' signalini yuboradi. Fanlar aylana boshlaydi, hamma qismlarga kuchlanish keladi." },
   { title: "POST (o'z-o'zini tekshirish)", body: "BIOS/UEFI protsessor, RAM, videokarta va klaviaturani tekshiradi. Xato bo'lsa, ovozli signal (beep) yoki chiroq xabar beradi." },
   { title: "BIOS/UEFI sozlamalarni o'qiydi", body: "CMOS xotiradan sozlamalar (soat, yuklash tartibi) o'qiladi. Kerak bo'lsa Del yoki F2 bosib sozlamalarga kirasiz." },
   { title: "Yuklash qurilmasi tanlanadi", body: "BIOS yuklash tartibiga qarab SSD/HDD yoki USB dagi yuklagich (bootloader)ni topadi." },

@@ -5,6 +5,7 @@ import Reveal from "@/components/Reveal";
 import { bootSteps, hardware } from "@/lib/hardware";
 import InternalsExplorer from "@/components/photos/InternalsExplorer";
 import QuizCta from "@/components/QuizCta";
+import Overview3D from "@/components/hardware/Overview3D";
 
 export const metadata = { title: "Kompyuter qismlari" };
 
@@ -17,6 +18,9 @@ export default function HardwareIndex() {
         Kompyuter bir-biri bilan ishlaydigan qismlardan iborat. Quyidagi sxemada ma'lumot qanday oqishini ko'ring, so'ng har bir qismni alohida o'rganing.
       </p>
 
+      <Overview3D />
+
+      <h2>Sxema: ma&apos;lumot va quvvat qanday oqadi</h2>
       <Reveal><DataFlow /></Reveal>
 
       <h2>🔍 Kompyuter ichida — real rasmlarda</h2>

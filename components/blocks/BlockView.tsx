@@ -2,17 +2,19 @@
 import { useState } from "react";
 import type { Block } from "@/lib/blocks";
 import { parseVideo } from "@/lib/media";
-import Markdownish from "@/components/ai/Markdownish";
+import Markdownish, { inline } from "@/components/ai/Markdownish";
 import Playground from "@/components/code/Playground";
 import PromptLab from "@/components/ai/PromptLab";
 import AnimInfo from "./AnimInfo";
+import type { WidgetBlock } from "@/lib/lessonWidgets";
+import LessonWidget from "./LessonWidget";
 
 function QuizBlock({ b, n }: { b: Extract<Block, { t: "quiz" }>; n: number }) {
   const [pick, setPick] = useState<number | null>(null);
   const done = pick !== null;
   return (
     <div className="panel bq">
-      <b>❓ {n}-savol. {b.q}</b>
+      <b>❓ {n}-savol. {inline(b.q, "q" + n)}</b>
       <div className="bq-opts">
         {b.options.map((o, i) => (
           <button
@@ -21,7 +23,7 @@ function QuizBlock({ b, n }: { b: Extract<Block, { t: "quiz" }>; n: number }) {
             disabled={done}
             onClick={() => setPick(i)}
           >
-            {String.fromCharCode(65 + i)}) {o}
+            {String.fromCharCode(65 + i)}) {inline(o, `o${n}-${i}`)}
             {done && i === b.answer ? " ✓" : ""}
           </button>
         ))}
@@ -37,12 +39,13 @@ function QuizBlock({ b, n }: { b: Extract<Block, { t: "quiz" }>; n: number }) {
   );
 }
 
-export default function BlockView({ blocks, storeKey }: { blocks: Block[]; storeKey: string }) {
+export default function BlockView({ blocks, storeKey }: { blocks: (Block | WidgetBlock)[]; storeKey: string }) {
   let qn = 0;
   let ri = -1; // saqlash kaliti uchun indeks: infografika bloklari hisobga olinmaydi (qo'shilsa saqlangan kod siljimaydi)
   return (
     <div className="blocks">
       {blocks.map((b, i) => {
+        if (b.t === "widget") return <LessonWidget key={"w" + b.id + i} id={b.id} />;
         if (b.t !== "anim") ri++;
         switch (b.t) {
           case "text":

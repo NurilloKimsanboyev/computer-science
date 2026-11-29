@@ -10,15 +10,15 @@ export const quizzes: QuizDef[] = [
     emoji: "🖥️",
     href: "/hardware",
     questions: [
-      q("Kompyuterning 'miyasi' deb qaysi qism aytiladi?", ["RAM", "Protsessor (CPU)", "Ona platasi", "Videokarta"], 1, "CPU barcha buyruqlarni bajaradi va hisob-kitoblarni amalga oshiradi."),
+      q("Kompyuterning 'miyasi' deb qaysi qism aytiladi?", ["RAM", "Protsessor (CPU)", "Asosiy plata", "Videokarta"], 1, "CPU barcha buyruqlarni bajaradi va hisob-kitoblarni amalga oshiradi."),
       q("Kompyuter o'chganda RAMdagi ma'lumotlar nima bo'ladi?", ["Saqlanib qoladi", "Diskka ko'chadi", "Yo'qoladi", "Bulutga yuboriladi"], 2, "RAM uchuvchan xotira: quvvat o'chsa, ichidagi ma'lumot ham o'chadi."),
       q("Qaysi disk turida harakatlanuvchi qism yo'q va u tezroq?", ["HDD", "SSD", "Disketa", "CD-ROM"], 1, "SSD flesh chiplardan iborat, shuning uchun jim va juda tez."),
-      q("220V o'zgaruvchan tokni kompyuter uchun doimiy tokka aylantiradi:", ["Ona platasi", "Quvvat bloki (PSU)", "Videokarta", "Router"], 1, "PSU AC ni DC ga (+12V, +5V, +3.3V) aylantiradi."),
+      q("220V o'zgaruvchan tokni kompyuter uchun doimiy tokka aylantiradi:", ["Asosiy plata", "Quvvat bloki (PSU)", "Videokarta", "Router"], 1, "PSU AC ni DC ga (+12V, +5V, +3.3V) aylantiradi."),
       q("Termopasta nima uchun kerak?", ["Rang berish uchun", "CPU va radiator orasida issiqlik o'tishini yaxshilash uchun", "Changdan himoya", "Tezlikni oshirish uchun"], 1, "U mikroskopik bo'shliqlarni to'ldirib, issiqlik uzatishni yaxshilaydi."),
       q("Monitordagi bitta piksel qanday subpikseldan iborat?", ["Sariq-Binafsha", "Qizil-Yashil-Ko'k", "Oq-Qora", "Faqat oq"], 1, "RGB subpiksellar yorqinligi aralashib istalgan rangni hosil qiladi."),
       q("Videokarta (GPU) asosan nima uchun mo'ljallangan?", ["Fayl saqlash", "Grafikani parallel hisoblash", "Internetga ulanish", "Quvvat berish"], 1, "GPU minglab yadro yordamida tasvirni parallel hisoblaydi."),
       q("Kompyuter yoqilganda birinchi bajariladigan tekshiruv qanday ataladi?", ["POST", "Defrag", "Backup", "Format"], 0, "POST (Power-On Self-Test) qurilmalarni tekshiradi."),
-      q("Ona platasidagi CMOS batareya nimani saqlaydi?", ["Fayllarni", "BIOS sozlamalari va soatni", "Parolni bulutga", "Internetni"], 1, "Batareya tugasa, vaqt va BIOS sozlamalari yo'qoladi."),
+      q("Asosiy platadagi CMOS batareya nimani saqlaydi?", ["Fayllarni", "BIOS sozlamalari va soatni", "Parolni bulutga", "Internetni"], 1, "Batareya tugasa, vaqt va BIOS sozlamalari yo'qoladi."),
     ],
   },
   {

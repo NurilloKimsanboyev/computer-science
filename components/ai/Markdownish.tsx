@@ -1,14 +1,15 @@
 import { Fragment, ReactNode } from "react";
 
 /** AI javobini xavfsiz ko'rsatish: ```kod``` bloklari, `inline`, **qalin**, ro'yxatlar. HTML ishlatilmaydi. */
-function inline(t: string, k: string): ReactNode[] {
+export function inline(t: string, k: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*)/g;
   let last = 0, m: RegExpExecArray | null, n = 0;
   while ((m = re.exec(t))) {
     if (m.index > last) out.push(t.slice(last, m.index));
     const x = m[0];
-    out.push(x.startsWith("`") ? <code key={`${k}-${n++}`} className="ai-ic">{x.slice(1, -1)}</code> : <b key={`${k}-${n++}`}>{x.slice(2, -2)}</b>);
+    // qalin matn ichidagi `kod` ham qayta ishlanadi (masalan **`=`**)
+    out.push(x.startsWith("`") ? <code key={`${k}-${n++}`} className="md-ic">{x.slice(1, -1)}</code> : <b key={`${k}-${n++}`}>{inline(x.slice(2, -2), `${k}-${n}b`)}</b>);
     last = m.index + x.length;
   }
   if (last < t.length) out.push(t.slice(last));

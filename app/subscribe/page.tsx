@@ -146,7 +146,7 @@ function Subscribe() {
                 href={t.href}
                 icon={iconFor({ slug: t.href.startsWith("/yonalish/") ? undefined : t.slug, href: t.href, title: t.title })}
                 title={t.title}
-                meta={<span>{t.lessons} dars · {subOn || owned.has(t.slug) ? "✓ ochiq" : t.price > 0 ? fmtSum(t.price) + " yoki obuna" : "obuna bilan"}</span>}
+                meta={<span key="meta">{t.lessons} dars · {subOn || owned.has(t.slug) ? "✓ ochiq" : t.price > 0 ? fmtSum(t.price) + " yoki obuna" : "obuna bilan"}</span>}
               />
             ))}
           </div>

@@ -1,4 +1,5 @@
 import { fact, L, py, quiz, task, tip, txt, warn, type SeedPack } from "./types";
+import { pythonFileLessons } from "./pythonFiles";
 
 export const pythonPack: SeedPack = {
   id: "python",
@@ -474,5 +475,6 @@ print(f"Guruh o'rtachasi: {ortacha(hammasi):.2f}")
       `),
       task("Loyihani kengaytiring: har bir talabaning eng past bahosini chiqaring va 3 dan past bahosi bor talabalar ro'yxatini alohida chiqaring. Tayyor kodni AI ustozga tekshirtiring."),
     ]),
+    ...pythonFileLessons,
   ],
 };

@@ -42,7 +42,12 @@ export function textTex(text: string, w: number, h: number, fg = "#ffffff", bg: 
     x.fillRect(0, 0, w, h);
   }
   x.fillStyle = fg;
-  x.font = `800 ${font}px system-ui, sans-serif`;
+  // yozuv plastinaga sig'sin: kerak bo'lsa shrift kichrayadi
+  let f = Math.min(font, Math.round(h * 0.82));
+  x.font = `800 ${f}px system-ui, sans-serif`;
+  if (typeof x.measureText === "function") {
+    while (f > 10 && (x.measureText(text)?.width ?? 0) > w * 0.92) { f -= 2; x.font = `800 ${f}px system-ui, sans-serif`; }
+  }
   x.textAlign = "center";
   x.textBaseline = "middle";
   x.fillText(text, w / 2, h / 2 + 2);
@@ -54,8 +59,8 @@ export function textTex(text: string, w: number, h: number, fg = "#ffffff", bg: 
 
 // Yozuvli tekis plastina (+z ga qaragan)
 export function label(text: string, w: number, h: number, pos: Vec3, fg = "#ffffff", bg: string | null = "#111827", font = 64, rot: Vec3 = [0, 0, 0]) {
-  const px = 256;
-  const tex = textTex(text, px, Math.max(32, Math.round((px * h) / w)), fg, bg, font);
+  const px = 512;
+  const tex = textTex(text, px, Math.max(64, Math.round((px * h) / w)), fg, bg, font * 2);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: !bg }));
   m.position.set(pos[0], pos[1], pos[2]);
   m.rotation.set(rot[0], rot[1], rot[2]);

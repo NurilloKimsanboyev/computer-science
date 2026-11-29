@@ -32,6 +32,15 @@ Ma'lumotlar ichida turib **Ctrl + T** bosing — oddiy diapazon **"aqlli jadval"
 **View (Вид) → Freeze Panes (Закрепить области) → Freeze Top Row** — pastga aylantirganda sarlavha ko'rinib turadi.
       `),
       tip("Sanalarni har doim bir xil formatda kiriting (masalan, 15.03.2026). Excel uni sana deb tanisa — katak o'ng tomonga tekislanadi; chapga tekislansa, u matn bo'lib qolgan."),
+      txt(`
+## Katta jadvalda tez ishlash uchun tugmalar
+- **Ctrl + ↓ / ↑ / → / ←** — ma'lumotlar chegarasiga sakrash (10 000 qatorning oxiriga bir zumda)
+- **Ctrl + Shift + ↓** — joriy katakdan ustun oxirigacha belgilash
+- **Ctrl + Probel** — butun ustunni, **Shift + Probel** — butun qatorni belgilash
+- **Alt + =** — AutoSum: belgilangan ustun tagiga =SUM(...) ni o'zi yozadi
+- **F2** — katakdagi formulani tahrirlash, **Ctrl + ;** — bugungi sanani yozish
+- **Ctrl + 1** — katak formati oynasi (son, sana, valyuta)
+      `),
       quiz("Quyidagilardan qaysi biri jadval tuzishda XATO?", ["Har bir ustunda bitta turdagi ma'lumot", "Summalarni \"1 500 000 so'm\" ko'rinishida matn qilib yozish", "Birinchi qatorda sarlavhalar", "Bitta qator — bitta yozuv"], 1, "Matn ko'rinishidagi summani Excel qo'sha olmaydi. Son yozib, formatdan foydalaning."),
       quiz("Oddiy diapazonni \"aqlli jadval\"ga aylantiruvchi tugmalar:", ["Ctrl + J", "Ctrl + T", "Ctrl + E", "Alt + F4"], 1, "Ctrl + T — Format as Table."),
       task("O'zingiz uchun \"Oylik xarajatlar\" jadvalini tuzing: Sana, Toifa, Izoh, Summa ustunlari va kamida 15 ta yozuv. Ctrl + T bilan jadvalga aylantiring va sarlavhani qotiring."),
@@ -106,6 +115,13 @@ Hisobotlarda eng ko'p beriladigan savollar: "Toshkent filialida qancha sotildi?"
 - Matnda bor: \`"*Samsung*"\` (yulduzcha — istalgan belgilar)
       `),
       warn("SUMIF va SUMIFS da argumentlar tartibi har xil: SUMIF da yig'indi ustuni OXIRIDA, SUMIFS da esa BIRINCHI turadi. Eng ko'p uchraydigan xato shu."),
+      txt(`
+## Natija 0 chiqsa — tekshiring
+- Shartdagi matn jadvaldagidan farq qiladimi? ("Toshkent " — oxirida bo'sh joy, "Tashkent" — boshqa yozuv)
+- Summa ustunidagi sonlar **matn** bo'lib qolmaganmi? (chapga tekislangan bo'lsa — matn)
+- SUMIFS dagi barcha diapazonlar **bir xil o'lchamda**mi? (F2:F100 va B2:B90 — xato)
+- Shart katakdan olinsa, taqqoslash belgisi \`&\` bilan ulanadi: \`">"&H1\`, \`">"H1\` emas.
+      `),
       quiz("Bir nechta shart bo'yicha yig'indi uchun qaysi funksiya?", ["SUM", "SUMIF", "SUMIFS", "COUNT"], 2, "SUMIFS — bir nechta shart."),
       quiz("`=COUNTIF(B:B; \">=60\")` nimani hisoblaydi?", ["B ustunidagi sonlar yig'indisini", "B ustunida 60 va undan katta qiymatlar sonini", "60 ni", "Bo'sh kataklarni"], 1, "COUNTIF shartga mos kataklar sonini qaytaradi."),
       task("Savdo jadvali tuzing (Sana, Filial, Mahsulot, Soni, Summa — kamida 30 qator). Alohida hisobot bloki yarating: har bir filial bo'yicha jami summa va buyurtmalar soni, hamda faqat bitta oy uchun jami summa."),
@@ -131,6 +147,25 @@ Ikki jadvalni bog'lash — eng qadrli Excel ko'nikmasi: "Mahsulot kodiga qarab n
 \`=INDEX(Narxlar!C:C; MATCH(A2; Narxlar!A:A; 0))\`
       `),
       tip("#N/A xatosi — qiymat topilmadi. Ko'pincha sababi: ortiqcha bo'sh joy (TRIM bilan tozalang) yoki son matn ko'rinishida saqlangan."),
+      {
+        t: "anim",
+        kind: "compare",
+        title: "Qaysi qidiruv funksiyasini tanlash kerak",
+        a: "Afzalligi",
+        b: "Kamchiligi",
+        items: [
+          { icon: "🔎", label: "VLOOKUP (ВПР)", a: "Hamma versiyada bor, oddiy", b: "Faqat o'ngga qidiradi; ustun qo'shilsa raqam buziladi" },
+          { icon: "⚡", label: "XLOOKUP (ПРОСМОТРX)", a: "Istalgan yo'nalish, \"topilmadi\" matni, aniq moslik standart", b: "Faqat Excel 2021 / 365" },
+          { icon: "🧩", label: "INDEX + MATCH", a: "Hamma versiyada, chapga ham qidiradi", b: "Ikki funksiya — yozish biroz murakkab" },
+        ],
+      },
+      txt(`
+## Topilmasa chiroyli xabar
+Eski Excel'da VLOOKUP ni **IFERROR** bilan o'rang:
+\`=IFERROR(VLOOKUP(A2; Narxlar!A:C; 3; FALSE); "Topilmadi")\`
+
+**Ustun raqami** jadval diapazonining birinchi ustunidan sanaladi, varaqning A ustunidan emas: \`C:F\` diapazonida F — 4-ustun.
+      `),
       quiz("VLOOKUP da aniq moslik uchun oxirgi argument:", ["TRUE", "FALSE", "1", "\"aniq\""], 1, "FALSE (yoki 0) — aniq moslik."),
       quiz("VLOOKUP ning asosiy cheklovi:", ["Faqat sonlarni qidiradi", "Qidiriladigan ustun jadvalning chap tomonida bo'lishi kerak", "Faqat 10 qatorda ishlaydi", "Boshqa varaqdan ololmaydi"], 1, "Shu cheklov uchun XLOOKUP yoki INDEX+MATCH qulayroq."),
       task("Ikki varaq yarating: \"Mahsulotlar\" (Kod, Nomi, Narx) va \"Buyurtmalar\" (Kod, Soni). Buyurtmalar varag'ida nomi va narxini VLOOKUP (yoki XLOOKUP) bilan olib keling va summani hisoblang. Mavjud bo'lmagan kod uchun \"Topilmadi\" chiqsin."),
@@ -152,13 +187,14 @@ Boshqa tizimlardan olingan ma'lumot ko'pincha "iflos" bo'ladi: ortiqcha bo'sh jo
 - \`=TODAY()\` — bugungi sana
 - \`=YEAR(A2)\`, \`=MONTH(A2)\`, \`=DAY(A2)\`
 - \`=DATEDIF(A2; TODAY(); "Y")\` — to'liq yillar (masalan, yosh yoki ish staji)
-- \`=TEXT(A2; "mmmm yyyy")\` — sanani matn ko'rinishiga keltirish
-- \`=NETWORKDAYS(A2; B2)\` — ikki sana orasidagi ish kunlari
+- \`=TEXT(A2; "mmmm yyyy")\` — sanani matn ko'rinishiga keltirish (ruscha Excel'da format kodi kirillcha: \`=ТЕКСТ(A2; "ММММ ГГГГ")\`, \`"ДД.ММ.ГГГГ"\`)
+- \`=NETWORKDAYS(A2; B2)\` (ЧИСТРАБДНИ) — ikki sana orasidagi ish kunlari (shanba-yakshanbasiz)
 
 ## Tez usul: Flash Fill (Ctrl + E)
 Yonidagi ustunga 1–2 ta namuna yozing (masalan, F.I.Sh. dan faqat familiya) va **Ctrl + E** bosing — Excel qolganini o'zi to'ldiradi.
       `),
-      fact("Excel sanani ichida son sifatida saqlaydi: 1900-yil 1-yanvardan beri o'tgan kunlar soni. Shuning uchun ikki sanani ayirib, kunlar farqini olish mumkin."),
+      fact("Excel sanani ichida son sifatida saqlaydi: 1900-yil 1-yanvar — 1, 2026-yil 1-mart — 46082. Shuning uchun ikki sanani ayirib, kunlar farqini olish mumkin."),
+      tip("**DATEDIF** (РАЗНДАТ) — «yashirin» funksiya: Excel uni yozayotganda taklif qilmaydi va yordam oynasida ko'rsatmaydi, lekin to'liq ishlaydi. Birliklar: \"Y\" — yil, \"M\" — oy, \"D\" — kun, \"YM\" — yildan ortgan oylar."),
       quiz("Ortiqcha bo'sh joylarni olib tashlaydigan funksiya:", ["CLEAN", "TRIM", "LEN", "MID"], 1, "TRIM (СЖПРОБЕЛЫ)."),
       quiz("Tug'ilgan sanadan to'liq yoshni hisoblash uchun:", ["=TODAY()-A2", "=DATEDIF(A2; TODAY(); \"Y\")", "=YEAR(A2)", "=DAY(A2)"], 1, "DATEDIF \"Y\" bilan to'liq yillarni beradi."),
       task("Xodimlar ro'yxatida \"Valiyev Ali Karimovich\" ko'rinishidagi F.I.Sh. va tug'ilgan sana bor. Familiya va ismni alohida ustunlarga ajrating (Ctrl + E yoki formulalar bilan) va har bir xodimning yoshini hisoblang."),
@@ -167,7 +203,8 @@ Yonidagi ustunga 1–2 ta namuna yozing (masalan, F.I.Sh. dan faqat familiya) va
       txt(`
 ## Saralash va filtr
 - **Data (Данные) → Sort (Сортировка)** — bir nechta daraja bo'yicha: avval filial, keyin summa (kamayish).
-- **Ctrl + Shift + L** — filtrni yoqish/o'chirish. Filtrdan keyin pastki qatorda **SUBTOTAL** (ПРОМЕЖУТОЧНЫЕ.ИТОГИ) faqat ko'rinib turgan qatorlarni hisoblaydi.
+- **Ctrl + Shift + L** — filtrni yoqish/o'chirish. Filtrdan keyin pastki qatorda **SUBTOTAL** (ПРОМЕЖУТОЧНЫЕ.ИТОГИ) faqat ko'rinib turgan qatorlarni hisoblaydi:
+  \`=SUBTOTAL(9; E2:E500)\` — 9 yig'indi, 1 o'rtacha, 2 soni, 4 eng katta, 5 eng kichik. **109** kabi kodlar qo'lda yashirilgan qatorlarni ham hisobdan chiqaradi.
 
 ## Shartli formatlash (Conditional Formatting)
 Muhim qiymatlarni rang bilan ajratish:
@@ -206,6 +243,8 @@ Muhim qiymatlarni rang bilan ajratish:
 - Asl jadval o'zgarsa — Pivot ustida o'ng tugma → **Refresh (Обновить)**.
 - Manba "aqlli jadval" (Ctrl + T) bo'lsa, yangi qatorlar ham avtomatik qo'shiladi.
 - **Slicer (Срез)** — Pivot uchun chiroyli filtr tugmalari (Insert → Slicer).
+- **Show Values As (Дополнительные вычисления) → % of Grand Total** — har bir filialning umumiy savdodagi ulushi foizda.
+- Manba jadvalda **birlashtirilgan kataklar va bo'sh sarlavhalar bo'lmasin** — aks holda Pivot yaratilmaydi.
       `),
       fact("Pivot Table dagi istalgan son ustiga ikki marta bosilsa, Excel shu sonni tashkil qilgan barcha qatorlarni yangi varaqda ko'rsatadi."),
       quiz("Pivot Table da hisoblanadigan maydon qaysi hududga qo'yiladi?", ["Rows", "Columns", "Values", "Filters"], 2, "Values — yig'indi, soni, o'rtacha."),
@@ -234,6 +273,7 @@ Muhim qiymatlarni rang bilan ajratish:
 4. Bitta Slicer bir nechta Pivot'ni boshqarishi mumkin: Slicer → **Report Connections**.
       `),
       tip("Pivot Table asosida yaratilgan diagramma (**PivotChart**) Slicer bilan birga avtomatik o'zgaradi — interaktiv hisobot uchun eng oson yo'l."),
+      fact("Tez yo'llar: ma'lumotni belgilab **Alt + F1** — shu varaqda darhol diagramma, **F11** — alohida varaqda. Kichik trend uchun **Sparklines** (Insert → Sparklines) — katak ichidagi mini-grafik."),
       quiz("Oylar bo'yicha savdo dinamikasini ko'rsatish uchun eng mos diagramma:", ["Doiraviy", "Chiziqli", "3D konus", "Hech qaysi"], 1, "Vaqt bo'yicha o'zgarish — chiziqli diagramma."),
       quiz("Doiraviy diagramma qachon mos keladi?", ["20 ta toifani solishtirishda", "3–5 ta qismning ulushini ko'rsatishda", "Vaqt dinamikasida", "Har doim"], 1, "Qismlar ko'p bo'lsa doiraviy diagramma o'qilmaydi."),
       task("Savdo ma'lumotlaringizdan bitta varaqli dashboard yarating: 3 ta asosiy ko'rsatkich, filiallar bo'yicha ustunli diagramma, oylar bo'yicha chiziqli diagramma va Filial/Mahsulot Slicer'lari."),

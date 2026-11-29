@@ -323,7 +323,7 @@ function TermHints({ text }: { text: string }) {
   );
 }
 
-type Pack = { id: string; title: string; emoji: string; summary: string; lessons: number; loaded: boolean };
+type Pack = { id: string; title: string; emoji: string; summary: string; lessons: number; loaded: boolean; missing?: string[]; changed?: string[] };
 function SeedPanel({ onLoaded }: { onLoaded: () => void }) {
   const [packs, setPacks] = useState<Pack[]>([]);
   const [busy, setBusy] = useState("");
@@ -335,7 +335,8 @@ function SeedPanel({ onLoaded }: { onLoaded: () => void }) {
   useEffect(() => {
     load();
   }, [load]);
-  if (!packs.some((p) => !p.loaded)) return null;
+  const upd = (p: Pack) => (p.missing?.length ?? 0) + (p.changed?.length ?? 0);
+  if (!packs.some((p) => !p.loaded || upd(p) > 0)) return null;
   return (
     <div className="panel" style={{ marginBottom: 16 }}>
       <b>📦 Tayyor kontent to&apos;plamlari</b>
@@ -346,7 +347,18 @@ function SeedPanel({ onLoaded }: { onLoaded: () => void }) {
       {packs.map((p) => (
         <div key={p.id} className="row" style={{ justifyContent: "space-between", marginBottom: 8 }}>
           <span>{p.emoji} <b>{p.title}</b> <span className="small">· {p.lessons} ta dars · {p.summary}</span></span>
-          {p.loaded ? (
+          {p.loaded && upd(p) > 0 ? (
+            <button className="btn pri" title={[...(p.missing ?? []).map((x) => "🆕 " + x), ...(p.changed ?? []).map((x) => "✏️ " + x)].join("\n")} disabled={!!busy} onClick={async () => {
+              setBusy(p.id);
+              setMsg(null);
+              const r = await api("/api/admin/seed", { id: p.id }, "PUT");
+              setBusy("");
+              if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Xatolik" });
+              setMsg({ ok: true, t: `${p.title}: ${r.data.added} ta yangi dars qo'shildi, ${r.data.updated ?? 0} ta dars yangilandi (${(r.data.titles ?? []).join(", ")}) — "Tekshiruv navbati"da. Tasdiqlamaguningizcha talabalar eski nusxani ko'radi.` });
+              load();
+              onLoaded();
+            }}>{busy === p.id ? "Yangilanmoqda…" : `🔄 Yangilash: ${p.missing?.length ? `${p.missing.length} ta yangi` : ""}${p.missing?.length && p.changed?.length ? ", " : ""}${p.changed?.length ? `${p.changed.length} ta yangilangan dars` : ""}`}</button>
+          ) : p.loaded ? (
             <span className="pill good">yuklangan</span>
           ) : (
             <button className="btn" disabled={!!busy} onClick={async () => {

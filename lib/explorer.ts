@@ -30,7 +30,7 @@ const fromHw = (slug: string, x: number, y: number, photo: string, extra?: strin
 // Rasm: ATX korpus (1000×915). Koordinatalar — rasmdagi joylashuv, %.
 export const caseSpots: Spot[] = [
   fromHw("cooling", 30, 27, "cooler", "Rasmdagi yashil yoritilgan ventilyator — protsessor sovutgichi."),
-  fromHw("cpu", 40, 40, "cpu", "U sovutgich ostida, ona platasi soketida joylashgan."),
+  fromHw("cpu", 40, 40, "cpu", "U sovutgich ostida, asosiy plata soketida joylashgan."),
   fromHw("ram", 51, 33, "ram", "Protsessor yonidagi uzun vertikal modullar."),
   fromHw("motherboard", 17, 30, "motherboard", "Barcha qismlarni bog'lovchi asosiy plata."),
   fromHw("gpu", 40, 56, "gpu", "Katta qora karta, ikkita ventilyatorli sovutgich bilan."),
@@ -52,8 +52,8 @@ export const caseSpots: Spot[] = [
     y: 45,
     title: "Kabellar",
     emoji: "🔌",
-    text: "Quvvat bloki ona platasi, protsessor, videokarta va disklarga kabellar orqali elektr beradi. Kabellar tartibli yotqizilsa, havo oqimi yaxshilanadi.",
-    bullets: ["24-pin — ona platasiga", "8-pin (CPU) — protsessorga", "PCIe — videokartaga", "SATA — disklarga"],
+    text: "Quvvat bloki asosiy plata, protsessor, videokarta va disklarga kabellar orqali elektr beradi. Kabellar tartibli yotqizilsa, havo oqimi yaxshilanadi.",
+    bullets: ["24-pin — asosiy plataga", "8-pin (CPU) — protsessorga", "PCIe — videokartaga", "SATA — disklarga"],
     href: "/hardware/psu",
   },
 ];
@@ -67,7 +67,7 @@ export const backSpots: Spot[] = [
   { id: "lan", x: 26, y: 28.3, title: "Ethernet (LAN)", emoji: "🌐", text: "Tarmoq kabelini (RJ-45) ulash porti. Simli internet va mahalliy tarmoq uchun.", bullets: ["Odatda 1 Gbit/s"], href: "/hardware/ports" },
   { id: "usb3", x: 18.5, y: 35, title: "USB 3.0 (ko'k)", emoji: "⚡", text: "Tezkor USB: flesh-disk, tashqi SSD uchun. Ko'k rang odatda USB 3.x ni bildiradi.", bullets: ["5 Gbit/s va undan tez"], href: "/hardware/ports" },
   { id: "audio", x: 23.8, y: 43.3, title: "Audio ulagichlar", emoji: "🎧", text: "Pushti — mikrofon, yashil — quloqchin/karnay, ko'k — chiziqli kirish (line-in).", href: "/hardware/ports" },
-  { id: "dp", x: 41, y: 48.8, title: "DisplayPort / HDMI (videokarta)", emoji: "🎮", text: "Monitorni ona platasiga emas, videokartadagi portlarga ulang! Videokarta o'rnatilgan bo'lsa, ona platasidagi video portlar odatda ishlamaydi.", href: "/hardware/gpu" },
+  { id: "dp", x: 41, y: 48.8, title: "DisplayPort / HDMI (videokarta)", emoji: "🎮", text: "Monitorni asosiy plataga emas, videokartadagi portlarga ulang! Videokarta o'rnatilgan bo'lsa, asosiy platadagi video portlar odatda ishlamaydi.", href: "/hardware/gpu" },
   { id: "slots", x: 38.8, y: 60.8, title: "Kengaytirish slotlari", emoji: "🧩", text: "Qo'shimcha kartalar (videokarta, tarmoq, tovush kartasi) uchun PCI Express slotlarining orqa qopqoqlari.", href: "/hardware/motherboard" },
   { id: "fan", x: 66, y: 16.7, title: "Orqa ventilyator", emoji: "🌀", text: "Korpus ichidagi issiq havoni tashqariga chiqaradi.", href: "/hardware/cooling" },
 ];

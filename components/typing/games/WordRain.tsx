@@ -126,7 +126,7 @@ export default function WordRain() {
         <span>📈 {s.level}-daraja</span>
         <span>🏆 {best}</span>
       </div>
-      <div className="field rain" style={{ height: H }}>
+      <div className="wr-field rain" style={{ height: H }}>
         {phase === "play" &&
           s.words.map((w) => (
             <div key={w.id} className={`fword${w.id === s.target ? " tg" : ""}`} style={{ left: `${w.x}%`, top: w.y }}>

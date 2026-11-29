@@ -20,7 +20,7 @@ export const GLOSSARY: Term[] = [
   // Kompyuter qurilmalari
   { group: "Qurilmalar", uz: "apparat ta'minoti", en: "hardware", ru: "аппаратное обеспечение" },
   { group: "Qurilmalar", uz: "protsessor", en: "processor", ru: "процессор" },
-  { group: "Qurilmalar", uz: "ona platasi", en: "motherboard", ru: "материнская плата", avoid: ["anakart", "ona plata"] },
+  { group: "Qurilmalar", uz: "asosiy plata", en: "motherboard", ru: "материнская плата", avoid: ["anakart", "ona plata"] },
   { group: "Qurilmalar", uz: "tezkor xotira", en: "RAM, random access memory", ru: "оперативная память", avoid: ["operativ xotira"] },
   { group: "Qurilmalar", uz: "qattiq disk", en: "hard disk", ru: "жесткий диск" },
   { group: "Qurilmalar", uz: "flesh-xotira", en: "flash memory", ru: "флэш-память", avoid: ["flesh xotira"] },
@@ -129,9 +129,7 @@ const AVOID = GLOSSARY.flatMap((t) =>
     // ingliz so'zlari (firewall, hosting) faqat alohida so'z sifatida; o'zbekcha o'zaklar qo'shimchalari bilan
     rx: /^[a-z]+$/i.test(a) && t.en.toLowerCase().includes(a.toLowerCase())
       ? new RegExp(`(^|[^\\p{L}])${esc(a)}(?![\\p{L}])`, "iu")
-      : a === "ona plata"
-        ? /(^|[^\p{L}])ona plata(?!si)/iu
-        : new RegExp(`(^|[^\\p{L}])${esc(a)}`, "iu"),
+      : new RegExp(`(^|[^\\p{L}])${esc(a)}`, "iu"),
   })),
 );
 

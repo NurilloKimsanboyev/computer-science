@@ -41,7 +41,7 @@ export const packages: Package[] = [
     ],
     plans: {
       24: [
-        S("Kompyuter qanday ishlaydi: protsessor, xotira, ona platasi", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"], "Typing: to'g'ri o'tirish va barmoqlar joyi"),
+        S("Kompyuter qanday ishlaydi: protsessor, xotira, asosiy plata", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"], "Typing: to'g'ri o'tirish va barmoqlar joyi"),
         S("Videokarta, disk, quvvat bloki, sovutish", [...hw("gpu", "storage", "psu", "cooling"), ...ty("home1")]),
         S("Monitor, periferiya, portlar + 3D yig'ish", [...hw("monitor", "peripherals", "ports"), "/builder", ...qz("hardware")]),
         S("Windows bilan ishlash va shortkeylar", ["/shortcuts", "/quiz/drill", ...ty("home2")]),
@@ -59,7 +59,7 @@ export const packages: Package[] = [
         S("Yakuniy takrorlash va nazorat", ["/typing/test", ...qz("windows")], "Yakuniy amaliy topshiriq: hujjat + jadval + taqdimot"),
       ],
       36: [
-        S("Kompyuter qanday ishlaydi: protsessor, xotira, ona platasi", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"]),
+        S("Kompyuter qanday ishlaydi: protsessor, xotira, asosiy plata", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"]),
         S("Videokarta, disk, quvvat bloki, sovutish", [...hw("gpu", "storage", "psu", "cooling"), ...ty("home1")]),
         S("Monitor, periferiya va portlar", [...hw("monitor", "peripherals", "ports"), ...ty("home2")]),
         S("Kompyuterni 3D da yig'ish amaliyoti", ["/builder", ...qz("hardware")]),

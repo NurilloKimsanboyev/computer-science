@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HardwareVisual } from "@/components/visuals/HardwareVisuals";
 import PhotoGallery from "@/components/photos/PhotoGallery";
 import PartList from "@/components/hardware/PartList";
+import Part3D from "@/components/hardware/Part3D";
 import { hardware, hardwareBySlug } from "@/lib/hardware";
 import { deepFor } from "@/lib/partDeep";
 import { gate } from "@/lib/server/gate";
@@ -38,6 +39,8 @@ export default async function HardwarePage({ params }: { params: Promise<{ slug:
         {h.emoji} {h.title}
       </h1>
       <p style={{ color: "var(--a)", fontWeight: 600 }}>{h.tagline}</p>
+
+      <Part3D slug={h.slug} parts={h.parts.map((p) => ({ name: p.name, desc: p.desc }))} />
 
       <div className="cols">
         <HardwareVisual slug={h.slug} title={h.title} />

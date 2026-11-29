@@ -136,16 +136,10 @@ const GEN: Record<ShapeId, (n: number) => Float32Array> = { pc: laptop, net: glo
 export default function Hero3D() {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ go: (s: ShapeId) => void } | null>(null);
-  const [on, setOn] = useState(true);
+  const on = true;
   const [cur, setCur] = useState<ShapeId>("pc");
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("hero3d") === "off") setOn(false);
-    } catch {}
-  }, []);
 
   useEffect(() => {
     if (!on || !host.current) return;
@@ -185,14 +179,25 @@ export default function Hero3D() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       const css = getComputedStyle(document.documentElement);
-      const dark = document.documentElement.dataset.theme === "dark";
+      // sahna foni doim qorong'i (CSS .h3d) — zarrachalar yorqin, ko'k-feruza-binafsha tuslarda
+      const palette = [new THREE.Color(css.getPropertyValue("--brand").trim() || "#3b82f6"), new THREE.Color("#22d3ee"), new THREE.Color("#60a5fa"), new THREE.Color("#a78bfa"), new THREE.Color("#e0f2fe")];
+      const weights = [0.34, 0.26, 0.2, 0.14, 0.06];
+      const cols = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        let r = Math.random(), j = 0;
+        while (j < weights.length - 1 && r > weights[j]) { r -= weights[j]; j++; }
+        const c = palette[j].clone().offsetHSL(0, 0, 0.08);
+        cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
       const mat = new THREE.PointsMaterial({
-        color: new THREE.Color(css.getPropertyValue("--brand").trim() || "#2563eb"),
-        size: small ? 0.045 : 0.035,
+        vertexColors: true,
+        size: small ? 0.05 : 0.042,
+        sizeAttenuation: true,
         transparent: true,
-        opacity: dark ? 0.95 : 0.85,
+        opacity: 0.95,
         depthWrite: false,
-        blending: dark ? THREE.AdditiveBlending : THREE.NormalBlending,
+        blending: THREE.AdditiveBlending,
       });
       const pts = new THREE.Points(geo, mat);
       scene.add(pts);
@@ -200,7 +205,7 @@ export default function Hero3D() {
       // fondagi mayda "yulduzlar"
       const dust = new THREE.Points(
         new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(fill(small ? 150 : 300, () => [(rnd() - 0.5) * 12, (rnd() - 0.3) * 7, -2 - rnd() * 6]), 3)),
-        new THREE.PointsMaterial({ color: new THREE.Color(css.getPropertyValue("--b").trim() || "#0e7490"), size: 0.03, transparent: true, opacity: 0.45, depthWrite: false }),
+        new THREE.PointsMaterial({ color: new THREE.Color("#93c5fd"), size: 0.028, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }),
       );
       scene.add(dust);
 
@@ -298,18 +303,9 @@ export default function Hero3D() {
     setCur(s);
     api.current?.go(s);
   };
-  const toggle = () => {
-    setOn((v) => {
-      try {
-        localStorage.setItem("hero3d", v ? "off" : "on");
-      } catch {}
-      return !v;
-    });
-  };
 
   return (
     <div className="h3d">
-      <button type="button" className="h3d-toggle" onClick={toggle}>{on ? "3D sahnani o'chirish" : "3D sahnani yoqish"}</button>
       {on && !failed ? <div ref={host} className="h3d-canvas" aria-hidden /> : <div className="h3d-off" aria-hidden>🎓</div>}
       {on && !failed && (
         <div className="h3d-chips" role="group" aria-label="3D shakl">

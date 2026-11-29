@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CodeMode } from "@/lib/programming";
 import { askAi } from "@/components/ai/AiChat";
+import TraceView from "./TraceView";
+import { buildTraceDoc, type TraceData } from "@/lib/pyTrace";
 
 /** Foydalanuvchi kodi </script> bilan sahifani "buzmasligi" uchun */
 const safe = (code: string) => code.replace(/<\/script/gi, "<\\/script");
@@ -93,6 +95,28 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
   }, [code, key, starter]);
 
   const doc = useMemo(() => buildDoc(mode, ran), [mode, ran]);
+
+  // 👣 Qadamba-qadam: kod alohida iframe'da kuzatiladi, natija postMessage bilan keladi
+  const [tr, setTr] = useState<{ code: string; n: number; st: "load" | "ok" | "err"; data?: TraceData; error?: string } | null>(null);
+  const trFrame = useRef<HTMLIFrameElement>(null);
+  const trDoc = useMemo(() => (tr && tr.st === "load" ? buildTraceDoc(tr.code) : ""), [tr]);
+  useEffect(() => {
+    if (!tr || tr.st !== "load") return;
+    const h = (e: MessageEvent) => {
+      if (e.source !== trFrame.current?.contentWindow || !e.data || !e.data.__pytrace) return;
+      if (e.data.ok) {
+        try {
+          const data = JSON.parse(e.data.data) as TraceData;
+          setTr((t) => (t ? { ...t, st: "ok", data } : t));
+        } catch {
+          setTr((t) => (t ? { ...t, st: "err", error: "Natijani o'qib bo'lmadi." } : t));
+        }
+      } else setTr((t) => (t ? { ...t, st: "err", error: String(e.data.error || "Xatolik") } : t));
+    };
+    window.addEventListener("message", h);
+    return () => window.removeEventListener("message", h);
+  }, [tr]);
+  const startTrace = () => setTr((t) => ({ code, n: (t?.n ?? 0) + 1, st: "load" }));
   const go = () => {
     setRan(code);
     setRun((r) => r + 1);
@@ -124,6 +148,11 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
         <span style={{ flex: 1 }} />
         <button className="btn" title="AI ustoz kodingizni ko'rib, maslahat beradi" onClick={() => askAi({ text: "Kodimni tekshirib ber: xato bormi, nimani yaxshilasa bo'ladi? Tayyor yechim berma, yo'l ko'rsat.", code })}>🤖 AI tekshirsin</button>
         <button className="btn" onClick={() => { if (code === starter || window.confirm("Kodingiz asl misolga qaytarilsinmi?")) { setCode(starter); setRan(starter); setRun((r) => r + 1); } }}>↺ Asliga qaytarish</button>
+        {mode === "py" && (
+          <button className="btn" onClick={startTrace} disabled={tr?.st === "load"} title="Kod qanday bajarilishini qatorma-qator ko'ring">
+            {tr?.st === "load" ? "⏳ Kuzatilmoqda…" : "👣 Qadamba-qadam"}
+          </button>
+        )}
         <button className="btn pri" onClick={go}>▶ Ishga tushirish</button>
       </div>
       <div className="pg-body">
@@ -148,6 +177,14 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
           style={{ height, background: mode === "web" ? "#fff" : "#0b1020" }}
         />
       </div>
+      {tr?.st === "load" && (
+        <>
+          <div className="tr-loading" role="status">⏳ Python kodni qatorma-qator kuzatyapti… (birinchi marta 10–20 soniya)</div>
+          <iframe key={tr.n} ref={trFrame} title="Kuzatuvchi" sandbox="allow-scripts" srcDoc={trDoc} style={{ display: "none" }} />
+        </>
+      )}
+      {tr?.st === "err" && <div className="msg err" style={{ marginTop: 10 }}>Qadamba-qadam ko&apos;rsatib bo&apos;lmadi: {tr.error}</div>}
+      {tr?.st === "ok" && tr.data && <TraceView key={tr.n} code={tr.code} data={tr.data} onClose={() => setTr(null)} />}
     </div>
   );
 }
