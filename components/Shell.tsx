@@ -48,6 +48,8 @@ function useTrackSearch(): SearchItem[] {
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
+  // Kompyuterda: "rail" — ixcham ikonka paneli (standart), "open" — to'liq menyu. Tanlov eslab qolinadi.
+  const [side, setSide] = useState<"rail" | "open">("rail");
   const [exp, setExp] = useState<Record<string, boolean>>({});
   const [pal, setPal] = useState(false);
   const [theme, setTheme] = useState("light");
@@ -72,8 +74,17 @@ export default function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       setTheme(document.documentElement.dataset.theme || "light");
+      if (localStorage.getItem("kn-side") === "open") setSide("open");
     } catch {}
   }, []);
+  const setSideMode = (m: "rail" | "open") => {
+    setSide(m);
+    try { localStorage.setItem("kn-side", m); } catch {}
+  };
+  const menuClick = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) setMenu((m) => !m);
+    else setSideMode(side === "rail" ? "open" : "rail");
+  };
 
   useEffect(() => {
     setMenu(false);
@@ -110,9 +121,37 @@ export default function Shell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="app">
+    <div className={`app${side === "rail" ? " is-rail" : ""}`}>
       <a href="#main" className="skip-link">Asosiy mazmunga o&apos;tish</a>
+      <nav className="rail" aria-label="Bo'limlar">
+        <Link href="/" className="rail-logo" title={BRAND.name}>{BRAND.logo}</Link>
+        <button type="button" className="rail-toggle" onClick={() => setSideMode("open")} title="Menyuni ochish" aria-label="Menyuni ochish">»</button>
+        <div className="rail-list">
+          <RailItem href="/yonalish" emoji="🧭" label="Barcha yo'nalishlar" on={path.startsWith("/yonalish")} />
+          <RailItem href="/lugat" emoji="📖" label="AKT atamalari" on={path.startsWith("/lugat")} />
+          <span className="rail-sep" />
+          {nav.map((s0) => {
+            const kids = s0.children.filter((c) => inScope(u, c.href));
+            if (u?.scope && (kids.length === 0 ? !inScope(u, s0.href) || !lockKeyFor(s0.href) : false)) return null;
+            if (u?.scope && s0.children.length > 0 && kids.length === 0) return null;
+            const on = path === s0.href || path.startsWith(s0.href + "/");
+            const allLocked = isLocked(u, s0.href) && kids.every((c) => isLocked(u, c.href));
+            return (
+              <RailItem key={s0.href} href={allLocked ? lockHref(s0.href) : s0.href} emoji={allLocked ? "🔒" : s0.emoji} label={s0.label} on={on}
+                kids={kids.map((c) => ({ id: c.href, href: isLocked(u, c.href) ? lockHref(c.href) : c.href, label: c.label, emoji: isLocked(u, c.href) ? "🔒" : c.emoji, on: path === c.href, done: seen.has(c.href) }))} />
+            );
+          })}
+          {customTracks.map((t) => (
+            <RailItem key={t.slug} href={t.href} emoji={t.emoji} label={t.title} on={path.startsWith(t.href)}
+              kids={t.lesson_list.map((l) => ({ id: l.href, href: isLocked(u, l.href) ? lockHref(l.href) : l.href, label: l.title, emoji: isLocked(u, l.href) ? "🔒" : undefined, on: path === l.href, done: seen.has(l.href) }))} />
+          ))}
+        </div>
+        <div className="rail-prog" title={`Progress: ${doneCount} / ${u && !u.all ? openLessons.length : allLessons.length} dars`} style={{ ["--p" as string]: `${pct}` }}>
+          <span>{pct}%</span>
+        </div>
+      </nav>
       <aside className={`side${menu ? " open" : ""}`}>
+        <button type="button" className="side-collapse" onClick={() => setSideMode("rail")} title="Menyuni yig'ish" aria-label="Menyuni yig'ish">«</button>
         <Link href="/" className="brand">
           <span className="logo">{BRAND.logo}</span>
           <span>
@@ -218,7 +257,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div>
         <div className="topbar">
-          <button className="iconbtn menubtn" onClick={() => setMenu((m) => !m)} aria-label="Menyu">
+          <button className="iconbtn menubtn" onClick={menuClick} aria-label="Menyu" title="Menyu">
             ☰
           </button>
           <button className="searchbtn" onClick={() => setPal(true)} aria-label="Qidirish (Ctrl + K)" aria-haspopup="dialog">
@@ -243,6 +282,31 @@ export default function Shell({ children }: { children: ReactNode }) {
       <ProgressSync />
       <AiChat me={me} />
       {pal && <CommandPalette onClose={() => setPal(false)} extra={trackSearch} />}
+    </div>
+  );
+}
+
+type RailKid = { id: string; href: string; label: string; emoji?: string; on: boolean; done: boolean };
+/** Ixcham paneldagi bitta bo'lim: ikonka + ustiga kelganda nomi va darslar ro'yxati */
+function RailItem({ href, emoji, label, on, kids = [] }: { href: string; emoji: string; label: string; on: boolean; kids?: RailKid[] }) {
+  return (
+    <div className={`rail-item${on ? " on" : ""}`}>
+      <Link href={href} className="rail-btn" aria-label={label}>
+        <span aria-hidden>{emoji}</span>
+      </Link>
+      <div className="rail-fly" role="menu">
+        <Link href={href} className="rail-fly-head">{label}</Link>
+        {kids.length > 0 && (
+          <div className="rail-fly-list">
+            {kids.map((k) => (
+              <Link key={k.id} href={k.href} className={`rail-fly-link${k.on ? " on" : ""}`}>
+                {k.emoji && <span aria-hidden>{k.emoji}</span>} <span className="rail-fly-t">{k.label}</span>
+                {k.done && <span className="nav-check">✓</span>}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
