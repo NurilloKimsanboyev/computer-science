@@ -15,7 +15,7 @@ export default async function Catalog() {
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
         <div>
           <h1 style={{ marginBottom: 4 }}>🧭 Barcha yo&apos;nalishlar</h1>
-          <p style={{ color: "var(--muted)", margin: 0 }}>O&apos;zbek tilida, amaliy darslar. Qidiring yoki toifani tanlang.</p>
+          <p style={{ color: "var(--muted)", margin: 0 }}>Amaliy darslar. Qidiring yoki toifani tanlang.</p>
         </div>
         <Link href="/yonalish/tanlash" className="btn pri">🤔 Menga qaysi yo&apos;nalish mos?</Link>
       </div>

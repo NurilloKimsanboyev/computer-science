@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { trackText } from "@/lib/trackDesc";
 import SectionCard from "@/components/SectionCard";
 import { iconFor } from "@/lib/trackIcons";
 import { useMemo, useState } from "react";
@@ -66,7 +67,7 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
                   href={link(t)}
                   icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: link(t), title: t.title, category: t.category })}
                   title={t.title}
-                  text={t.summary || undefined}
+                  text={trackText(t)}
                   meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
                   badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
                 />

@@ -2,6 +2,6 @@
 export const BRAND = {
   name: "BilimHub",
   logo: "🎓",
-  tagline: "O'zbek tilida online kurslar",
+  tagline: "Amaliy IT va kompyuter kurslari",
   description: "O'zbek tilida amaliy online kurslar: kompyuter savodxonligi, dasturlash, tarmoqlar, sun'iy intellekt, biznes, marketing va boshqa dolzarb yo'nalishlar.",
 };

@@ -6,7 +6,7 @@ import { toCyr } from "@/lib/translit";
  * Lotin ⇄ Кирилл: sahifadagi matn brauzerda kirillga o'giriladi (serverga yuk yo'q).
  * Kod, kod maydonlari, kiritish maydonlari va havolalar o'zgarmaydi.
  */
-const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,svg,.code,.pg,[data-no-translit]";
+const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,svg,.code,.pg,[data-no-translit],[data-no-tr]";
 const orig = new WeakMap<Text, string>();
 const written = new WeakMap<Text, string>();
 const touched = new Set<Text>();
@@ -39,7 +39,7 @@ function walk(root: Node) {
   }
 }
 
-function enable() {
+export function cyrEnable() {
   walk(document.body);
   titleOrig = document.title;
   document.title = toCyr(document.title);
@@ -53,7 +53,7 @@ function enable() {
   document.documentElement.lang = "uz-Cyrl";
 }
 
-function disable() {
+export function cyrDisable() {
   obs?.disconnect();
   obs = null;
   for (const n of touched) {
@@ -75,8 +75,8 @@ export default function ScriptSwitch() {
   }, []);
   useEffect(() => {
     if (!cyr) return;
-    enable();
-    return () => disable();
+    cyrEnable();
+    return () => cyrDisable();
   }, [cyr]);
   return (
     <button

@@ -11,7 +11,7 @@ import { useMe } from "@/lib/account";
 import ProgressSync from "./ProgressSync";
 import AiChat from "./ai/AiChat";
 import AccountMenu from "./AccountMenu";
-import ScriptSwitch from "./ScriptSwitch";
+import LangSwitch from "./LangSwitch";
 import CommandPalette, { rememberVisit } from "./CommandPalette";
 import { BRAND } from "@/lib/brand";
 import LessonDone from "./LessonDone";
@@ -228,7 +228,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               <kbd>K</kbd>
             </span>
           </button>
-          <ScriptSwitch />
+          <LangSwitch />
           <button className="iconbtn" onClick={toggle} aria-label="Kun / tun rejimi" title="Kun / tun rejimi">
             {theme === "dark" ? "☀️" : "🌙"}
           </button>

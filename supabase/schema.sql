@@ -298,3 +298,14 @@ create table if not exists tg_logins (
 );
 alter table tg_logins enable row level security;
 -- eski so'rovlarni vaqti-vaqti bilan tozalash:  delete from tg_logins where created_at < now() - interval '1 day';
+
+-- ============ v11: sayt tarjimasi keshi (UZ → RU/EN, AI) ============
+create table if not exists translations (
+  id          uuid primary key default gen_random_uuid(),
+  k           text not null unique,        -- til + matn xeshi
+  lang        text not null check (lang in ('ru','en')),
+  src         text not null,
+  out         text not null,
+  created_at  timestamptz not null default now()
+);
+alter table translations enable row level security;

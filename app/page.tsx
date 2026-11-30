@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { trackText } from "@/lib/trackDesc";
 import { BRAND } from "@/lib/brand";
 import ProgressCard from "@/components/ProgressCard";
 import Playground from "@/components/code/Playground";
@@ -144,7 +145,7 @@ export default async function Home() {
                 href={t.href}
                 icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: t.href, title: t.title, category: t.category })}
                 title={t.title}
-                text={t.summary || t.category}
+                text={trackText(t) || t.category}
                 meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
                 badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
               />
