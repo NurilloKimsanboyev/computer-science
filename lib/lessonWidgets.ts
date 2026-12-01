@@ -9,6 +9,7 @@ export type WidgetId = string;
 export type WidgetPlace = { id: WidgetId; at: "intro" | "quiz" };
 
 const X = "/yonalish/excel-chuqurlashtirilgan/";
+const D = "/yonalish/dasturlash-0-dan/";
 export const LESSON_WIDGETS: Record<string, WidgetPlace[]> = {
   [X + "togri-jadval"]: [
     { id: "excel-table-fix", at: "intro" },
@@ -44,6 +45,13 @@ export const LESSON_WIDGETS: Record<string, WidgetPlace[]> = {
   [X + "pivot"]: [{ id: "excel-pivot", at: "intro" }],
   [X + "diagramma-dashboard"]: [{ id: "excel-charts", at: "intro" }],
   [X + "loyiha-ai"]: [{ id: "lab:loyiha-ai", at: "quiz" }],
+  // Dasturlash: 0 dan
+  [D + "sanoq-sistemalari"]: [{ id: "cs-base", at: "quiz" }],
+  [D + "sakkizlik-oltilik"]: [{ id: "cs-base", at: "quiz" }],
+  [D + "morze-alifbosi"]: [{ id: "cs-morse", at: "quiz" }],
+  [D + "ascii-unicode"]: [{ id: "cs-text", at: "quiz" }],
+  [D + "qadimgi-shifrlar"]: [{ id: "cs-cipher", at: "quiz" }],
+  [D + "zamonaviy-shifrlash"]: [{ id: "cs-hash", at: "quiz" }],
 };
 
 export type WidgetBlock = { t: "widget"; id: WidgetId };

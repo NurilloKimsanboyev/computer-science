@@ -2,6 +2,7 @@
 import { ExcelFillDemo, ExcelMultTable, ExcelRefLab } from "@/components/excel/ExcelRefs";
 import { ChartChooser, IfTree, LookupAnim, PivotBuilder, SmartTableDemo, SortFilterCF, SumifsAnim, TableFixGame, TextDatePlay } from "@/components/excel/ExcelLessons";
 import XlLab from "@/components/excel/XlLab";
+import { BaseLab, CipherLab, HashLab, MorseLab, TextBytesLab } from "@/components/cs/CsWidgets";
 import { LABS } from "@/lib/excelLabs";
 
 const W: Record<string, () => React.JSX.Element> = {
@@ -17,6 +18,11 @@ const W: Record<string, () => React.JSX.Element> = {
   "excel-sort-filter": SortFilterCF,
   "excel-pivot": PivotBuilder,
   "excel-charts": ChartChooser,
+  "cs-base": BaseLab,
+  "cs-morse": MorseLab,
+  "cs-cipher": CipherLab,
+  "cs-text": TextBytesLab,
+  "cs-hash": HashLab,
 };
 
 /** Dars ichidagi interaktiv vidjet */
