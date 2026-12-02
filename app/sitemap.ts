@@ -1,0 +1,31 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+import { allLessons } from "@/lib/lessons";
+import { catalog } from "@/lib/server/tracks";
+
+export const revalidate = 3600;
+
+const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash"];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const seen = new Set<string>();
+  const out: MetadataRoute.Sitemap = [];
+  const add = (path: string, priority: number, freq: "daily" | "weekly" | "monthly") => {
+    if (seen.has(path)) return;
+    seen.add(path);
+    out.push({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency: freq, priority });
+  };
+  MAIN.forEach((p, i) => add(p, i === 0 ? 1 : 0.8, i === 0 ? "daily" : "weekly"));
+  allLessons.forEach((l) => add(l.href, 0.6, "monthly"));
+  try {
+    for (const t of await catalog()) {
+      if (t.kind !== "custom") continue;
+      add(`/yonalish/${t.slug}`, 0.8, "weekly");
+      t.lessons.forEach((l) => add(l.href, 0.6, "monthly"));
+    }
+  } catch {
+    /* ma'lumotlar bazasi javob bermasa ham asosiy sahifalar chiqadi */
+  }
+  return out;
+}

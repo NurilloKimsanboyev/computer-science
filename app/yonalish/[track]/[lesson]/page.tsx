@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { desc } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getStore } from "@/lib/server/store";
 import { getStaff } from "@/lib/server/auth";
 import { gate } from "@/lib/server/gate";
-import { pubOf } from "@/lib/server/tracks";
+import { lessonOrder, lightLessons, pubOf } from "@/lib/server/tracks";
 import { dynKey } from "@/lib/trackKeys";
 import type { Block } from "@/lib/blocks";
 import BlockView from "@/components/blocks/BlockView";
@@ -11,6 +13,18 @@ import { infographicFor } from "@/lib/infographics";
 import { withWidgets } from "@/lib/lessonWidgets";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ track: string; lesson: string }> }): Promise<Metadata> {
+  const { track, lesson } = await params;
+  const store = getStore();
+  const t = await store.get("tracks", { slug: track });
+  if (!t || t.kind !== "custom") return {};
+  const l = await store.get("lessons", { track_id: t.id, slug: lesson });
+  const shown = l ? pubOf(l) : null;
+  if (!shown) return {};
+  const d = desc(`${shown.title} — «${t.title}» kursidan dars${shown.module ? ` (${shown.module})` : ""}. Tushunarli izohlar, interaktiv mashqlar, o'zbek tilida.`);
+  return { title: `${shown.title} — ${t.title}`, description: d, alternates: { canonical: `/yonalish/${track}/${lesson}` }, openGraph: { type: "article", title: shown.title, description: d } };
+}
 
 export default async function Page({ params, searchParams }: { params: Promise<{ track: string; lesson: string }>; searchParams: Promise<{ preview?: string }> }) {
   const { track, lesson } = await params;
@@ -28,9 +42,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!shown || (!preview && t.status !== "published")) notFound();
   if (!preview) await gate(dynKey(track, lesson));
 
-  const siblings = (await store.list("lessons", { eq: { track_id: t.id } }))
-    .filter((x) => pubOf(x))
-    .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.created_at).localeCompare(String(b.created_at)));
+  // qo'shni darslar: faqat sarlavhalar (matnlari yuklanmaydi)
+  const siblings = (await lightLessons({ track_id: t.id })).filter((x) => x.ptitle).sort(lessonOrder);
   const i = siblings.findIndex((x) => x.id === l.id);
   const prev = i > 0 ? siblings[i - 1] : null;
   const next = i >= 0 && i < siblings.length - 1 ? siblings[i + 1] : null;
@@ -49,8 +62,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <BlockView blocks={withWidgets(withInfographic(shown.blocks, `/yonalish/${t.slug}/${l.slug}`), `/yonalish/${t.slug}/${l.slug}`)} storeKey={`${t.slug}/${l.slug}`} />
       {!preview && (
         <div className="pager">
-          {prev ? <Link className="btn" href={dynKey(t.slug, prev.slug)}>← {pubOf(prev)!.title}</Link> : <Link className="btn" href={`/yonalish/${t.slug}`}>← {t.title}</Link>}
-          {next ? <Link className="btn pri" href={dynKey(t.slug, next.slug)}>{pubOf(next)!.title} →</Link> : <span />}
+          {prev ? <Link className="btn" href={dynKey(t.slug, prev.slug)}>← {prev.ptitle}</Link> : <Link className="btn" href={`/yonalish/${t.slug}`}>← {t.title}</Link>}
+          {next ? <Link className="btn pri" href={dynKey(t.slug, next.slug)}>{next.ptitle} →</Link> : <span />}
         </div>
       )}
     </div>

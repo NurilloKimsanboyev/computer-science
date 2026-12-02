@@ -2,7 +2,7 @@ import Link from "next/link";
 import { internetLessons } from "@/lib/topics";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Internet" };
+export const metadata = { title: "Internet va brauzerdan to'g'ri foydalanish", description: "Brauzer, qidiruv, elektron pochta va bulutli xizmatlardan samarali foydalanish bo'yicha amaliy darslar.", alternates: { canonical: "/internet" } };
 
 export default function InternetIndex() {
   return (

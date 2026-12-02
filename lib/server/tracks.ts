@@ -1,5 +1,6 @@
 import { getStore, Row } from "./store";
 import { lessonSections } from "@/lib/lessons";
+import { pathPos } from "@/lib/learnPath";
 import { nav } from "@/lib/nav";
 import { dynKey } from "@/lib/trackKeys";
 import type { Block } from "@/lib/blocks";
@@ -29,7 +30,9 @@ export const builtinHref = (slug: string) => {
 };
 
 /** Katalog bo'sh bo'lsa yoki kodga yangi bo'lim qo'shilgan bo'lsa — kodda yozilgan bo'limlarni katalogga yozadi. */
+let builtinsOk = false;
 export async function ensureBuiltinTracks(): Promise<void> {
+  if (builtinsOk) return; // har bir server nusxasida bir marta tekshiriladi
   const store = getStore();
   const have = new Set((await store.list("tracks", { eq: { kind: "builtin" } })).map((t) => t.slug));
   let sort = 0;
@@ -57,6 +60,7 @@ export async function ensureBuiltinTracks(): Promise<void> {
       /* parallel so'rov allaqachon yozgan bo'lsa */
     }
   }
+  builtinsOk = true;
 }
 
 export type CatalogLesson = { title: string; href: string; module: string };
@@ -78,29 +82,50 @@ export type CatalogTrack = {
   lessons: CatalogLesson[];
 };
 
+/**
+ * Darslarning yengil ro'yxati: dars matnlari (blocks) yuklanmaydi — faqat tartib va e'lon qilingan sarlavha.
+ * Avval har so'rovda barcha darslarning to'liq matni (megabaytlab) yuklanardi va sahifalar 2+ soniyada ochilardi.
+ */
+export type LightLesson = { id: string; track_id: string; slug: string; sort: number; created_at: string; ptitle: string | null; pmodule: string };
+const LIGHT = "id,track_id,slug,sort,created_at,pub_title:pub->>title,pub_module:pub->>module";
+export async function lightLessons(eq?: Record<string, unknown>): Promise<LightLesson[]> {
+  const rows = await getStore().list("lessons", { eq, select: LIGHT });
+  return rows.map((r) => {
+    const p = r.pub && typeof r.pub === "object" ? r.pub : null; // fayl bazasida to'liq qator keladi
+    const ptitle = (r.pub_title ?? (p && Array.isArray(p.blocks) ? p.title : null)) as string | null;
+    return { id: r.id, track_id: r.track_id, slug: r.slug, sort: r.sort ?? 0, created_at: String(r.created_at ?? ""), ptitle: ptitle || null, pmodule: (r.pub_module ?? p?.module ?? "") as string };
+  });
+}
+const lessonOrder = (a: LightLesson, b: LightLesson) => a.sort - b.sort || a.created_at.localeCompare(b.created_at);
+
 const pubOf = (l: Row): { title: string; module: string; blocks: Block[] } | null =>
   l.pub && typeof l.pub === "object" && Array.isArray(l.pub.blocks) ? l.pub : null;
 
 /** Hamma ko'radigan katalog: e'lon qilingan yo'nalishlar va ularning e'lon qilingan darslari. */
+let catCache: { at: number; data: CatalogTrack[] } | null = null;
 export async function catalog(): Promise<CatalogTrack[]> {
+  if (catCache && Date.now() - catCache.at < 30_000) return catCache.data;
   await ensureBuiltinTracks();
   const store = getStore();
-  const [tracks, lessons] = await Promise.all([store.list("tracks", { eq: { status: "published" } }), store.list("lessons")]);
+  const [tracks, lessons] = await Promise.all([store.list("tracks", { eq: { status: "published" } }), lightLessons()]);
   const out: CatalogTrack[] = [];
-  for (const t of tracks.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.title).localeCompare(String(b.title)))) {
+  // tartib: avval o'rganish yo'li (oddiydan murakkabga), keyin bazadagi sort
+  const rank = (t: Row) => pathPos(String(t.slug)).rank;
+  for (const t of tracks.sort((a, b) => rank(a) - rank(b) || (a.sort ?? 0) - (b.sort ?? 0) || String(a.title).localeCompare(String(b.title)))) {
     if (t.kind === "builtin") {
       const sec = lessonSections.find((s) => s.id === t.slug);
       if (!sec) continue;
       out.push({ ...base(t), href: builtinHref(t.slug), lessons: sec.lessons.map((l) => ({ title: l.title, href: l.href, module: "" })) });
     } else {
       const ls = lessons
-        .filter((l) => l.track_id === t.id && pubOf(l))
-        .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || String(a.created_at).localeCompare(String(b.created_at)))
-        .map((l) => ({ title: pubOf(l)!.title, module: pubOf(l)!.module ?? "", href: dynKey(t.slug, l.slug) }));
+        .filter((l) => l.track_id === t.id && l.ptitle)
+        .sort(lessonOrder)
+        .map((l) => ({ title: l.ptitle!, module: l.pmodule, href: dynKey(t.slug, l.slug) }));
       if (!ls.length) continue; // darsi yo'q yo'nalish katalogda ko'rinmaydi
       out.push({ ...base(t), href: `/yonalish/${t.slug}`, lessons: ls });
     }
   }
+  catCache = { at: Date.now(), data: out };
   return out;
 }
 
@@ -124,6 +149,7 @@ let idxCache: (AccessIndex & { at: number }) | null = null;
 export const invalidateTracks = () => {
   openCache = null;
   idxCache = null;
+  catCache = null;
 };
 
 export type PaidTrack = { id: string; slug: string; title: string; emoji: string; price: number; href: string; keys: string[] };
@@ -146,8 +172,8 @@ export async function openTrackKeys(): Promise<string[]> {
   const tracks = (await store.list("tracks", { eq: { status: "published", access: "open", kind: "custom" } })) as Row[];
   const keys: string[] = [];
   if (tracks.length) {
-    const lessons = await store.list("lessons");
-    for (const t of tracks) for (const l of lessons) if (l.track_id === t.id && pubOf(l)) keys.push(dynKey(t.slug, l.slug));
+    const lessons = await lightLessons();
+    for (const t of tracks) for (const l of lessons) if (l.track_id === t.id && l.ptitle) keys.push(dynKey(t.slug, l.slug));
   }
   openCache = { keys, at: Date.now() };
   return keys;
@@ -169,4 +195,4 @@ export async function dynLessonExists(key: string): Promise<boolean> {
   return !!l && !!pubOf(l);
 }
 
-export { pubOf };
+export { pubOf, lessonOrder };

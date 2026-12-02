@@ -71,7 +71,20 @@ export function label(text: string, w: number, h: number, pos: Vec3, fg = "#ffff
 export function fan(r: number, depth: number, frame = 0x1b1f2a, blade = 0x2e3547, glow: number | null = null) {
   const g = new THREE.Group();
   const s = r * 2 + 0.6;
-  g.add(box(s, s, depth * 0.5, frame, [0, 0, -depth * 0.25]));
+  // ochiq ramka: 4 qirra + aylana qobiq (ichi ko'rinadi)
+  const bw = 0.45;
+  g.add(box(s, bw, depth, frame, [0, s / 2 - bw / 2, 0]), box(s, bw, depth, frame, [0, -s / 2 + bw / 2, 0]));
+  g.add(box(bw, s, depth, frame, [s / 2 - bw / 2, 0, 0]), box(bw, s, depth, frame, [-s / 2 + bw / 2, 0, 0]));
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, depth, 36, 1, true), mat(frame, 0.6, 0.15, { side: THREE.DoubleSide }));
+  shell.rotation.x = Math.PI / 2;
+  g.add(shell);
+  for (let i = 0; i < 4; i++) {
+    const sp = box(r, 0.12, 0.12, frame, [r / 2, 0, -depth * 0.45]);
+    const h = new THREE.Group();
+    h.rotation.z = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    h.add(sp);
+    g.add(h);
+  }
   const rotor = new THREE.Group();
   rotor.userData.spin = 9;
   rotor.add(cyl(r * 0.28, r * 0.28, depth * 0.7, 0x0d0f14, [0, 0, 0], "z"));

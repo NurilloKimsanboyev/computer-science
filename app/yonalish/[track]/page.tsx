@@ -1,9 +1,20 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { Metadata } from "next";
 import { catalog } from "@/lib/server/tracks";
+import { desc, SITE_URL } from "@/lib/seo";
+import { BRAND } from "@/lib/brand";
 import { canSee, visibleKeys } from "@/lib/server/gate";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
+  const { track } = await params;
+  const t = (await catalog()).find((x) => x.slug === track);
+  if (!t) return {};
+  const d = desc(`${t.summary || t.title} — ${t.lessons.length} ta dars, ${t.access === "paid" ? "obuna bilan" : "bepul"}, o'zbek tilida.`);
+  return { title: `${t.title} — online kurs`, description: d, alternates: { canonical: `/yonalish/${t.slug}` }, openGraph: { title: t.title, description: d, url: `/yonalish/${t.slug}` } };
+}
 
 export default async function TrackPage({ params }: { params: Promise<{ track: string }> }) {
   const { track } = await params;
@@ -21,6 +32,18 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   return (
     <div style={{ maxWidth: 900 }}>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / {t.title}</div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Course",
+        name: t.title,
+        description: t.summary || t.title,
+        inLanguage: "uz",
+        url: `${SITE_URL}/yonalish/${t.slug}`,
+        provider: { "@type": "EducationalOrganization", name: BRAND.name, url: SITE_URL },
+        isAccessibleForFree: t.access !== "paid",
+        ...(t.access !== "paid" ? { offers: { "@type": "Offer", price: 0, priceCurrency: "UZS", category: "Free" } } : {}),
+        hasCourseInstance: { "@type": "CourseInstance", courseMode: "online", courseWorkload: `PT${Math.max(1, t.lessons.length)}H` },
+      }) }} />
       <h1>{t.emoji} {t.title}</h1>
       {t.summary && <p style={{ color: "var(--muted)" }}>{t.summary}</p>}
       <p className="small">{t.lessons.length} ta dars · {t.level}{t.author_name ? ` · by ${t.author_name}` : ""} · {t.access === "paid" ? "⭐ Obuna bilan" : "✅ Bepul"}</p>

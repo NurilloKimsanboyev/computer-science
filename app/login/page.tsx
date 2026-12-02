@@ -1,4 +1,5 @@
 "use client";
+import { LogoMark } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,7 +51,7 @@ export default function LoginPage() {
     <div className="auth2">
       <aside className="auth-hero" aria-hidden={false}>
         <div className="auth-hero-in">
-          <Link href="/" className="auth-brand"><span className="logo">{BRAND.logo}</span> {BRAND.name}</Link>
+          <Link href="/" className="auth-brand"><LogoMark size={36} /> {BRAND.name}</Link>
           <h2>Bilimingiz yo&apos;qolmasin — <span>davom eting.</span></h2>
           <p>Hisob bilan har bir dars, test va o&apos;yin natijasi saqlanib boradi.</p>
           <ul className="auth-perks">

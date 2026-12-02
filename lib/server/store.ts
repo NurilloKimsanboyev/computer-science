@@ -4,7 +4,8 @@ import { randomUUID } from "crypto";
 
 export type Row = Record<string, any>;
 export type Eq = Record<string, any>;
-export type ListOpts = { eq?: Eq; order?: string; asc?: boolean; limit?: number };
+/** select — faqat kerakli ustunlar (Supabase PostgREST sintaksisi, masalan "id,title:pub->>title"). Fayl bazasi uni e'tiborsiz qoldiradi. */
+export type ListOpts = { eq?: Eq; order?: string; asc?: boolean; limit?: number; select?: string };
 
 export interface Store {
   list(table: string, o?: ListOpts): Promise<Row[]>;
@@ -64,7 +65,7 @@ class SupaStore implements Store {
 
   async list(table: string, o: ListOpts = {}) {
     const p = this.filters(o.eq);
-    p.push("select=*");
+    p.push(`select=${o.select ?? "*"}`);
     if (o.order) p.push(`order=${o.order}.${o.asc === false ? "desc" : "asc"}`);
     if (o.limit) p.push(`limit=${o.limit}`);
     return (await this.call("GET", table, p)) ?? [];

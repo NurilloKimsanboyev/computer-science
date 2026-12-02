@@ -5,7 +5,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Kompyuter yig'ish simulyatori (3D)" };
+export const metadata = { title: "Kompyuter yig'ish simulyatori (3D)", description: "Kompyuterni 3D'da noldan yig'ing: asosiy plata, protsessor, RAM, SSD, videokarta va kabellar qanday o'rnatilishi — bosqichma-bosqich demo bilan.", alternates: { canonical: "/builder" } };
 
 export default async function BuilderPage() {
   await gate("/builder");

@@ -7,7 +7,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Shortkeylar" };
+export const metadata = { title: "Klaviatura shortkeylari (tezkor tugmalar)", description: "Windows, Word, Excel va brauzer uchun 170+ tezkor tugma — klaviaturada sinab ko'rib yodlang.", alternates: { canonical: "/shortcuts" } };
 
 export default async function ShortcutsPage() {
   await gate("/shortcuts");

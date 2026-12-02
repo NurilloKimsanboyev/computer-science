@@ -2,7 +2,7 @@ import Link from "next/link";
 import { networkLessons } from "@/lib/topics2";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Kompyuter tarmoqlari" };
+export const metadata = { title: "Kompyuter tarmoqlari asoslari", description: "IP manzil, router, Wi-Fi, DNS va internet qanday ishlashi — interaktiv sxemalar bilan o'zbek tilida.", alternates: { canonical: "/networks" } };
 
 export default function Index() {
   return (

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { catalog } from "@/lib/server/tracks";
 import { CATEGORIES } from "@/lib/trackKeys";
 import CatalogView from "./CatalogView";
+import LearnPath from "@/components/LearnPath";
 
-export const metadata = { title: "Barcha yo'nalishlar" };
+export const metadata = { title: "Barcha kurslar va yo'nalishlar", description: "Kompyuter savodxonligidan dasturlashgacha: bepul va amaliy IT kurslar katalogi, oddiydan murakkabga tartibda.", alternates: { canonical: "/yonalish" } };
 export const dynamic = "force-dynamic";
 
 export default async function Catalog() {
@@ -19,6 +20,8 @@ export default async function Catalog() {
         </div>
         <Link href="/yonalish/tanlash" className="btn pri">🤔 Menga qaysi yo&apos;nalish mos?</Link>
       </div>
+      <h2 style={{ marginTop: 22 }}>🗺️ Tavsiya etilgan o&apos;rganish yo&apos;li</h2>
+      <LearnPath items={items} />
       <div style={{ marginTop: 18 }}>
         <CatalogView items={items} cats={cats} />
       </div>

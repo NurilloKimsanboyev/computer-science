@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { trackText } from "@/lib/trackDesc";
 import { BRAND } from "@/lib/brand";
+import { Logo } from "@/components/Logo";
 import ProgressCard from "@/components/ProgressCard";
 import Playground from "@/components/code/Playground";
 import Hero3D from "@/components/Hero3D";
 import SectionCard from "@/components/SectionCard";
+import LearnPath from "@/components/LearnPath";
 import { iconFor } from "@/lib/trackIcons";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
 import { hardware } from "@/lib/hardware";
@@ -70,13 +71,12 @@ export default async function Home() {
     tracks = []; // baza ishlamasa ham bosh sahifa ochiladi
   }
   const lessonsTotal = tracks.reduce((n, t) => n + t.lessons.length, 0);
-  const featured = [...tracks.filter((t) => t.kind === "custom"), ...tracks.filter((t) => t.kind !== "custom")].slice(0, 6);
 
   return (
     <div className="home">
       <section className="hero hero2">
         <div>
-          <span className="badge">{BRAND.logo} {BRAND.name} · {BRAND.tagline}</span>
+          <span className="badge">{BRAND.name} · {BRAND.tagline}</span>
           <h1>Ko&apos;rib tushuning, <span className="grad">sinab o&apos;rganing.</span></h1>
           <p className="lead">
             Kompyuter savodxonligi, dasturlash, tarmoqlar va sun&apos;iy intellekt — o&apos;zbek tilida, har darsda amaliy mashq bilan.
@@ -129,28 +129,17 @@ export default async function Home() {
         </div>
       </section>
 
-      {featured.length > 0 && (
+      {tracks.length > 0 && (
         <section className="hsec">
           <div className="hsec-head row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
             <div>
-              <span className="eyebrow">Yo&apos;nalishlar</span>
+              <span className="eyebrow">O&apos;rganish yo&apos;li</span>
               <h2>Nimadan boshlaysiz?</h2>
+              <p style={{ color: "var(--muted)", margin: "4px 0 0" }}>Oddiydan murakkabga: tartib bilan o&apos;tsangiz, har bir yo&apos;nalish oldingisiga tayanadi.</p>
             </div>
             <Link href="/yonalish" className="btn">Barchasi ({tracks.length}) →</Link>
           </div>
-          <div className="sc-grid">
-            {featured.map((t) => (
-              <SectionCard
-                key={t.id}
-                href={t.href}
-                icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: t.href, title: t.title, category: t.category })}
-                title={t.title}
-                text={trackText(t) || t.category}
-                meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
-                badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
-              />
-            ))}
-          </div>
+          <LearnPath items={tracks} />
         </section>
       )}
 
@@ -197,6 +186,7 @@ export default async function Home() {
         </div>
       </section>
 
+
       <section className="cta-final">
         <h2>Birinchi darsni bugun oching</h2>
         <p>Yo&apos;nalishni tanlang yoki qaysi biri mos kelishini 1 daqiqada aniqlang.</p>
@@ -208,7 +198,7 @@ export default async function Home() {
 
       <footer className="hfoot">
         <div>
-          <b>{BRAND.logo} {BRAND.name}</b>
+          <Logo size={30} />
           <p>{BRAND.tagline}. Interaktiv o&apos;qitish kurslari.</p>
         </div>
         <div>

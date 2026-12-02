@@ -23,6 +23,10 @@ export type PartDef = {
   requires?: string[]; // avval o'rnatilishi kerak bo'lgan qismlar (id yoki type)
   why?: string; // requires bajarilmaganda tushuntirish
   build: () => THREE.Object3D;
+  /** asosiy xususiyatlar: [nomi, qiymati] — hover va ma'lumot panelida */
+  specs?: [string, string][];
+  /** qanday o'rnatiladi — bosqichlar (demo rejimida ham ko'rsatiladi) */
+  steps?: string[];
   cable?: CableDef;
   view?: string; // tortilganda kamera shu ko'rinishga o'tadi
 };
@@ -62,3 +66,6 @@ export type Scenario = {
   screenPart: string; // ekran texturasi joylanadigan qism id
   screenSize: [number, number];
 };
+
+/** Qism ichidagi alohida element (masalan, platadagi slot yoki ulagich): mesh.userData.feature */
+export type Feature = { name: string; desc: string };

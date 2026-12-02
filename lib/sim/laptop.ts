@@ -222,7 +222,7 @@ function bootCheck(p: Set<string>): BootReport {
 
 function buildStatic(root: THREE.Group) {
   const shell = 0x232836;
-  root.add(box(300, 1, 200, 0x141a2b, [20, -0.5, 10], 0.9, 0));
+  root.add(box(300, 1, 200, 0x3a4562, [20, -0.5, 10], 0.8, 0.05));
   const grid = new THREE.GridHelper(300, 60, 0x27304a, 0x1b2236);
   grid.position.set(20, 0.02, 10);
   root.add(grid);

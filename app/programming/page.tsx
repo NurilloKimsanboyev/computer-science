@@ -2,7 +2,7 @@ import Link from "next/link";
 import { progLessons } from "@/lib/programming";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Dasturlash asoslari" };
+export const metadata = { title: "Dasturlash asoslari o'zbek tilida", description: "Dasturlashni noldan o'rganing: o'zgaruvchilar, shartlar, sikllar va funksiyalar — brauzerning o'zida kod yozib.", alternates: { canonical: "/programming" } };
 
 export default function ProgrammingIndex() {
   return (

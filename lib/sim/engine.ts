@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import type { BootReport, PartDef, Scenario, SlotDef, Vec3 } from "./types";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { BootReport, Feature, PartDef, Scenario, SlotDef, Vec3 } from "./types";
 
 export type PartView = {
   id: string;
@@ -27,9 +28,14 @@ export type Callbacks = {
   onState: (s: SimState) => void;
   onToast: (msg: string, kind: "ok" | "warn" | "err" | "info") => void;
   onSelect: (id: string | null) => void;
-  onHover: (id: string | null, x: number, y: number) => void;
+  onHover: (id: string | null, x: number, y: number, feature?: Feature | null) => void;
   onBoot: (r: BootResult) => void;
+  /** bosilgan element (platadagi slot va h.k.) yoki null */
+  onFeature?: (f: Feature | null) => void;
+  /** "0 dan yig'ish" demo holati; null — demo tugadi */
+  onDemo?: (d: DemoState | null) => void;
 };
+export type DemoState = { i: number; total: number; id: string; paused: boolean; speed: number; phase: "focus" | "install" | "done" };
 
 type PartRt = { def: PartDef; obj: THREE.Object3D; state: "tray" | "placed" | "drag"; slot: string | null; cable: THREE.Mesh | null; cableKey: string };
 type SlotRt = { def: SlotDef; marker: THREE.Group; fill: THREE.Mesh; lines: THREE.LineSegments; occupant: string | null; ref: string };
@@ -78,6 +84,10 @@ export class Simulator {
   private drag: { id: string; plane: THREE.Plane; snap: string | null; from: string | null } | null = null;
   private down: { id: string | null; x: number; y: number; moved: boolean; mode: "orbit" | "pan" | "part" } | null = null;
   private hoverBox: THREE.BoxHelper;
+  private featBox: THREE.BoxHelper;
+  private envTex: THREE.Texture | null = null;
+  private bgTex: THREE.Texture | null = null;
+  private demoSt: { paused: boolean; skip: boolean; stop: boolean; speed: number } | null = null;
   private selected: string | null = null;
   private highlighted: string | null = null;
   private screenCanvas: HTMLCanvasElement;
@@ -91,7 +101,7 @@ export class Simulator {
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setClearColor(0x0a0f1f);
+    this.renderer.setClearColor(0x2a3654);
     el.appendChild(this.renderer.domElement);
     const cv = this.renderer.domElement;
     cv.style.display = "block";
@@ -99,15 +109,46 @@ export class Simulator {
     cv.style.height = "100%";
     cv.style.touchAction = "none";
 
-    this.scene.fog = new THREE.Fog(0x0a0f1f, 220, 520);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.95;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environment = this.envTex;
+    this.scene.environmentIntensity = 0.55;
+    pmrem.dispose();
+    // fon: yorug' studiya gradienti (tepada och, pastda to'qroq)
+    {
+      const c = document.createElement("canvas");
+      c.width = 4;
+      c.height = 256;
+      const x = c.getContext("2d")!;
+      const gr = x.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, "#5b6c96");
+      gr.addColorStop(0.55, "#36446a");
+      gr.addColorStop(1, "#222c46");
+      x.fillStyle = gr;
+      x.fillRect(0, 0, 4, 256);
+      const bg = new THREE.CanvasTexture(c);
+      bg.colorSpace = THREE.SRGBColorSpace;
+      this.scene.background = bg;
+      this.bgTex = bg;
+    }
+    this.scene.fog = new THREE.Fog(0x2c3858, 260, 620);
     this.scene.add(this.root);
-    this.scene.add(new THREE.HemisphereLight(0xdbe8ff, 0x1a2036, 1.35));
-    const key = new THREE.DirectionalLight(0xffffff, 2.1);
+    this.scene.add(new THREE.HemisphereLight(0xe6eeff, 0x3a4566, 1.25));
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
     key.position.set(40, 80, 90);
     this.scene.add(key);
     const fill = new THREE.DirectionalLight(0x7aa2ff, 0.9);
     fill.position.set(-60, 30, 40);
     this.scene.add(fill);
+    // orqadan kontur nuri — qora korpus fonda ajralib tursin
+    const rim = new THREE.DirectionalLight(0xbfd4ff, 1.6);
+    rim.position.set(-30, 70, -120);
+    this.scene.add(rim);
+    const front = new THREE.DirectionalLight(0xffffff, 0.8);
+    front.position.set(60, 40, 160);
+    this.scene.add(front);
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 900);
 
@@ -161,6 +202,9 @@ export class Simulator {
     this.hoverBox = new THREE.BoxHelper(new THREE.Object3D(), 0x34e0a1);
     this.hoverBox.visible = false;
     this.scene.add(this.hoverBox);
+    this.featBox = new THREE.BoxHelper(new THREE.Object3D(), 0x38bdf8);
+    this.featBox.visible = false;
+    this.scene.add(this.featBox);
 
     // boshlang'ich holat: hammasi o'rnatilgan
     for (const id of scenario.order) this.placeInstant(id, this.parts.get(id)!.def.slot);
@@ -482,6 +526,10 @@ export class Simulator {
 
   /* ---------- kanvas pointer ---------- */
   private pickPart(cx: number, cy: number): string | null {
+    return this.pick(cx, cy).id;
+  }
+  /** qism id si va (bo'lsa) uning ichidagi element */
+  private pick(cx: number, cy: number): { id: string | null; feature: Feature | null; fobj: THREE.Object3D | null } {
     const { ray } = this.rayFrom(cx, cy);
     this.raycaster.ray.copy(ray);
     const objs: THREE.Object3D[] = [];
@@ -500,9 +548,12 @@ export class Simulator {
         panel ??= id;
         continue;
       }
-      return id;
+      let o: THREE.Object3D | null = h.object;
+      while (o && !o.userData.feature && o.userData.partId === id && o.parent) o = o.parent;
+      const fobj = o && o.userData.feature ? o : null;
+      return { id, feature: fobj ? (fobj.userData.feature as Feature) : null, fobj };
     }
-    return panel;
+    return { id: panel, feature: null, fobj: null };
   }
 
   private onDown = (e: PointerEvent) => {
@@ -563,8 +614,8 @@ export class Simulator {
       return;
     }
     // hover
-    const id = this.pickPart(e.clientX, e.clientY);
-    this.setHover(id, e.clientX, e.clientY);
+    const pk = this.pick(e.clientX, e.clientY);
+    this.setHover(pk.id, e.clientX, e.clientY, pk.feature, pk.fobj);
   };
 
   private onUpCanvas = (e: PointerEvent) => {
@@ -575,23 +626,30 @@ export class Simulator {
       this.selected = d.id;
       this.cb.onSelect(d.id);
       this.showBox(d.id);
+      this.cb.onFeature?.(this.pick(e.clientX, e.clientY).feature);
     } else if (d && !d.moved && d.mode === "orbit") {
       this.selected = null;
       this.cb.onSelect(null);
+      this.cb.onFeature?.(null);
       this.hoverBox.visible = false;
     }
     this.down = null;
   };
   private onLeave = () => {
     if (!this.down) this.setHover(null, 0, 0);
+    this.featBox.visible = false;
   };
   private onWheel = (e: WheelEvent) => {
     e.preventDefault();
     this.cam.radius = THREE.MathUtils.clamp(this.cam.radius * Math.exp(e.deltaY * 0.0012), 18, 300);
   };
 
-  private setHover(id: string | null, x: number, y: number) {
-    this.cb.onHover(id, x, y);
+  private setHover(id: string | null, x: number, y: number, feature: Feature | null = null, fobj: THREE.Object3D | null = null) {
+    this.cb.onHover(id, x, y, feature);
+    if (fobj) {
+      this.featBox.setFromObject(fobj);
+      this.featBox.visible = true;
+    } else this.featBox.visible = false;
     this.renderer.domElement.style.cursor = id ? "grab" : "default";
     if (id) this.showBox(id);
     else if (this.selected) this.showBox(this.selected);
@@ -737,6 +795,110 @@ export class Simulator {
     this.mode = "demo";
     this.busy = false;
     this.toast("Yig'ish tugadi. «Qismlarga ajratish» tugmasi bilan o'zingiz urinib ko'ring!", "ok");
+    this.emit();
+  }
+
+  /* ---------- "0 dan yig'ish" demo: kamera har bir qismga yaqinlashadi, qism sekin o'rnatiladi ---------- */
+  private async dwait(ms: number) {
+    const st = this.demoSt;
+    if (!st) return;
+    let left = ms;
+    while (left > 0) {
+      if (st.stop || st.skip) return;
+      await sleep(50);
+      if (!st.paused) left -= 50 * st.speed;
+    }
+  }
+  private focusOn(target: THREE.Vector3, radius: number, dur = 900) {
+    const a = { ...this.cam, target: this.cam.target.clone() };
+    const iv = this.camTargetFor(this.sc.startView);
+    let dth = iv.theta - a.theta;
+    dth = Math.atan2(Math.sin(dth), Math.cos(dth));
+    const phi = Math.min(iv.phi, 1.25);
+    this.viewId = "";
+    this.tween(dur, (k) => {
+      const e = ease(k);
+      this.cam.theta = a.theta + dth * e;
+      this.cam.phi = a.phi + (phi - a.phi) * e;
+      this.cam.radius = a.radius + (radius - a.radius) * e;
+      this.cam.target.lerpVectors(a.target, target, e);
+    });
+  }
+  demoControl(c: { pause?: boolean; next?: boolean; stop?: boolean; speed?: number }) {
+    const st = this.demoSt;
+    if (!st) return;
+    if (c.pause !== undefined) st.paused = c.pause;
+    if (c.next) st.skip = true;
+    if (c.stop) st.stop = true;
+    if (c.speed) st.speed = c.speed;
+  }
+  async demoAssemble() {
+    if (this.busy) return;
+    this.busy = true;
+    this.powerOffQuiet();
+    for (const p of [...this.parts.values()]) if (p.state !== "tray") this.removeToTray(p.def.id);
+    this.explodeF = 0;
+    const st = (this.demoSt = { paused: false, skip: false, stop: false, speed: 1 });
+    this.emit();
+    const order = this.sc.order;
+    const deskView = this.camTargetFor(this.sc.views.find((v) => v.id === "desk")?.id ?? this.sc.startView);
+    for (let i = 0; i < order.length && !st.stop; i++) {
+      st.skip = false;
+      const id = order[i];
+      const p = this.parts.get(id)!;
+      const s = this.slots.get(p.def.slot)!;
+      const info = (phase: DemoState["phase"]) => this.cb.onDemo?.({ i, total: order.length, id, paused: st.paused, speed: st.speed, phase });
+      // 1) kamera o'rnatish joyiga
+      const bb = new THREE.Box3().setFromObject(s.marker);
+      const ctr = bb.getCenter(new THREE.Vector3());
+      const size = bb.getSize(new THREE.Vector3()).length();
+      if (p.def.view === "desk") this.focusOn(deskView.target, deskView.radius, 900 / st.speed);
+      else this.focusOn(ctr, THREE.MathUtils.clamp(size * 2.3, 36, 110), 900 / st.speed);
+      s.marker.visible = true;
+      (s.fill.material as THREE.MeshBasicMaterial).opacity = 0.32;
+      this.selected = id;
+      this.cb.onSelect(id);
+      info("focus");
+      await this.dwait(1100);
+      // 2) qism yuqorida paydo bo'ladi va sekin joyiga tushadi
+      const start = this.slotPos(s.def, 1.6);
+      const end = this.slotPos(s.def, 0);
+      this.root.add(p.obj);
+      p.obj.visible = true;
+      this.placeAt(p.obj, s.def, 1.6);
+      p.obj.scale.setScalar(0.001);
+      p.state = "placed";
+      p.slot = s.def.id;
+      s.occupant = id;
+      info("install");
+      const dur = (st.skip ? 300 : 1700) / st.speed;
+      this.tween(dur, (k) => {
+        const e = ease(k);
+        p.obj.position.lerpVectors(start, end, e);
+        p.obj.scale.setScalar(Math.max(0.001, Math.min(1, k * 3)));
+        this.updateCable(p);
+      }, () => {
+        this.placeAt(p.obj, s.def, 0);
+        p.obj.scale.setScalar(1);
+        this.updateCable(p, true);
+        s.marker.visible = false;
+        this.showBox(id);
+      });
+      this.emit();
+      await sleep(dur + 60);
+      info("done");
+      // 3) o'qish uchun vaqt (bosqichlar soniga qarab)
+      await this.dwait(2600 + (p.def.steps?.length ?? 0) * 900);
+    }
+    // to'xtatilgan bo'lsa — qolgan qismlar darhol o'rnatiladi
+    for (const id of order) if (this.parts.get(id)!.state !== "placed") this.placeInstant(id, this.parts.get(id)!.def.slot);
+    for (const s of this.slots.values()) s.marker.visible = false;
+    this.demoSt = null;
+    this.cb.onDemo?.(null);
+    this.setView(this.sc.startView);
+    this.mode = "demo";
+    this.busy = false;
+    this.toast("Demo tugadi. Endi «Qismlarga ajratish» bilan o'zingiz yig'ib ko'ring!", "ok");
     this.emit();
   }
 
@@ -978,6 +1140,9 @@ export class Simulator {
 
   dispose() {
     this.disposed = true;
+    if (this.demoSt) this.demoSt.stop = true;
+    this.envTex?.dispose();
+    this.bgTex?.dispose();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     const cv = this.renderer.domElement;

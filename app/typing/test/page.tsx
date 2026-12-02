@@ -5,7 +5,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Typing tezlik testi" };
+export const metadata = { title: "Typing tezlik testi (WPM)", description: "Yozish tezligingizni o'lchang: daqiqasiga so'zlar (WPM) va aniqlik. O'zbek va ingliz matnlari.", alternates: { canonical: "/typing/test" } };
 
 export default async function Page() {
   await gate("/typing/test");

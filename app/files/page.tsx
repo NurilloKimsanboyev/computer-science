@@ -2,7 +2,7 @@ import Link from "next/link";
 import { filesLessons } from "@/lib/topics2";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Fayllar va jildlar" };
+export const metadata = { title: "Fayllar va jildlar bilan ishlash", description: "Fayl, jild, kengaytma, nusxalash va tartiblash — kompyuterda ishlashning asosiy ko'nikmalari.", alternates: { canonical: "/files" } };
 
 export default function Index() {
   return (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GLOSSARY, GLOSSARY_GROUPS, GLOSSARY_SOURCE } from "@/lib/glossary";
 import GlossaryView from "./GlossaryView";
 
-export const metadata = { title: "AKT atamalari lug'ati" };
+export const metadata = { title: "AKT atamalari lug'ati", description: "Kompyuter va IT atamalarining o'zbekcha izohli lug'ati: inglizcha, ruscha va o'zbekcha nomlari.", alternates: { canonical: "/lugat" } };
 
 export default function Lugat() {
   return (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { officeApps } from "@/lib/office";
 
-export const metadata = { title: "Word, Excel, PowerPoint" };
+export const metadata = { title: "Word, Excel, PowerPoint darslari", description: "Microsoft Word, Excel va PowerPoint bo'yicha amaliy darslar o'zbek tilida: hujjat, jadval, formula va taqdimot tayyorlash.", alternates: { canonical: "/office" } };
 
 export default function OfficeIndex() {
   return (

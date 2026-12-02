@@ -51,7 +51,7 @@ Ikkilik sistemada ham xuddi shunday, faqat asos **2**: o'rinlarning og'irligi 1,
 Pastdagi raqam (₂, ₁₀) son qaysi sistemada yozilganini bildiradi.
 
 ## Nega kompyuter aynan ikkilik sistemani ishlatadi?
-Kompyuter — millionlab mayda elektron kalitlardan (**tranzistorlardan**) iborat. Har bir kalit faqat ikki holatda bo'ladi:
+Zamonaviy protsessor — milliardlab mayda elektron kalitlardan (**tranzistorlardan**) iborat. Har bir kalit faqat ikki holatda bo'ladi:
 - tok **bor** → **1**,
 - tok **yo'q** → **0**.
 
@@ -414,7 +414,7 @@ Bugun siz har kuni o'nlab marta shifrlashdan foydalanasiz: Telegram'da yozganda,
 ## 1. Simmetrik shifrlash — bitta kalit
 Shifrlash va ochish uchun **bir xil kalit** ishlatiladi (Sezar shifridagi kabi, lekin juda murakkab).
 - Eng mashhuri — **AES** (2001-yildan AQSh standarti). Kalit uzunligi 128, 192 yoki 256 bit.
-- 256 bitli kalitda 2²⁵⁶ ta variant bor — bu koinotdagi atomlar sonidan ham ko'p. Hamma kalitni sinab chiqish amalda imkonsiz.
+- 256 bitli kalitda 2²⁵⁶ ≈ 10⁷⁷ ta variant bor — bu koinotdagi atomlar soniga (≈10⁸⁰) yaqin son. Dunyodagi barcha kompyuterlar birgalikda ham ularni sinab chiqishga ulgurmaydi.
 - **Juda tez** ishlaydi: disklar, fayllar, video oqimini shifrlash uchun qulay.
 
 **Muammo:** kalitni ikkinchi tomonga qanday xavfsiz yetkazish kerak? Agar uni internet orqali yuborsak, uni ushlab qolishlari mumkin.
@@ -427,7 +427,7 @@ Shifrlash va ochish uchun **bir xil kalit** ishlatiladi (Sezar shifridagi kabi, 
       b: "Asimmetrik (RSA, ECC)",
       items: [
         { icon: "🔑", label: "Kalitlar", a: "1 ta umumiy sir kalit", b: "2 ta: ochiq va yopiq kalit" },
-        { icon: "⚡", label: "Tezlik", a: "Juda tez", b: "Sekinroq (yuzlab marta)" },
+        { icon: "⚡", label: "Tezlik", a: "Juda tez", b: "Ancha sekin (yuzlab–minglab marta)" },
         { icon: "📦", label: "Nima uchun", a: "Katta hajmdagi ma'lumot", b: "Kalit almashish, raqamli imzo" },
         { icon: "⚠️", label: "Qiyinchilik", a: "Kalitni yetkazish", b: "Katta hisob-kitob" },
       ],
@@ -664,7 +664,7 @@ Bugun **minglab** dasturlash tillari bor, lekin ularning ko'pchiligi bir necha "
 - **C++ va Java → C#** (2000): Microsoft'ning zamonaviy javobi.
 - **JavaScript**, **PHP**, **Go**, **Rust**, **Swift** ham C sintaksisiga o'xshaydi.
 
-Shuning uchun **C ni o'rgangan odam qolgan tillarni ancha oson o'zlashtiradi**. Keyingi modullarda C, C++ va C# ni ketma-ket o'rganamiz.
+Shuning uchun **C ni o'rgangan odam bu oiladagi boshqa tillarni ancha oson o'zlashtiradi**. Keyingi modullarda C, C++ va C# ni ketma-ket o'rganamiz.
 
 ## Qaysi til nima uchun?
 | Soha | Tillar |

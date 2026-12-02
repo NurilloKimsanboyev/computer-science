@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { CodeMode } from "@/lib/programming";
 import { askAi } from "@/components/ai/AiChat";
 import TraceView from "./TraceView";
@@ -71,6 +72,17 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
   const [ran, setRan] = useState(starter);
   const [run, setRun] = useState(0);
   const ta = useRef<HTMLTextAreaElement>(null);
+  // ⛶ To'liq ekran: maydon butun oynani egallaydi (Esc — chiqish)
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onEsc = (e: KeyboardEvent) => { if (e.key === "Escape") setFull(false); };
+    window.addEventListener("keydown", onEsc);
+    requestAnimationFrame(() => ta.current?.focus());
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onEsc); };
+  }, [full]);
 
   useEffect(() => {
     if (!key) return;
@@ -140,8 +152,8 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
     }
   };
 
-  return (
-    <div className="pg">
+  const ui = (
+    <div className={"pg" + (full ? " pg-full" : "")} role={full ? "dialog" : undefined} aria-modal={full || undefined} aria-label={full ? "Kod maydoni — to'liq ekran" : undefined}>
       <div className="pg-bar">
         <b>{mode === "js" ? "🧪 JavaScript maydoni" : mode === "py" ? "🐍 Python maydoni" : "🧪 HTML / CSS / JS maydoni"}</b>
         <span className="small">Kodni o'zgartiring va <kbd>Ctrl</kbd>+<kbd>Enter</kbd> bosing</span>
@@ -153,6 +165,9 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
             {tr?.st === "load" ? "⏳ Kuzatilmoqda…" : "👣 Qadamba-qadam"}
           </button>
         )}
+        <button className="btn" onClick={() => setFull((f) => !f)} title={full ? "Oddiy ko'rinishga qaytish (Esc)" : "Kod maydonini butun ekranga kattalashtirish"} aria-pressed={full}>
+          {full ? "🗗 Kichraytirish" : "⛶ To'liq ekran"}
+        </button>
         <button className="btn pri" onClick={go}>▶ Ishga tushirish</button>
       </div>
       <div className="pg-body">
@@ -165,7 +180,7 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
           autoCorrect="off"
           onChange={(e) => setCode(e.target.value)}
           onKeyDown={onKey}
-          style={{ height }}
+          style={full ? undefined : { height }}
           aria-label="Kod"
         />
         <iframe
@@ -174,7 +189,7 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
           title="Natija"
           sandbox="allow-scripts"
           srcDoc={doc}
-          style={{ height, background: mode === "web" ? "#fff" : "#0b1020" }}
+          style={{ ...(full ? {} : { height }), background: mode === "web" ? "#fff" : "#0b1020" }}
         />
       </div>
       {tr?.st === "load" && (
@@ -187,4 +202,6 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
       {tr?.st === "ok" && tr.data && <TraceView key={tr.n} code={tr.code} data={tr.data} onClose={() => setTr(null)} />}
     </div>
   );
+  // to'liq ekranda body'ga ko'chiriladi: ota elementlardagi transform "fixed" ni buzmasin
+  return full && typeof document !== "undefined" ? createPortal(ui, document.body) : ui;
 }

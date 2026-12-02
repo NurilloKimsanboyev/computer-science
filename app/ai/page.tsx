@@ -2,7 +2,7 @@ import Link from "next/link";
 import { aiLessons } from "@/lib/aiLessons";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "AI dan samarali foydalanish" };
+export const metadata = { title: "Sun'iy intellekt (AI) va prompt yozish", description: "ChatGPT, Claude kabi AI vositalaridan samarali foydalanish: to'g'ri prompt yozish, xatolardan saqlanish.", alternates: { canonical: "/ai" } };
 
 export default function AiIndex() {
   return (

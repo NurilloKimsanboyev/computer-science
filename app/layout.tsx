@@ -1,13 +1,64 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import "./globals.css";
 import { Inter } from "next/font/google";
 import Shell from "@/components/Shell";
 import { BRAND } from "@/lib/brand";
+import { KEYWORDS, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} — ${BRAND.tagline}`, template: `%s — ${BRAND.name}` },
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${BRAND.name} — kompyuter savodxonligi va IT kurslar o'zbek tilida`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
+  applicationName: BRAND.name,
+  keywords: KEYWORDS,
+  authors: [{ name: BRAND.name, url: SITE_URL }],
+  creator: BRAND.name,
+  category: "education",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    locale: "uz_UZ",
+    alternateLocale: ["ru_RU", "en_US"],
+    url: "/",
+    title: `${BRAND.name} — kompyuter savodxonligi va IT kurslar o'zbek tilida`,
+    description: BRAND.description,
+  },
+  twitter: { card: "summary_large_image", title: BRAND.name, description: BRAND.description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+  },
+};
+
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#3B82F6" }, { media: "(prefers-color-scheme: dark)", color: "#0b1020" }] };
+
+// Qidiruv tizimlari uchun tuzilgan ma'lumot (Google: tashkilot, sayt va qidiruv)
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      "@id": `${SITE_URL}/#org`,
+      name: BRAND.name,
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.svg`,
+      description: BRAND.description,
+      areaServed: "UZ",
+      inLanguage: ["uz", "ru", "en"],
+      sameAs: [BRAND.telegram],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#site`,
+      url: SITE_URL,
+      name: BRAND.name,
+      inLanguage: "uz",
+      publisher: { "@id": `${SITE_URL}/#org` },
+    },
+  ],
 };
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
@@ -20,6 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="uz" data-theme="light" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
         <Shell>{children}</Shell>

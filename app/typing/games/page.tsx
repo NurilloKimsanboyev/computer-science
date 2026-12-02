@@ -5,7 +5,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Typing o'yinlari" };
+export const metadata = { title: "Typing o'yinlari", description: "Tez yozishni o'yin orqali mashq qiling: reyting, kunlik va haftalik musobaqalar.", alternates: { canonical: "/typing/games" } };
 
 export default async function Page() {
   await gate("/typing/games");

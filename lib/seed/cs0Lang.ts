@@ -119,7 +119,7 @@ int main(void) {
 Kiritilgan: \`7 2\` → **Natija:** \`Yig'indi: 9\`, \`Bo'linma: 3 (butun), 3.50 (kasr)\`
     `),
     warn("C da **butun son butun songa bo'linsa — natija ham butun** bo'ladi: \`7 / 2 = 3\`, kasr qismi tashlab yuboriladi. Kasr natija kerak bo'lsa, sonlardan birini \`(double)\` ga o'tkazing: \`(double)7 / 2 = 3.5\`."),
-    fact("\`int\` ning chegarasi bor: 2 147 483 647 ga 1 qo'shsangiz, son **manfiyga aylanib qolishi** mumkin (to'lib ketish — overflow). 1-moduldagi ikkilik sonlar va 8-bitli \`11111111\` misolini eslang: bitlar soni cheklangan bo'lsa, sonlar ham cheklangan."),
+    fact("\`int\` ning chegarasi bor: 2 147 483 647 ga 1 qo'shsangiz, natija to'g'ri chiqmaydi — ko'pincha son **manfiyga aylanib qoladi** (to'lib ketish — overflow). 1-moduldagi ikkilik sonlar va 8-bitli \`11111111\` misolini eslang: bitlar soni cheklangan bo'lsa, sonlar ham cheklangan."),
     quiz("C dasturi qaysi funksiyadan boshlanadi?", ["start()", "main()", "begin()", "printf()"], 1, "Har bir C dasturida main() funksiyasi bo'lishi shart — operatsion tizim uni chaqiradi."),
     quiz("C da 7 / 2 ifodasi (ikkalasi int) nimaga teng?", ["3.5", "3", "4", "Xato beradi"], 1, "Butun sonlarni bo'lishda kasr qismi tashlanadi."),
     quiz("printf da kasr sonni 2 xona aniqlikda chiqarish uchun qaysi format?", ["%d", "%.2f", "%2d", "%s"], 1, "%.2f — kasr son, nuqtadan keyin 2 ta raqam."),
@@ -638,7 +638,7 @@ Console.WriteLine(string.Join(", ", shaharlar));   // Toshkent, Buxoro
 var baholar = new List<int> { 5, 3, 4, 5, 2, 4, 5 };
 
 var yaxshilar = baholar.Where(b => b >= 4).ToList();     // [5, 4, 5, 4, 5]
-double ortacha = baholar.Average();                      // 4.0
+double ortacha = baholar.Average();                      // 4
 int beshlar = baholar.Count(b => b == 5);                // 3
 var kvadratlar = baholar.Select(b => b * b);             // [25, 9, 16, …]
 var tartiblangan = baholar.OrderBy(b => b);              // [2, 3, 4, 4, 5, 5, 5]

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { securityLessons } from "@/lib/topics";
 import QuizCta from "@/components/QuizCta";
 
-export const metadata = { title: "Xavfsizlik" };
+export const metadata = { title: "Kiberxavfsizlik: parol, fishing, himoya", description: "Internetda xavfsiz bo'lish: kuchli parol, ikki bosqichli himoya, fishing va firibgarlikni tanish — oddiy tilda.", alternates: { canonical: "/security" } };
 
 export default function SecurityIndex() {
   return (
