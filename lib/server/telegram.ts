@@ -92,7 +92,7 @@ export async function handleUpdate(u: Update): Promise<void> {
     await tgApi("sendMessage", {
       chat_id: chat,
       parse_mode: "HTML",
-      text: `✅ <b>${esc(name)}</b>, siz BilimHub'ga kirdingiz!\n\nBrauzerga qayting — sahifa o'zi yangilanadi.\n\n<i>Agar kirishni siz boshlamagan bo'lsangiz, bu xabarga e'tibor bermang va havolani hech kimga bermang.</i>`,
+      text: `✅ <b>${esc(name)}</b>, siz UniBilim'ga kirdingiz!\n\nBrauzerga qayting — sahifa o'zi yangilanadi.\n\n<i>Agar kirishni siz boshlamagan bo'lsangiz, bu xabarga e'tibor bermang va havolani hech kimga bermang.</i>`,
       reply_markup: siteButton(String(row.origin ?? "")),
     });
     return;
@@ -102,8 +102,8 @@ export async function handleUpdate(u: Update): Promise<void> {
     await tgApi("sendMessage", {
       chat_id: chat,
       parse_mode: "HTML",
-      text: "👋 Assalomu alaykum! Bu <b>BilimHub</b> rasmiy boti.\n\nSaytga kirish uchun saytdagi «Telegram orqali kirish» tugmasini bosing — bot sizni bir bosishda tizimga kiritadi.",
-      reply_markup: siteButton(siteOrigin(), "🎓 BilimHub'ni ochish"),
+      text: "👋 Assalomu alaykum! Bu <b>UniBilim</b> rasmiy boti.\n\nSaytga kirish uchun saytdagi «Telegram orqali kirish» tugmasini bosing — bot sizni bir bosishda tizimga kiritadi.",
+      reply_markup: siteButton(siteOrigin(), "🎓 UniBilim'ni ochish"),
     });
     return;
   }

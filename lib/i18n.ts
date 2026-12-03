@@ -15,7 +15,7 @@ export const LANGS: { id: Lang; short: string; name: string }[] = [
 type Pair = [ru: string, en: string];
 const D: Record<string, Pair> = {
   // ── yuqori panel, menyu ──
-  "BilimHub": ["BilimHub", "BilimHub"],
+  "UniBilim": ["UniBilim", "UniBilim"],
   "Dars, atama yoki o'yin qidirish…": ["Поиск уроков, терминов или игр…", "Search lessons, terms or games…"],
   "Ustoz paneli": ["Панель учителя", "Teacher panel"],
   "Kirish": ["Вход", "Sign in"],

@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { nav, SearchItem } from "@/lib/nav";
-import { allLessons, lessonHrefs } from "@/lib/lessons";
+import { lessonHrefs } from "@/lib/lessons";
 import { lockKeyFor } from "@/lib/unlockCatalog";
 import { isDynKey } from "@/lib/trackKeys";
 import { markVisited, useProgress } from "@/lib/progress";
@@ -14,11 +14,10 @@ import AccountMenu from "./AccountMenu";
 import LangSwitch from "./LangSwitch";
 import CommandPalette, { rememberVisit } from "./CommandPalette";
 import { BRAND } from "@/lib/brand";
-import { pathPos } from "@/lib/learnPath";
+import { LEARN_PATH, pathPos } from "@/lib/learnPath";
 import LessonDone from "./LessonDone";
 import LessonExtras from "./LessonExtras";
-import { TgMark } from "./TelegramCard";
-import { Logo, LogoMark } from "./Logo";
+import { Logo } from "./Logo";
 import { inScope, isLocked, refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 
 /** Dashboardda yaratilgan yo'nalishlar (menyu va qidiruv uchun) */
@@ -51,9 +50,8 @@ function useTrackSearch(): SearchItem[] {
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
-  // Kompyuterda: "rail" — ixcham ikonka paneli (standart), "open" — to'liq menyu. Tanlov eslab qolinadi.
-  const [side, setSide] = useState<"rail" | "open">("rail");
-  const [exp, setExp] = useState<Record<string, boolean>>({});
+  // Kurs ichidagi chap menyu (kompyuterda): ochiq yoki yig'ilgan — tanlov eslab qolinadi
+  const [cside, setCside] = useState<"open" | "closed">("open");
   const [pal, setPal] = useState(false);
   const [theme, setTheme] = useState("light");
   const progress = useProgress();
@@ -65,9 +63,6 @@ export default function Shell({ children }: { children: ReactNode }) {
   const customTracks = tracks;
   const lockHref = (href: string) => `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`;
   const seen = new Set(progress.visited);
-  const openLessons = allLessons.filter((l) => inScope(u, l.href) && !isLocked(u, l.href));
-  const doneCount = openLessons.filter((l) => seen.has(l.href)).length;
-  const pct = openLessons.length ? Math.round((doneCount / openLessons.length) * 100) : 0;
 
   // Kirish/chiqish yoki tasdiqlanishdan keyin ochiq darslar qayta olinadi
   useEffect(() => {
@@ -77,16 +72,16 @@ export default function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       setTheme(document.documentElement.dataset.theme || "light");
-      if (localStorage.getItem("kn-side") === "open") setSide("open");
+      if (localStorage.getItem("kn-cside") === "closed") setCside("closed");
     } catch {}
   }, []);
-  const setSideMode = (m: "rail" | "open") => {
-    setSide(m);
-    try { localStorage.setItem("kn-side", m); } catch {}
-  };
   const menuClick = () => {
     if (window.matchMedia("(max-width: 900px)").matches) setMenu((m) => !m);
-    else setSideMode(side === "rail" ? "open" : "rail");
+    else {
+      const m = cside === "open" ? "closed" : "open";
+      setCside(m);
+      try { localStorage.setItem("kn-cside", m); } catch {}
+    }
   };
 
   useEffect(() => {
@@ -123,179 +118,102 @@ export default function Shell({ children }: { children: ReactNode }) {
     } catch {}
   };
 
-  // O'rganish yo'li tartibi (oddiydan murakkabga): kodda yozilgan bo'limlar va yo'nalishlar bitta ro'yxatda
-  type SideItem = { key: string; rank: number; stage: string } & ({ kind: "nav"; s: (typeof nav)[number] } | { kind: "t"; t: TrackItem });
-  const sideOrder: SideItem[] = [
-    ...nav.map((s): SideItem => ({ kind: "nav", key: s.href, s, ...pathPos(s.href) })),
-    ...customTracks.map((t): SideItem => ({ kind: "t", key: t.slug, t, ...pathPos(t.slug) })),
-  ].sort((a, b) => a.rank - b.rank);
-  const renderNav = (s0: (typeof nav)[number]) => {
-          // Guruh talabasiga faqat o'z paketlaridagi mavzular ko'rsatiladi
-          const s = { ...s0, children: s0.children.filter((c) => inScope(u, c.href)) };
-          if (u?.scope && (s.children.length === 0 ? !inScope(u, s.href) || !lockKeyFor(s.href) : false)) return null;
-          if (u?.scope && s0.children.length > 0 && s.children.length === 0) return null;
-          const on = path === s.href || path.startsWith(s.href + "/");
-          const headLocked = isLocked(u, s.href);
-          const openKids = s.children.filter((c) => !isLocked(u, c.href));
-          const anyOpen = !headLocked || openKids.length > 0;
-          const expanded = on || !!exp[s.href];
-          const check = s.children.length === 0 && seen.has(s.href) && <span className="nav-check">✓</span>;
-          return (
-            <div className="navsec" key={s.href}>
-              {!anyOpen ? (
-                <Link href={lockHref(s.href)} className="navhead locked" title="Obuna bilan ochiladi">
-                  <span>🔒</span> {s.label} <span className="nav-star">⭐</span>
-                </Link>
-              ) : headLocked ? (
-                <button type="button" className={`navhead navbtn${on ? " on" : ""}`} onClick={() => setExp((x) => ({ ...x, [s.href]: !expanded }))}>
-                  <span>{s.emoji}</span> {s.label} <span className="nav-check">{expanded ? "▾" : "▸"}</span>
-                </button>
-              ) : (
-                <Link href={s.href} className={`navhead${on ? " on" : ""}`}>
-                  <span>{s.emoji}</span> {s.label}
-                  {check}
-                </Link>
-              )}
-              {anyOpen &&
-                expanded &&
-                s.children.map((c) =>
-                  isLocked(u, c.href) ? (
-                    <Link key={c.href} href={lockHref(c.href)} className="navlink locked" title="Obuna bilan ochiladi">
-                      🔒 {c.label}
-                    </Link>
-                  ) : (
-                    <Link key={c.href} href={c.href} className={`navlink${path === c.href ? " on" : ""}`}>
-                      {c.emoji} {c.label}
-                      {seen.has(c.href) && <span className="nav-check"> ✓</span>}
-                    </Link>
-                  ),
-                )}
-            </div>
-          );
-        };
-  const renderTrack = (t: TrackItem) => {
-          const on = path.startsWith(t.href);
-          const open = on || !!exp[t.href];
-          return (
-            <div className="navsec" key={t.slug}>
-              <button type="button" className={`navhead navbtn${on ? " on" : ""}`} onClick={() => setExp((x) => ({ ...x, [t.href]: !open }))}>
-                <span>{t.emoji}</span> {t.title} {t.access === "paid" && <span className="nav-star" title="Obuna bilan">⭐</span>}<span className="nav-check">{open ? "▾" : "▸"}</span>
-              </button>
-              {open && (
-                <>
-                  <Link href={t.href} className={`navlink${path === t.href ? " on" : ""}`}>📋 Yo&apos;nalish sahifasi</Link>
-                  {t.lesson_list.map((l) =>
-                    isLocked(u, l.href) ? (
-                      <Link key={l.href} href={lockHref(l.href)} className="navlink locked" title="Obuna bilan ochiladi">🔒 {l.title}</Link>
-                    ) : (
-                      <Link key={l.href} href={l.href} className={`navlink${path === l.href ? " on" : ""}`}>
-                        {l.title}
-                        {seen.has(l.href) && <span className="nav-check"> ✓</span>}
-                      </Link>
-                    ),
-                  )}
-                </>
-              )}
-            </div>
-          );
-        };
-  const railNav = (s0: (typeof nav)[number]) => {
-            const kids = s0.children.filter((c) => inScope(u, c.href));
-            if (u?.scope && (kids.length === 0 ? !inScope(u, s0.href) || !lockKeyFor(s0.href) : false)) return null;
-            if (u?.scope && s0.children.length > 0 && kids.length === 0) return null;
-            const on = path === s0.href || path.startsWith(s0.href + "/");
-            const allLocked = isLocked(u, s0.href) && kids.every((c) => isLocked(u, c.href));
-            return (
-              <RailItem key={s0.href} href={allLocked ? lockHref(s0.href) : s0.href} emoji={allLocked ? "🔒" : s0.emoji} label={s0.label} on={on}
-                kids={kids.map((c) => ({ id: c.href, href: isLocked(u, c.href) ? lockHref(c.href) : c.href, label: c.label, emoji: isLocked(u, c.href) ? "🔒" : c.emoji, on: path === c.href, done: seen.has(c.href) }))} />
-            );
-          };
-  const railTrack = (t: TrackItem) => (
-            <RailItem key={t.slug} href={t.href} emoji={t.emoji} label={t.title} on={path.startsWith(t.href)}
-              kids={t.lesson_list.map((l) => ({ id: l.href, href: isLocked(u, l.href) ? lockHref(l.href) : l.href, label: l.title, emoji: isLocked(u, l.href) ? "🔒" : undefined, on: path === l.href, done: seen.has(l.href) }))} />
-          );
+  // ===== Joriy kurs: chap menyu faqat kurs ichida va faqat shu kursning darslari bilan chiqadi =====
+  type CLesson = { id: string; href: string; label: string; emoji?: string; locked: boolean; done: boolean; on: boolean };
+  type Course = { key: string; title: string; emoji: string; href: string; color: string; paid: boolean; lessons: CLesson[] };
+  const course: Course | null = useMemo(() => {
+    const mk = (key: string, title: string, emoji: string, href: string, paid: boolean, list: { href: string; label: string; emoji?: string }[]): Course => ({
+      key, title, emoji, href, paid,
+      color: LEARN_PATH[pathPos(key).si]?.color ?? "#2563EB",
+      lessons: list.map((l, i) => ({ id: `${i}:${l.href}`, href: isLocked(u, l.href) ? lockHref(l.href) : l.href, label: l.label, emoji: l.emoji, locked: isLocked(u, l.href), done: seen.has(l.href), on: path === l.href })),
+    });
+    const s = nav.find((x) => x.children.length > 1 && (path === x.href || path.startsWith(x.href + "/") || x.children.some((c) => c.href === path)));
+    if (s) return mk(s.href, s.label, s.emoji, s.href, false, s.children.filter((c) => inScope(u, c.href)));
+    const t = customTracks.find((x) => path === x.href || path.startsWith(x.href + "/"));
+    if (t && t.lesson_list.length > 1) return mk(t.slug, t.title, t.emoji, t.href, t.access === "paid", t.lesson_list.map((l) => ({ href: l.href, label: l.title })));
+    return null;
+  }, [path, u, customTracks, progress.visited]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cDone = course ? course.lessons.filter((l) => l.done).length : 0;
+  const cPct = course && course.lessons.length ? Math.round((cDone / course.lessons.length) * 100) : 0;
+  const cIdx = course ? course.lessons.findIndex((l) => l.on) : -1;
+
+  const topLinks = [
+    { href: "/yonalish", t: "Yo'nalishlar", on: path.startsWith("/yonalish") && !course },
+    { href: "/#amaliyot", t: "Amaliyot", on: false },
+    { href: "/courses", t: "Kurslar", on: path.startsWith("/courses") },
+    { href: "/subscribe", t: "Obuna", on: path.startsWith("/subscribe") },
+  ];
+
+  const courseNav = course && (
+    <nav className="cs-in" aria-label={`${course.title} — darslar`} style={{ ["--cc" as string]: course.color }}>
+      <Link href="/yonalish" className="cs-back">← Barcha yo&apos;nalishlar</Link>
+      <Link href={course.href} className="cs-head">
+        <span className="cs-em" aria-hidden>{course.emoji}</span>
+        <span className="cs-tt"><b>{course.title}</b><small>{course.paid ? "⭐ Maxsus kurs" : "Bepul kurs"} · {course.lessons.length} dars</small></span>
+      </Link>
+      <div className="cs-prog">
+        <span>{cDone} / {course.lessons.length} dars o&apos;tildi</span><b>{cPct}%</b>
+        <span className="cs-bar"><i style={{ width: `${cPct}%` }} /></span>
+      </div>
+      <ol className="cs-list">
+        {course.lessons.map((l, i) => (
+          <li key={l.id}>
+            <Link href={l.href} className={`cs-l${l.on ? " on" : ""}${l.done ? " done" : ""}${l.locked ? " locked" : ""}`} aria-current={l.on ? "page" : undefined} title={l.locked ? "Obuna bilan ochiladi" : undefined}>
+              <span className="cs-n" aria-hidden>{l.locked ? "🔒" : l.done ? "✓" : i + 1}</span>
+              <span className="cs-lt">{l.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {cIdx >= 0 && cIdx < course.lessons.length - 1 && (
+        <Link href={course.lessons[cIdx + 1].href} className="cs-next">Keyingi dars: <b>{course.lessons[cIdx + 1].label}</b> →</Link>
+      )}
+    </nav>
+  );
 
   return (
-    <div className={`app${side === "rail" ? " is-rail" : ""}`}>
+    <div className={`ub${course ? " has-course" : ""}${course && cside === "closed" ? " cs-closed" : ""}`}>
       <a href="#main" className="skip-link">Asosiy mazmunga o&apos;tish</a>
-      <nav className="rail" aria-label="Bo'limlar">
-        <Link href="/" className="rail-logo svg" title={BRAND.name} aria-label={BRAND.name}><LogoMark size={42} /></Link>
-        <button type="button" className="rail-toggle" onClick={() => setSideMode("open")} title="Menyuni ochish" aria-label="Menyuni ochish">»</button>
-        <div className="rail-list">
-          <RailItem href="/yonalish" emoji="🧭" label="Barcha yo'nalishlar" on={path.startsWith("/yonalish")} />
-          <RailItem href="/lugat" emoji="📖" label="AKT atamalari" on={path.startsWith("/lugat")} />
-          {sideOrder.map((o, i) => (
-            <Fragment key={o.key}>
-              {o.stage !== sideOrder[i - 1]?.stage && <span className="rail-sep" title={o.stage} />}
-              {o.kind === "nav" ? railNav(o.s) : railTrack(o.t)}
-            </Fragment>
+      <header className="topbar ub-top">
+        <button className="iconbtn menubtn" onClick={menuClick} aria-label="Menyu" title={course ? "Kurs darslari" : "Menyu"} aria-expanded={menu}>
+          ☰
+        </button>
+        <Link href="/" className="tb-logo" aria-label={`${BRAND.name} — bosh sahifa`}>
+          <Logo size={32} />
+        </Link>
+        <nav className="tb-nav" aria-label="Asosiy menyu">
+          {topLinks.map((x) => (
+            <Link key={x.href} href={x.href} className={x.on ? "on" : undefined} aria-current={x.on ? "page" : undefined}>{x.t}</Link>
           ))}
+        </nav>
+        <button className="searchbtn" onClick={() => setPal(true)} aria-label="Qidirish (Ctrl + K)" aria-haspopup="dialog">
+          🔍 <span style={{ flex: 1, textAlign: "left" }}>Dars yoki atama qidirish…</span>
+          <span className="kbd">
+            <kbd>Ctrl</kbd>
+            <kbd>K</kbd>
+          </span>
+        </button>
+        <LangSwitch />
+        <button className="iconbtn" onClick={toggle} aria-label="Kun / tun rejimi" title="Kun / tun rejimi">
+          {theme === "dark" ? "☀️" : "🌙"}
+        </button>
+        <AccountMenu me={me} u={u} />
+      </header>
+
+      {/* Telefonda: ☰ — asosiy havolalar va (kurs ichida bo'lsa) kurs darslari */}
+      <div className={`ub-drawer${menu ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setMenu(false); }}>
+        <div className="ub-drawer-in">
+          <nav className="ub-dnav" aria-label="Asosiy menyu">
+            {topLinks.map((x) => <Link key={x.href} href={x.href} className={x.on ? "on" : undefined}>{x.t}</Link>)}
+          </nav>
+          {courseNav}
         </div>
-        <a href={BRAND.telegram} target="_blank" rel="noopener noreferrer" className="rail-tg" title="Telegram kanalimiz" aria-label="Telegram kanalimiz">
-          <TgMark />
-        </a>
-        <div className="rail-prog" title={`Progress: ${doneCount} / ${u && !u.all ? openLessons.length : allLessons.length} dars`} style={{ ["--p" as string]: `${pct}` }}>
-          <span>{pct}%</span>
-        </div>
-      </nav>
-      <aside className={`side${menu ? " open" : ""}`}>
-        <button type="button" className="side-collapse" onClick={() => setSideMode("rail")} title="Menyuni yig'ish" aria-label="Menyuni yig'ish">«</button>
-        <Link href="/" className="brand">
-          <Logo size={36} sub={BRAND.tagline} />
-        </Link>
-        <div className="sidebar-progress">
-          {u && !u.all ? `Ochiq darslar: ${doneCount} / ${openLessons.length} ko'rildi` : `Progress: ${doneCount} / ${allLessons.length} dars (${pct}%)`}
-          <div className="progress">
-            <i style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-        {me && !me.approved && me.plan !== "self" && <div className="msg" style={{ margin: "0 6px 10px", fontSize: ".82rem" }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
-        <Link href="/yonalish" className={`navhead${path.startsWith("/yonalish") ? " on" : ""}`}>
-          <span>🧭</span> Barcha yo&apos;nalishlar
-        </Link>
-        <Link href="/lugat" className={`navhead${path.startsWith("/lugat") ? " on" : ""}`}>
-          <span>📖</span> AKT atamalari
-        </Link>
-        {u?.who === "admin" && (
-          <div className="msg" style={{ margin: "0 6px 10px", fontSize: ".8rem" }}>
-            👁️ <b>Ustoz rejimi:</b> sizga hamma darslar ochiq. O'quvchilarga ⭐ obuna kurslari yopiq ko'rinadi —
-            tekshirish uchun inkognito oynada oching.
-          </div>
-        )}
-        {sideOrder.map((o, i) => (
-          <Fragment key={o.key}>
-            {o.stage !== sideOrder[i - 1]?.stage && <div className="nav-stage">{o.stage}</div>}
-            {o.kind === "nav" ? renderNav(o.s) : renderTrack(o.t)}
-          </Fragment>
-        ))}
-        <a href={BRAND.telegram} target="_blank" rel="noopener noreferrer" className="side-tg">
-          <TgMark /> <span><b>Telegram kanalimiz</b></span>
-        </a>
-        <p style={{ color: "var(--muted)", fontSize: ".78rem", padding: "10px 10px 0" }}>
-          <Link href="/subscribe">⭐ Obuna va maxsus kurslar</Link>
-          <br />
-          <Link href="/courses">📄 Kurslar va o'quv rejalar</Link>
-        </p>
-      </aside>
-      <div>
-        <div className="topbar">
-          <button className="iconbtn menubtn" onClick={menuClick} aria-label="Menyu" title="Menyu">
-            ☰
-          </button>
-          <button className="searchbtn" onClick={() => setPal(true)} aria-label="Qidirish (Ctrl + K)" aria-haspopup="dialog">
-            🔍 <span style={{ flex: 1, textAlign: "left" }}>Dars, atama yoki o&apos;yin qidirish…</span>
-            <span className="kbd">
-              <kbd>Ctrl</kbd>
-              <kbd>K</kbd>
-            </span>
-          </button>
-          <LangSwitch />
-          <button className="iconbtn" onClick={toggle} aria-label="Kun / tun rejimi" title="Kun / tun rejimi">
-            {theme === "dark" ? "☀️" : "🌙"}
-          </button>
-          <AccountMenu me={me} u={u} />
-        </div>
+      </div>
+
+      <div className="ub-body">
+        {course && <aside className="cside">{courseNav}</aside>}
         <main id="main" tabIndex={-1}>
+          {me && !me.approved && me.plan !== "self" && <div className="msg" style={{ marginBottom: 14 }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
           {children}
           <LessonExtras />
           <LessonDone />
@@ -307,29 +225,3 @@ export default function Shell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-type RailKid = { id: string; href: string; label: string; emoji?: string; on: boolean; done: boolean };
-/** Ixcham paneldagi bitta bo'lim: ikonka + ustiga kelganda nomi va darslar ro'yxati */
-function RailItem({ href, emoji, label, on, kids = [] }: { href: string; emoji: string; label: string; on: boolean; kids?: RailKid[] }) {
-  return (
-    <div className={`rail-item${on ? " on" : ""}`}>
-      <Link href={href} className="rail-btn" aria-label={label}>
-        <span aria-hidden>{emoji}</span>
-      </Link>
-      <div className="rail-fly" role="menu">
-        <Link href={href} className="rail-fly-head">{label}</Link>
-        {kids.length > 0 && (
-          <div className="rail-fly-list">
-            {kids.map((k) => (
-              <Link key={k.id} href={k.href} className={`rail-fly-link${k.on ? " on" : ""}`}>
-                {k.emoji && <span aria-hidden>{k.emoji}</span>} <span className="rail-fly-t">{k.label}</span>
-                {k.done && <span className="nav-check">✓</span>}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-

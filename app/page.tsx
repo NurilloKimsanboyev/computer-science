@@ -1,67 +1,59 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { Logo } from "@/components/Logo";
-import ProgressCard from "@/components/ProgressCard";
-import Playground from "@/components/code/Playground";
-import Hero3D from "@/components/Hero3D";
-import SectionCard from "@/components/SectionCard";
-import LearnPath from "@/components/LearnPath";
-import { iconFor } from "@/lib/trackIcons";
+import StageCarousel, { type CarItem } from "@/components/home/StageCarousel";
+import HeroShowcase, { type Special } from "@/components/home/HeroShowcase";
+import { TgMark } from "@/components/TelegramCard";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
-import { hardware } from "@/lib/hardware";
 import { everyShortcut } from "@/lib/shortcuts";
-import { officeApps } from "@/lib/office";
-import { installGuides } from "@/lib/install";
-import { internetLessons, securityLessons } from "@/lib/topics";
-import { filesLessons, networkLessons } from "@/lib/topics2";
-import { typingLessons } from "@/lib/typing";
-import { progLessons } from "@/lib/programming";
-import { aiLessons } from "@/lib/aiLessons";
+import { trackText } from "@/lib/trackDesc";
 
 export const dynamic = "force-dynamic";
 
-const sections = [
-  { href: "/hardware", title: "Kompyuter qismlari", text: "CPU, RAM, asosiy plata va disk — har biri infografika bilan.", stat: `${hardware.length} ta qism` },
-  { href: "/shortcuts", title: "Shortkeylar", text: "Windows, macOS, Ubuntu va Office tezkor tugmalari.", stat: `${everyShortcut.length}+ shortkey` },
-  { href: "/office", title: "Word · Excel · PowerPoint", text: "Interaktiv lenta va bosqichma-bosqich yo'riqnomalar.", stat: `${officeApps.length} ta dastur` },
-  { href: "/install", title: "Windows va Ubuntu o'rnatish", text: "USB tayyorlashdan birinchi sozlashgacha.", stat: `${installGuides.length} ta qo'llanma` },
-  { href: "/internet", title: "Internet", text: "Brauzer, elektron pochta, Wi-Fi va bulut.", stat: `${internetLessons.length} ta dars` },
-  { href: "/security", title: "Xavfsizlik", text: "Parollar, fishing, viruslar va zaxira nusxa.", stat: `${securityLessons.length} ta dars` },
-  { href: "/files", title: "Fayllar va jildlar", text: "Fayl turlari, Explorer, arxivlash.", stat: `${filesLessons.length} ta dars` },
-  { href: "/networks", title: "Kompyuter tarmoqlari", text: "LAN, router, OSI, IP manzili va ping.", stat: `${networkLessons.length} ta dars` },
-  { href: "/typing", title: "Tez yozish", text: "Ko'r-ko'rona yozish, tezlik testi va o'yinlar.", stat: `${typingLessons.length} dars · 3 o'yin` },
-  { href: "/programming", title: "Dasturlash asoslari", text: "Algoritm, JavaScript, HTML va CSS — kod maydoni bilan.", stat: `${progLessons.length} ta dars` },
-  { href: "/ai", title: "AI va prompt engineering", text: "Sun'iy intellektdan to'g'ri va xavfsiz foydalanish.", stat: `${aiLessons.length} ta dars` },
-  { href: "/builder", title: "Kompyuter yig'ish (3D)", text: "PC va noutbukni 3D'da 0 dan yig'ing.", stat: "2 ta simulyator" },
-  { href: "/quiz", title: "Quiz va mashq", text: "Bilimni testlar bilan sinang.", stat: "testlar" },
-];
+/** Chiziqli ikonkalar (emoji o'rniga — toza va bir xil uslubda) */
+const I = {
+  code: <path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" />,
+  cube: <><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></>,
+  key: <><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" /></>,
+  spark: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  play: <path d="M9 7.5v9l7.5-4.5z" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  q: <><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01" /></>,
+};
+const Ico = ({ d, size = 22 }: { d: React.ReactNode; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
+);
 
 const tryIt = [
-  { href: "/builder", emoji: "🔧", title: "Kompyuterni 3D'da yig'ing", text: "Qismlarni sudrab joyiga qo'ying — xato qilsangiz, kompyuter nima uchun yonmasligini ko'rsatadi." },
-  { href: "/typing/test", emoji: "⚡", title: "Yozish tezligingizni o'lchang", text: "1 daqiqalik test: so'z/daqiqa va aniqlik darhol chiqadi." },
-  { href: "/ai/lab", emoji: "🧪", title: "Prompt laboratoriyasi", text: "Prompt yozing, AI javobini ko'ring va bahosini oling." },
+  { href: "/programming/playground", ic: I.code, c: "#2563EB", t: "Kod maydoni", d: "Python'da bir-ikki qator yozing va natijani shu zahoti ko'ring." },
+  { href: "/builder", ic: I.cube, c: "#10B981", t: "3D kompyuter yig'ish", d: "Kompyuterni qismlarga ajratib, o'zingiz qaytadan yig'asiz. Buzib qo'yishdan qo'rqmang." },
+  { href: "/typing/test", ic: I.key, c: "#F59E0B", t: "Tez yozish testi", d: "Bir daqiqada nechta so'z yozasiz? Bilib oling va har kuni ozgina oshiring." },
+  { href: "/ai/lab", ic: I.spark, c: "#8B5CF6", t: "Prompt laboratoriyasi", d: "AI'ga qanday so'rasangiz, shunday javob olasiz. Shuni mashq qilamiz." },
 ];
 
 const steps = [
-  { n: "1", t: "Bepul boshlang", d: "Darslar ro'yxatdan o'tmasdan ham ochiq. Yo'nalishni tanlang va birinchi darsni hoziroq oching." },
-  { n: "2", t: "Hisob oching", d: "Telefon raqam va PIN bilan 1 daqiqada — progressingiz saqlanadi, AI ustoz ochiladi." },
-  { n: "3", t: "Maxsus kurslar", d: "⭐ belgili chuqur kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi." },
+  { t: "Bepul boshlang", d: "Ro'yxatdan o'tmasdan istalgan darsni oching. Yoqsa, davom etasiz." },
+  { t: "Hisob oching", d: "Qayerda to'xtaganingiz eslab qolinadi: telefonda boshlab, kompyuterda davom ettirasiz." },
+  { t: "Chuqurroq o'rganing", d: "Ko'proq amaliyot kerak bo'lsa, ⭐ maxsus kurslarni obuna bilan yoki alohida sotib olib ochasiz." },
 ];
 
 const faq = [
-  { q: "Darslar qaysi tilda?", a: "Hammasi o'zbek tilida. Yuqoridagi \"Кир\" tugmasi bilan butun saytni kirill yozuvida o'qish mumkin. Atamalar AKT izohli lug'atiga moslangan." },
-  { q: "Darslar pullikmi?", a: "Yo'q — asosiy darslar bepul va ro'yxatdan o'tmasdan ham ochiq. Faqat ⭐ belgili maxsus kurslar pullik." },
-  { q: "Maxsus kursni qanday ochaman?", a: "Ikki yo'l bor: oylik obuna (barcha maxsus kurslar ochiladi) yoki kerakli kursni bir marta sotib olish (muddatsiz ochiq qoladi). To'lov kartaga o'tkaziladi va tekshirilgach kurs avtomatik ochiladi." },
-  { q: "Telefondan foydalansa bo'ladimi?", a: "Ha. Darslar, testlar va kod maydoni telefon brauzerida ishlaydi. Kod yozish va 3D yig'ish uchun kompyuter qulayroq." },
-  { q: "Obuna narxi qancha?", a: "Joriy narxlar \"Obuna va maxsus kurslar\" sahifasida ko'rsatilgan. Obuna tugasa ham bepul darslar ochiqligicha qoladi." },
+  { q: "Darslar qaysi tilda?", a: "O'zbek tilida. Kirill yozuvi qulayroq bo'lsa, yuqoridagi til tugmasidan almashtiring. Rus va ingliz tillari ham bor." },
+  { q: "Darslar pullikmi?", a: "Asosiy darslar bepul va ro'yxatdan o'tmasdan ochiladi. Pullik faqat ⭐ belgili maxsus kurslar." },
+  { q: "Maxsus kursni qanday ochaman?", a: "Ikki yo'li bor. Oylik obuna olsangiz, hamma maxsus kurslar ochiladi. Yoki bitta kursni bir marta sotib olasiz va u doim sizda qoladi. To'lovni tekshirganimizdan keyin kurs o'zi ochiladi." },
+  { q: "Telefondan foydalansa bo'ladimi?", a: "Bo'ladi. Darslar, testlar va kod maydoni telefonda ham ishlaydi. Faqat 3D yig'ish va uzun kod yozish uchun kompyuter qulayroq." },
+  { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham bepul darslar yopilib qolmaydi." },
 ];
 
-const STARTER = `# Shu yerda Python kodini o'zgartirib, ▶ ni bosing
-ism = "Dilnoza"
-ballar = [85, 92, 78]
-o_rtacha = sum(ballar) / len(ballar)
-print(f"Salom, {ism}! O'rtacha ball: {o_rtacha:.1f}")
-`;
+const ages = [
+  { e: "🧒", t: "7+ bolalar" },
+  { e: "🎓", t: "O'quvchi" },
+  { e: "👨‍💼", t: "Kattalar" },
+  { e: "👵", t: "60+" },
+];
+
+const short = (s: string, n = 78) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
 
 export default async function Home() {
   let tracks: CatalogTrack[] = [];
@@ -71,114 +63,103 @@ export default async function Home() {
     tracks = []; // baza ishlamasa ham bosh sahifa ochiladi
   }
   const lessonsTotal = tracks.reduce((n, t) => n + t.lessons.length, 0);
+  const paid = tracks.find((t) => t.access === "paid" && t.lessons.length > 0);
+  const special: Special = paid ? { title: paid.title, count: paid.lessons.length, summary: short(trackText(paid) ?? "", 60) } : null;
+  const car: CarItem[] = tracks.map((t) => ({ slug: t.slug, title: t.title, emoji: t.emoji, href: t.href, access: t.access, count: t.lessons.length, summary: short(trackText(t) ?? "") }));
 
   return (
-    <div className="home">
-      <section className="hero hero2">
-        <div>
-          <span className="badge">{BRAND.name} · {BRAND.tagline}</span>
-          <h1>Ko&apos;rib tushuning, <span className="grad">sinab o&apos;rganing.</span></h1>
-          <p className="lead">
-            Kompyuter savodxonligi, dasturlash, tarmoqlar va sun&apos;iy intellekt — o&apos;zbek tilida, har darsda amaliy mashq bilan.
-          </p>
-          <div className="row">
-            <Link href="/yonalish" className="btn pri big">Darslarni ko&apos;rish →</Link>
-            <Link href="/yonalish/tanlash" className="btn big">🤔 Menga qaysi yo&apos;nalish mos?</Link>
+    <div className="uh">
+      {/* ============ HERO ============ */}
+      <section className="uh-hero">
+        <div className="uh-hero-l">
+          <span className="uh-badge"><Ico d={I.spark} size={15} /> {BRAND.tagline}</span>
+          <h1>Ko&apos;rib tushuning,<br /><span>sinab o&apos;rganing.</span></h1>
+          <p className="uh-lead">Kompyuterni endi o&apos;rganayotgan bo&apos;lsangiz ham, birinchi dasturingizni yozmoqchi bo&apos;lsangiz ham — shu yerda o&apos;z tilingizda, qadamma-qadam o&apos;rganasiz.</p>
+          <div className="uh-cta">
+            <Link href="/yonalish" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
+            <Link href="/yonalish/tanlash" className="btn big"><Ico d={I.q} size={18} /> Menga qaysi yo&apos;nalish mos?</Link>
           </div>
-          <ul className="ticks">
-            <li>Barcha darslar o&apos;zbek tilida, lotin va kirillda</li>
-            <li>Har darsda mashq, test yoki kod maydoni</li>
-            <li>Asosiy darslar bepul, ro&apos;yxatdan o&apos;tmasdan</li>
-            <li>Savol tug&apos;ilsa — AI ustoz 24/7 yordam beradi</li>
+          <ul className="uh-ticks">
+            <li><Ico d={I.check} size={16} /> Asosiy darslar bepul</li>
+            <li><Ico d={I.check} size={16} /> Ro&apos;yxatdan o&apos;tish shart emas</li>
+            <li><Ico d={I.check} size={16} /> Tushunmasangiz, AI ustoz yordam beradi</li>
           </ul>
+          <div className="uh-ages">
+            <span>Kimlar uchun:</span>
+            {ages.map((a) => <span key={a.t} className="uh-age"><i aria-hidden>{a.e}</i>{a.t}</span>)}
+          </div>
         </div>
-        <Hero3D />
+
+        <HeroShowcase special={special} />
       </section>
-      <div className="hero-stats">
-        <div><b>{tracks.length || sections.length}</b><span>yo&apos;nalish</span></div>
+
+      {/* ============ RAQAMLAR ============ */}
+      <section className="uh-stats">
+        <div><b>{tracks.length || 15}</b><span>yo&apos;nalish</span></div>
         <div><b>{lessonsTotal || "100+"}</b><span>dars</span></div>
         <div><b>{everyShortcut.length}+</b><span>shortkey</span></div>
         <div><b>3D</b><span>simulyator</span></div>
-      </div>
-
-      <div style={{ marginTop: 20 }}>
-        <ProgressCard />
-      </div>
-
-      <section className="hsec">
-        <div className="hsec-head">
-          <span className="eyebrow"><i className="live" /> Jonli</span>
-          <h2>Faqat o&apos;qimang — sinab ko&apos;ring</h2>
-          <p>Darslarning o&apos;zida natijani darhol ko&apos;rasiz. Hech narsa o&apos;rnatish shart emas.</p>
-        </div>
-        <div className="try">
-          <div className="try-code">
-            <Playground mode="py" starter={STARTER} height={210} />
-          </div>
-          <div className="try-list">
-            {tryIt.map((x) => (
-              <Link key={x.href} href={x.href} className="card tcard">
-                <span className="emoji">{x.emoji}</span>
-                <div>
-                  <h3>{x.title}</h3>
-                  <p>{x.text}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
       </section>
 
-      {tracks.length > 0 && (
-        <section className="hsec">
-          <div className="hsec-head row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
+      {/* ============ QAYERDAN BOSHLAYSIZ — 3D KARUSEL ============ */}
+      {car.length > 0 && (
+        <section className="uh-sec uh-start">
+          <div className="uh-head">
             <div>
-              <span className="eyebrow">O&apos;rganish yo&apos;li</span>
-              <h2>Nimadan boshlaysiz?</h2>
-              <p style={{ color: "var(--muted)", margin: "4px 0 0" }}>Oddiydan murakkabga: tartib bilan o&apos;tsangiz, har bir yo&apos;nalish oldingisiga tayanadi.</p>
+              <h2>Qayerdan boshlaysiz?</h2>
+              <p>Bilmasangiz, birinchisidan boshlang: har bir yo&apos;nalish oldingisiga tayanadi</p>
             </div>
-            <Link href="/yonalish" className="btn">Barchasi ({tracks.length}) →</Link>
+            <Link href="/yonalish" className="btn">Barcha {car.length} yo&apos;nalish →</Link>
           </div>
-          <LearnPath items={tracks} />
+          <StageCarousel items={car} />
         </section>
       )}
 
-      <section className="hsec">
-        <div className="hsec-head">
-          <span className="eyebrow">Interaktiv bo&apos;limlar</span>
-          <h2>Kompyuter va IT bo&apos;yicha qo&apos;llanmalar</h2>
+      {/* ============ AMALIYOT ============ */}
+      <section className="uh-sec" id="amaliyot">
+        <div className="uh-head">
+          <div>
+            <h2>Faqat o&apos;qimang — sinab ko&apos;ring</h2>
+            <p>Hech narsa o&apos;rnatmaysiz, hammasi shu brauzerda ishlaydi</p>
+          </div>
         </div>
-        <div className="sc-grid">
-          {sections.map((x) => (
-            <SectionCard key={x.href} href={x.href} icon={iconFor({ href: x.href })} title={x.title} text={x.text} meta={<span key="meta" className="tag">{x.stat}</span>} />
+        <div className="uh-try">
+          {tryIt.map((x) => (
+            <Link key={x.href} href={x.href} className="uh-tcard" style={{ ["--tc" as string]: x.c }}>
+              <span className="uh-tic"><Ico d={x.ic} /></span>
+              <b>{x.t}</b>
+              <span className="uh-mut">{x.d}</span>
+              <span className="uh-go">Sinab ko&apos;rish →</span>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="hsec">
-        <div className="hsec-head">
-          <span className="eyebrow">Qanday ishlaydi</span>
-          <h2>Uch qadam</h2>
-        </div>
-        <div className="steps3">
-          {steps.map((s) => (
-            <div key={s.n} className="step3">
-              <span className="num">{s.n}</span>
-              <h3>{s.t}</h3>
-              <p>{s.d}</p>
-            </div>
-          ))}
-        </div>
+      {/* ============ 3 QADAM ============ */}
+      <section className="uh-steps">
+        {steps.map((s, i) => (
+          <div key={s.t} className="uh-step">
+            <span className="uh-sn">{i + 1}</span>
+            <b>{s.t}</b>
+            <span className="uh-mut">{s.d}</span>
+          </div>
+        ))}
       </section>
 
-      <section className="hsec">
-        <div className="hsec-head">
-          <span className="eyebrow">Savollar</span>
+      {/* ============ SAVOLLAR ============ */}
+      <section className="uh-sec uh-faq">
+        <div className="uh-faq-l">
           <h2>Ko&apos;p beriladigan savollar</h2>
+          <p>Savolingizga javob topmadingizmi? Bizga yozing.</p>
+          <div className="uh-tg">
+            <b>Telegram kanalimiz</b>
+            <span>Yangi darslar, foydali maslahatlar va savollaringizga javoblar shu yerda.</span>
+            <a href={BRAND.telegram} target="_blank" rel="noopener noreferrer" className="uh-tg-btn"><TgMark /> Kanalga qo&apos;shilish</a>
+          </div>
         </div>
-        <div className="faq">
-          {faq.map((f) => (
-            <details key={f.q}>
+        <div className="uh-acc">
+          {faq.map((f, i) => (
+            <details key={f.q} open={i === 1}>
               <summary>{f.q}</summary>
               <p>{f.a}</p>
             </details>
@@ -186,20 +167,20 @@ export default async function Home() {
         </div>
       </section>
 
-
-      <section className="cta-final">
-        <h2>Birinchi darsni bugun oching</h2>
-        <p>Yo&apos;nalishni tanlang yoki qaysi biri mos kelishini 1 daqiqada aniqlang.</p>
-        <div className="row" style={{ justifyContent: "center" }}>
-          <Link href="/yonalish" className="btn pri big">Darslarni ko&apos;rish →</Link>
-          <Link href="/courses" className="btn big">📄 Kurslar va o&apos;quv rejalar</Link>
+      {/* ============ CTA ============ */}
+      <section className="uh-final">
+        <div>
+          <h2>Birinchi darsni bugun oching</h2>
+          <p>Kuniga 15 daqiqa ham yetarli. 7 yoshda ham, 70 yoshda ham kech emas.</p>
         </div>
+        <Link href="/yonalish" className="uh-final-btn">Bepul boshlash →</Link>
       </section>
 
-      <footer className="hfoot">
-        <div>
-          <Logo size={30} />
-          <p>{BRAND.tagline}. Interaktiv o&apos;qitish kurslari.</p>
+      {/* ============ FOOTER ============ */}
+      <footer className="uh-foot">
+        <div className="uh-foot-brand">
+          <Logo size={44} sub={BRAND.motto} />
+          <p>Kompyuter va IT&apos;ni o&apos;zbek tilida, oddiy misollar bilan o&apos;rgatamiz.</p>
         </div>
         <div>
           <b>O&apos;rganish</b>
@@ -217,8 +198,9 @@ export default async function Home() {
           <b>Ma&apos;lumot</b>
           <Link href="/lugat">AKT atamalari</Link>
           <Link href="/shortcuts">Shortkeylar</Link>
+          <Link href="/courses">Kurslar va o&apos;quv rejalar</Link>
         </div>
-        <p className="copy">© {new Date().getFullYear()} {BRAND.name}</p>
+        <p className="uh-copy">© {new Date().getFullYear()} {BRAND.name}</p>
       </footer>
     </div>
   );

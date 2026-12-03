@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     if (!origin.startsWith("https://")) return fail("Webhook faqat https manzilga ulanadi. Lokal kompyuterda TELEGRAM_POLLING=1 ishlating.");
     const url = `${origin}/api/telegram/webhook`;
     await tgApi("setWebhook", { url, secret_token: webhookSecret(), allowed_updates: ["message"], drop_pending_updates: true });
-    await tgApi("setMyCommands", { commands: [{ command: "start", description: "BilimHub'ga kirish" }] }).catch(() => null);
+    await tgApi("setMyCommands", { commands: [{ command: "start", description: "UniBilim'ga kirish" }] }).catch(() => null);
     return ok({ url });
   } catch (e) {
     return serverError(e);

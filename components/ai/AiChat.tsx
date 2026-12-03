@@ -103,7 +103,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
           <div className="ai-msgs" ref={box}>
             {msgs.length === 0 && (
               <div className="small" style={{ padding: 6 }}>
-                Salom! Men darslar bo'yicha yordamchingizman. Tushunmagan joyingizni so'rang, kodingizni tekshirib beraman yoki bilimingizni sinab ko'raman.
+                Salom! Darsda tushunmagan joy bo'lsa, shu yerga yozing — oddiy qilib tushuntiraman. Kodingizni ham tekshirib beraman yoki bilimingizni birga sinab ko'ramiz.
                 <div className="row" style={{ gap: 6, marginTop: 10 }}>
                   {QUICK.map((q) => <button key={q} className="btn" style={{ padding: "4px 10px", fontSize: ".8rem" }} onClick={() => send(q)}>{q}</button>)}
                 </div>

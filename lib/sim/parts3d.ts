@@ -436,7 +436,7 @@ function monitor(): Model {
     const g = sx.createLinearGradient(0, 0, 256, 150);
     g.addColorStop(0, `hsl(${(t * 30) % 360}, 70%, 55%)`); g.addColorStop(1, `hsl(${(t * 30 + 140) % 360}, 70%, 45%)`);
     sx.fillStyle = g; sx.fillRect(0, 0, 256, 150);
-    sx.fillStyle = "rgba(255,255,255,.9)"; sx.font = "700 26px system-ui"; sx.textAlign = "center"; sx.fillText("BilimHub", 128, 82);
+    sx.fillStyle = "rgba(255,255,255,.9)"; sx.font = "700 26px system-ui"; sx.textAlign = "center"; sx.fillText("UniBilim", 128, 82);
     screenTex.needsUpdate = true;
   };
   drawScreen(0);

@@ -1,5 +1,5 @@
 "use client";
-import { LogoMark } from "@/components/Logo";
+import { LogoTile } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,10 +8,10 @@ import TelegramLogin from "@/components/auth/TelegramLogin";
 import { BRAND } from "@/lib/brand";
 
 const PERKS = [
-  { i: "📈", t: "Progress saqlanadi", d: "Telefon va kompyuterda — qayerdan to'xtagan bo'lsangiz, o'sha yerdan davom etasiz." },
-  { i: "🏆", t: "Reyting va o'yinlar", d: "Typing o'yinlarida kunlik va haftalik reytingga chiqing." },
-  { i: "🤖", t: "AI ustoz 24/7", d: "Tushunmagan joyingizni darhol so'rang." },
-  { i: "⭐", t: "Maxsus kurslar", d: "Obuna bilan chuqurlashtirilgan yo'nalishlar ochiladi." },
+  { i: "📈", t: "Progress saqlanadi", d: "Telefonda boshlab, kompyuterda davom ettirasiz." },
+  { i: "🏆", t: "Reyting va o'yinlar", d: "Typing o'yinlarida boshqalar bilan bellashasiz." },
+  { i: "🤖", t: "AI ustoz", d: "Tushunmagan joyingizni istalgan vaqtda so'rang." },
+  { i: "⭐", t: "Maxsus kurslar", d: "Chuqurroq o'rganmoqchi bo'lsangiz, obuna bilan ochiladi." },
 ];
 
 export default function LoginPage() {
@@ -51,9 +51,9 @@ export default function LoginPage() {
     <div className="auth2">
       <aside className="auth-hero" aria-hidden={false}>
         <div className="auth-hero-in">
-          <Link href="/" className="auth-brand"><LogoMark size={36} /> {BRAND.name}</Link>
-          <h2>Bilimingiz yo&apos;qolmasin — <span>davom eting.</span></h2>
-          <p>Hisob bilan har bir dars, test va o&apos;yin natijasi saqlanib boradi.</p>
+          <Link href="/" className="auth-brand"><LogoTile size={36} /> {BRAND.name}</Link>
+          <h2>To&apos;xtagan joyingizdan <span>davom eting.</span></h2>
+          <p>Hisobingiz bo&apos;lsa, har bir dars, test va o&apos;yindagi natijangiz saqlanib boradi.</p>
           <ul className="auth-perks">
             {PERKS.map((p) => (
               <li key={p.t}>
@@ -67,7 +67,7 @@ export default function LoginPage() {
 
       <section className="auth-card">
         <h1>{tab === "login" ? "Xush kelibsiz 👋" : "Hisob yaratish ✨"}</h1>
-        <p className="auth-sub">{tab === "login" ? "Hisobingizga kiring va o'qishni davom ettiring." : "Bepul ro'yxatdan o'ting — 1 daqiqa vaqt oladi."}</p>
+        <p className="auth-sub">{tab === "login" ? "Kiring, darslaringiz sizni kutyapti." : "Bepul, bir daqiqalik ish."}</p>
 
         <TelegramLogin
           onDone={(s) => {

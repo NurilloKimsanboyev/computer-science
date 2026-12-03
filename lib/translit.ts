@@ -68,7 +68,7 @@ function uzWord(w: string): boolean {
     return false;
   }
   APOS.lastIndex = 0;
-  if (/[a-z][A-Z]/.test(core)) return false; // BilimHub, JavaScript, iPhone
+  if (/[a-z][A-Z]/.test(core)) return false; // UniBilim, JavaScript, iPhone
   return /^[A-Za-z]+$/.test(core);
 }
 

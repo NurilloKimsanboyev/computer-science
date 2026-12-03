@@ -16,11 +16,11 @@ export default async function Catalog() {
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
         <div>
           <h1 style={{ marginBottom: 4 }}>🧭 Barcha yo&apos;nalishlar</h1>
-          <p style={{ color: "var(--muted)", margin: 0 }}>Amaliy darslar. Qidiring yoki toifani tanlang.</p>
+          <p style={{ color: "var(--muted)", margin: 0 }}>Nimani o&apos;rganmoqchisiz? Qidiring yoki pastdan tanlang.</p>
         </div>
         <Link href="/yonalish/tanlash" className="btn pri">🤔 Menga qaysi yo&apos;nalish mos?</Link>
       </div>
-      <h2 style={{ marginTop: 22 }}>🗺️ Tavsiya etilgan o&apos;rganish yo&apos;li</h2>
+      <h2 style={{ marginTop: 22 }}>🗺️ Qaysi tartibda o&apos;rgangan yaxshi</h2>
       <LearnPath items={items} />
       <div style={{ marginTop: 18 }}>
         <CatalogView items={items} cats={cats} />

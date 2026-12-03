@@ -89,7 +89,7 @@ export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void
           <span>{state === "start" ? "Ochilmoqda…" : "Telegram orqali kirish"}</span>
         </button>
       )}
-      {state === "idle" && <p className="tg-note">Bir bosishda: parol va SMS kerak emas. Birinchi marta kirsangiz, hisob avtomatik ochiladi.</p>}
+      {state === "idle" && <p className="tg-note">Parol ham, SMS ham kerak emas. Birinchi marta kirsangiz, hisob o&apos;zi ochiladi.</p>}
 
       {state === "wait" && (
         <div className="tg-wait" role="status" aria-live="polite">

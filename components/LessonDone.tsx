@@ -64,8 +64,8 @@ export default function LessonDone() {
         <>
           <span style={{ fontSize: "1.6rem" }}>✅</span>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <b>Dars tugatildi!</b>
-            <div className="small">{next ? (nextOpen ? "Keyingi dars ochildi." : "Keyingi dars obuna bilan ochiladi.") : "Bo'lim tugadi. Barakalla!"}</div>
+            <b>Zo'r, bu dars ortda qoldi!</b>
+            <div className="small">{next ? (nextOpen ? "Keyingi dars ochildi." : "Keyingi dars obuna bilan ochiladi.") : "Butun bo'limni tugatdingiz. Barakalla!"}</div>
           </div>
           {next && nextOpen && <Link href={next.href} className="btn pri">{next.title} →</Link>}
           {next && !nextOpen && <Link href="/subscribe" className="btn pri">💳 Obuna bo'lish</Link>}
@@ -77,7 +77,7 @@ export default function LessonDone() {
           <div style={{ flex: 1, minWidth: 220 }}>
             <b>Darsni o'qib bo'ldingizmi?</b>
             <div className="small">
-              Tugatsangiz {next ? <>keyingi dars <b>«{next.title}»</b> ochiladi</> : "bo'lim yakunlanadi"}. Tushunmagan joyingizni AI ustozdan so'rang.
+              Tugatsangiz {next ? <>keyingi dars <b>«{next.title}»</b> ochiladi</> : "bo'lim yakunlanadi"}. Biror joyi tushunarsiz bo'lsa, AI ustozdan so'rang.
             </div>
             {err && <div className="msg err" style={{ marginTop: 8 }}>{err}</div>}
           </div>

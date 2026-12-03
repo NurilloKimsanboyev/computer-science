@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import "./globals.css";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Shell from "@/components/Shell";
 import { BRAND } from "@/lib/brand";
 import { KEYWORDS, SITE_URL } from "@/lib/seo";
@@ -62,13 +62,15 @@ const jsonLd = {
 };
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
+// Logotip yozuvi: dumaloq uchli geometrik shrift — U belgisiga mos
+const brandFont = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["800"], variable: "--font-brand", display: "swap" });
 
 // Standart — kun (yorug') rejimi; foydalanuvchi tanlovi localStorage'da saqlanadi
 const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t='light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="uz" data-theme="light" className={inter.variable} suppressHydrationWarning>
+    <html lang="uz" data-theme="light" className={`${inter.variable} ${brandFont.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

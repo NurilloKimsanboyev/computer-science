@@ -346,7 +346,7 @@ console.log(talabalar.includes("Vali") ? "Vali ro'yxatda bor" : "Yo'q");`,
     tips: ["Har bir ochilgan tegni yopishni unutmang va ichma-ich teglarni to'g'ri tartibda yoping."],
     mode: "web",
     starter: `<h1>Mening birinchi sahifam</h1>
-<p>Salom! Men <b>BilimHub</b>'da o'qiyman.</p>
+<p>Salom! Men <b>UniBilim</b>'da o'qiyman.</p>
 
 <h2>Qiziqishlarim</h2>
 <ul>
