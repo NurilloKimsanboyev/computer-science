@@ -1,7 +1,7 @@
 import { BRAND } from "./brand";
 
 /** Saytning asosiy manzili (domen olinganda Vercel'da NEXT_PUBLIC_SITE_URL ni o'zgartirish kifoya) */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://computer-science-mu.vercel.app").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "https://unibilim.uz").replace(/\/+$/, "");
 
 /** Odamlar Google/Yandex'da aynan shunday yozib qidiradi (lotin, kirill, rus) */
 export const KEYWORDS = [

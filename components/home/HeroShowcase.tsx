@@ -35,7 +35,7 @@ const scenes = (sp: Special): Scene[] => [
     title: "Birinchi dasturingizni yozing",
     sub: "O'zgaruvchi, print va sikl — brauzerning o'zida",
     media: "Kod shu yerning o'zida ishlaydi", progress: 64,
-    widget: { kind: "code", lines: ['ism = "Dilnoza"', 'print("Salom,", ism)'], out: "Salom, Dilnoza" },
+    widget: { kind: "code", lines: ['ism = "Nurillo"', 'print("Salom,", ism)'], out: "Salom, Nurillo" },
     ai: "Xato chiqdimi? Qo'rqmang, hamma shundan boshlagan. Qaysi qatorda ekanini ko'rsating, birga topamiz.",
   },
   {

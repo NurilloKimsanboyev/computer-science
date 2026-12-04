@@ -3024,3 +3024,17 @@ main p, main li, main td, main h2, main h3 { overflow-wrap: break-word; }
 .bh-logo { display: inline-flex; align-items: center; }
 .bh-word { display: inline-grid; justify-items: start; line-height: 1; font-family: var(--font-brand), var(--font-inter), sans-serif; font-weight: 800; letter-spacing: -0.03em; color: var(--logo-ink); }
 .bh-word small { font-family: var(--font-inter), sans-serif; font-size: .3em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .45em; white-space: nowrap; }
+.uh-hero h1 { margin-top: 0; }
+
+/* === Hero: aylanib o'tuvchi yorliqlar === */
+.uh-marq { margin-top: 24px; overflow: hidden; max-width: 560px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.uh-marq-track { list-style: none; margin: 0; padding: 4px 0; display: flex; gap: 10px; width: max-content; animation: uhMarq 32s linear infinite; }
+.uh-marq:hover .uh-marq-track { animation-play-state: paused; }
+.uh-marq-track li { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: .9rem; font-weight: 500; color: var(--text); white-space: nowrap; }
+.uh-marq-track li svg { color: #10B981; }
+@keyframes uhMarq { to { transform: translateX(calc(-50% - 5px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .uh-marq { -webkit-mask-image: none; mask-image: none; }
+  .uh-marq-track { animation: none; flex-wrap: wrap; width: auto; }
+  .uh-marq-track li[aria-hidden] { display: none; }
+}

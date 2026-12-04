@@ -25,6 +25,16 @@ const Ico = ({ d, size = 22 }: { d: React.ReactNode; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
 );
 
+/** Hero ostida aylanib o'tuvchi yorliqlar */
+const perks = [
+  "Asosiy darslar bepul",
+  "O'qituvchi ko'magida jonli darslar",
+  "⭐ Maxsus chuqurlashtirilgan kurslar",
+  "Tushunmasangiz, AI ustoz yordam beradi",
+  "3D simulyator va interaktiv mashqlar",
+  "Telefonda ham, kompyuterda ham",
+];
+
 const tryIt = [
   { href: "/programming/playground", ic: I.code, c: "#2563EB", t: "Kod maydoni", d: "Python'da bir-ikki qator yozing va natijani shu zahoti ko'ring." },
   { href: "/builder", ic: I.cube, c: "#10B981", t: "3D kompyuter yig'ish", d: "Kompyuterni qismlarga ajratib, o'zingiz qaytadan yig'asiz. Buzib qo'yishdan qo'rqmang." },
@@ -46,13 +56,6 @@ const faq = [
   { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham bepul darslar yopilib qolmaydi." },
 ];
 
-const ages = [
-  { e: "🧒", t: "7+ bolalar" },
-  { e: "🎓", t: "O'quvchi" },
-  { e: "👨‍💼", t: "Kattalar" },
-  { e: "👵", t: "60+" },
-];
-
 const short = (s: string, n = 78) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
 
 export default async function Home() {
@@ -72,21 +75,18 @@ export default async function Home() {
       {/* ============ HERO ============ */}
       <section className="uh-hero">
         <div className="uh-hero-l">
-          <span className="uh-badge"><Ico d={I.spark} size={15} /> {BRAND.tagline}</span>
           <h1>Ko&apos;rib tushuning,<br /><span>sinab o&apos;rganing.</span></h1>
           <p className="uh-lead">Kompyuterni endi o&apos;rganayotgan bo&apos;lsangiz ham, birinchi dasturingizni yozmoqchi bo&apos;lsangiz ham — shu yerda o&apos;z tilingizda, qadamma-qadam o&apos;rganasiz.</p>
           <div className="uh-cta">
             <Link href="/yonalish" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
             <Link href="/yonalish/tanlash" className="btn big"><Ico d={I.q} size={18} /> Menga qaysi yo&apos;nalish mos?</Link>
           </div>
-          <ul className="uh-ticks">
-            <li><Ico d={I.check} size={16} /> Asosiy darslar bepul</li>
-            <li><Ico d={I.check} size={16} /> Ro&apos;yxatdan o&apos;tish shart emas</li>
-            <li><Ico d={I.check} size={16} /> Tushunmasangiz, AI ustoz yordam beradi</li>
-          </ul>
-          <div className="uh-ages">
-            <span>Kimlar uchun:</span>
-            {ages.map((a) => <span key={a.t} className="uh-age"><i aria-hidden>{a.e}</i>{a.t}</span>)}
+          <div className="uh-marq" aria-label="Afzalliklar">
+            <ul className="uh-marq-track">
+              {[...perks, ...perks].map((t, i) => (
+                <li key={i} aria-hidden={i >= perks.length || undefined}><Ico d={I.check} size={16} /> {t}</li>
+              ))}
+            </ul>
           </div>
         </div>
 
@@ -106,7 +106,6 @@ export default async function Home() {
         <section className="uh-sec uh-start">
           <div className="uh-head">
             <div>
-              <h2>Qayerdan boshlaysiz?</h2>
               <p>Bilmasangiz, birinchisidan boshlang: har bir yo&apos;nalish oldingisiga tayanadi</p>
             </div>
             <Link href="/yonalish" className="btn">Barcha {car.length} yo&apos;nalish →</Link>
