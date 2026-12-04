@@ -3038,3 +3038,25 @@ main p, main li, main td, main h2, main h3 { overflow-wrap: break-word; }
   .uh-marq-track { animation: none; flex-wrap: wrap; width: auto; }
   .uh-marq-track li[aria-hidden] { display: none; }
 }
+
+/* === Mobil: gorizontal toshib chiqishning oldini olish === */
+html, body { max-width: 100%; overflow-x: clip; }
+.ub-body > main, .ub-body > aside { min-width: 0; }
+.uh-hero > *, .uh-sec, .uh-try > *, .uh-steps > *, .uh-faq > *, .uh-foot > * { min-width: 0; }
+.uh-marq { max-width: min(560px, 100%); }
+@media (max-width: 980px) { .uh-hero { grid-template-columns: minmax(0, 1fr); } }
+/* yuqori menyu tor ekranlarda (320 px dan) sig'sin; "chiqiq"li telefonlar uchun xavfsiz chekka */
+.ub-top > * { flex: none; }
+.ub-top .searchbtn { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.ub-top .searchbtn span:not(.kbd) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@supports (padding: max(0px)) {
+  .ub-top { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  @media (min-width: 901px) { .ub-top { padding-left: max(20px, calc((100vw - 1180px) / 2 + 24px)); padding-right: max(20px, calc((100vw - 1180px) / 2 + 24px)); } .ub.has-course .ub-top { padding-left: 20px; padding-right: 20px; } }
+}
+@media (max-width: 380px) {
+  .ub-top { gap: 4px; }
+  .ub-top .iconbtn { width: 34px; height: 34px; }
+  .uh-hero h1 { font-size: 2.1rem; }
+  .uh-cta .btn { width: 100%; justify-content: center; }
+  .hsx .uh-ai { width: 78%; } .hsx .uh-code { width: 74%; }
+}
