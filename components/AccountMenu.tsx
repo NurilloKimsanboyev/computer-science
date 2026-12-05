@@ -51,6 +51,7 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
             <b>{me.name}</b>
             <div className="small">{sub}</div>
           </div>
+          <Link href="/learn" className="acct-item">📊 Mening sahifam</Link>
           <Link href="/subscribe" className="acct-item">⭐ {u?.paid ? "Obunam" : "Obuna va maxsus kurslar"}</Link>
           {me.plan !== "self" && <Link href="/assignments" className="acct-item">📝 Topshiriqlar</Link>}
           <Link href="/yonalish" className="acct-item">🧭 Barcha yo&apos;nalishlar</Link>

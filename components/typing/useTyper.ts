@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { judgeKey, NEW_COMBO } from "@/lib/typing";
 
 export type CharState = "" | "o" | "x";
 
@@ -15,14 +16,17 @@ export function useTyper(text: string, opts: { strict?: boolean; active?: boolea
   const [done, setDone] = useState(false);
   const [now, setNow] = useState(0);
   const [last, setLast] = useState<{ key: string; good: boolean; n: number } | null>(null);
+  // yangi alifbo harfi ikki tugma bilan yozilayotgan bo'lsa (s → h = ş), birinchi tugma shu yerda turadi
+  const [pend, setPend] = useState("");
   const startRef = useRef(0);
   const endRef = useRef(0);
-  const live = useRef({ pos: 0, ok: 0, bad: 0, states: [] as CharState[], done: false, text });
+  const live = useRef({ pos: 0, ok: 0, bad: 0, states: [] as CharState[], done: false, text, pend: "" });
   const cb = useRef(onFinish);
   cb.current = onFinish;
 
   const reset = useCallback(() => {
-    live.current = { pos: 0, ok: 0, bad: 0, states: [], done: false, text: live.current.text };
+    live.current = { pos: 0, ok: 0, bad: 0, states: [], done: false, text: live.current.text, pend: "" };
+    setPend("");
     startRef.current = 0;
     endRef.current = 0;
     setPos(0);
@@ -61,6 +65,7 @@ export function useTyper(text: string, opts: { strict?: boolean; active?: boolea
       if (L.done) return;
       if (e.key === "Backspace") {
         e.preventDefault();
+        if (L.pend) { L.pend = ""; setPend(""); return; }
         if (!strict && L.pos > 0) {
           L.pos -= 1;
           L.states = L.states.slice(0, L.pos);
@@ -76,7 +81,19 @@ export function useTyper(text: string, opts: { strict?: boolean; active?: boolea
         setStarted(true);
       }
       const expected = L.text[L.pos];
-      const good = e.key === expected;
+      // Yangi harflar: ş = s+h, ç = c+h, ö = o+', ğ = g+', ʼ = ' (klaviaturada alohida tugma bo'lmasa)
+      const verdict = judgeKey(expected, L.pend, e.key);
+      if (verdict === "wait") {
+        L.pend = e.key;
+        setPend(e.key);
+        setLast({ key: e.key, good: true, n: Math.random() });
+        return;
+      }
+      const good = verdict === "ok";
+      if (L.pend) {
+        L.pend = "";
+        setPend("");
+      }
       setLast({ key: e.key, good, n: Math.random() });
       if (good) {
         L.ok += 1;
@@ -106,5 +123,9 @@ export function useTyper(text: string, opts: { strict?: boolean; active?: boolea
   }, [started, done]);
 
   const ms = !started ? 0 : (done ? endRef.current : now || performance.now()) - startRef.current;
-  return { pos, states, ok, bad, started, done, ms, last, reset, finish, okChars: states.filter((s) => s === "o").length };
+  // klaviatura ko'rsatmasi uchun keyingi tugma (ikki tugmali harfning ikkinchi qismi ham)
+  const exp = text[pos];
+  const combo = pend && exp && NEW_COMBO[exp] ? NEW_COMBO[exp].find((c) => c[0] === pend) : undefined;
+  const next = combo ? combo[1] : exp;
+  return { pos, states, ok, bad, started, done, ms, last, reset, finish, pend, next, okChars: states.filter((s) => s === "o").length };
 }

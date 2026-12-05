@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { getStore } from "@/lib/server/store";
 import { AI_MODEL } from "@/lib/server/ai";
+import { addGlobal, aiDown, estTokens, globalUsage, isAccountError, markDown } from "@/lib/server/aiBudget";
+import { getSettings } from "@/lib/server/settings";
+
+/** Bitta IP uchun kunlik yangi (keshda yo'q) tarjima belgilari chegarasi — begona matnlar bilan suiiste'mol qilinmasin */
+const IP_DAILY_CHARS = 40_000;
+const ipDay = new Map<string, { day: string; chars: number }>();
 
 /**
  * Sayt matnini UZ → RU/EN tarjima qiladi (AI). Har bir satr bir marta tarjima qilinadi:
@@ -41,11 +47,16 @@ Rules:
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": k, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: AI_MODEL(), max_tokens: 8000, system, messages: [{ role: "user", content: JSON.stringify(texts) }] }),
+      body: JSON.stringify({ model: AI_MODEL(), max_tokens: Math.min(8000, 300 + estTokens(JSON.stringify(texts).length) * 2), system, messages: [{ role: "user", content: JSON.stringify(texts) }] }),
       signal: ctl.signal,
     });
     const j: any = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j?.error?.message || `AI ${r.status}`), { status: 502 });
+    if (!r.ok) {
+      const m = j?.error?.message || `AI ${r.status}`;
+      if (isAccountError(r.status, m)) markDown(m);
+      throw Object.assign(new Error(m), { status: 502 });
+    }
+    void addGlobal((j?.usage?.input_tokens ?? 0) + (j?.usage?.output_tokens ?? 0), "tr");
     const text = (Array.isArray(j.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
     const a = text.indexOf("["), b = text.lastIndexOf("]");
     const arr = a >= 0 && b > a ? JSON.parse(text.slice(a, b + 1)) : null;
@@ -81,6 +92,16 @@ export async function POST(req: Request) {
     missing.push(s);
   }
   if (missing.length) {
+    // tarjima byudjeti: hisob ishlamasa yoki kunlik chegara tugasa — tarjimasiz (o'zbekcha) qoladi
+    const st = await getSettings();
+    const g = await globalUsage();
+    const chars = missing.reduce((n, x) => n + x.length, 0);
+    const day = new Date().toISOString().slice(0, 10);
+    const q = ipDay.get(ip);
+    const ipUsed = q && q.day === day ? q.chars : 0;
+    if (aiDown() || g.tr + estTokens(chars) * 3 > st.ai_translate || ipUsed + chars > IP_DAILY_CHARS) return NextResponse.json({ out, limited: true });
+    ipDay.set(ip, { day, chars: ipUsed + chars });
+    if (ipDay.size > 5000) ipDay.clear();
     try {
       const tr = await aiTranslate(lang, missing);
       for (let i = 0; i < missing.length; i++) {

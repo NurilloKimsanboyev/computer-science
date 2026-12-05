@@ -1,15 +1,10 @@
 "use client";
 import { useSyncExternalStore } from "react";
-
-export type Progress = {
-  visited: string[];
-  quiz: Record<string, { best: number; total: number }>;
-  typing: Record<string, { stars: number; wpm: number; acc: number }>;
-  scores: Record<string, number>;
-};
+import { dayKey, trimDays, type Progress } from "./progressMerge";
+export type { Progress };
 
 const KEY = "kompyuter-progress-v1";
-const EMPTY: Progress = { visited: [], quiz: {}, typing: {}, scores: {} };
+const EMPTY: Progress = { visited: [], quiz: {}, typing: {}, scores: {}, days: {} };
 let cur: Progress = EMPTY;
 let loaded = false;
 const subs = new Set<() => void>();
@@ -19,7 +14,7 @@ function load() {
   loaded = true;
   try {
     const s = localStorage.getItem(KEY);
-    if (s) cur = { ...EMPTY, ...JSON.parse(s) };
+    if (s) { const j = JSON.parse(s); cur = { ...EMPTY, ...j, days: j.days && typeof j.days === "object" ? j.days : {} }; }
   } catch {}
 }
 
@@ -59,32 +54,40 @@ export function useProgress(): Progress {
   );
 }
 
+/** Bugungi faollikni +1 qiladi (streak va kunlik maqsad uchun) */
+const withDay = (p: Progress): Progress => {
+  const k = dayKey();
+  return { ...p, days: trimDays({ ...(p.days ?? {}), [k]: ((p.days ?? {})[k] ?? 0) + 1 }) };
+};
+
 export function markVisited(id: string) {
   load();
-  if (!cur.visited.includes(id)) save({ ...cur, visited: [...cur.visited, id] });
+  if (!cur.visited.includes(id)) save(withDay({ ...cur, visited: [...cur.visited, id] }));
 }
 
 export function saveQuiz(id: string, score: number, total: number) {
   load();
   const o = cur.quiz[id];
-  if (!o || score / total > o.best / o.total) save({ ...cur, quiz: { ...cur.quiz, [id]: { best: score, total } } });
+  const next = !o || score / total > o.best / o.total ? { ...cur, quiz: { ...cur.quiz, [id]: { best: score, total } } } : cur;
+  save(withDay(next));
 }
 
 export function resetProgress() {
   load();
-  save({ visited: [], quiz: {}, typing: {}, scores: {} });
+  save({ visited: [], quiz: {}, typing: {}, scores: {}, days: {} });
 }
 
 export function saveTyping(id: string, r: { stars: number; wpm: number; acc: number }) {
   load();
   const o = cur.typing[id];
   const best = !o ? r : { stars: Math.max(o.stars, r.stars), wpm: Math.max(o.wpm, r.wpm), acc: Math.max(o.acc, r.acc) };
-  save({ ...cur, typing: { ...cur.typing, [id]: best } });
+  save(withDay({ ...cur, typing: { ...cur.typing, [id]: best } }));
 }
 
 export function saveScore(id: string, score: number) {
   load();
-  if (score > (cur.scores[id] ?? 0)) save({ ...cur, scores: { ...cur.scores, [id]: score } });
+  // har bir o'ynalgan o'yin — faollik; rekord bo'lsa ball ham yangilanadi
+  save(withDay(score > (cur.scores[id] ?? 0) ? { ...cur, scores: { ...cur.scores, [id]: score } } : cur));
 }
 
 /* ───── Serverga sinxronlash uchun (lib/sync.ts ishlatadi) ───── */

@@ -18,6 +18,7 @@ const SCORE_RULES: { re: RegExp; max: number }[] = [
   { re: /^race$/, max: 220 }, // poyga (WPM)
   { re: /^(blitz|rain)$/, max: 100000 },
   { re: /^build:(pc|laptop)$/, max: 3 }, // yig'ish simulyatori (yulduzlar)
+  { re: /^(stars|archer|jump|mole|strike)$/, max: 500000 }, // arcade o'yinlar (ball)
 ];
 
 export function strictProgress(p: Progress): Progress {
@@ -34,6 +35,9 @@ export function strictProgress(p: Progress): Progress {
     const rule = SCORE_RULES.find((r) => r.re.test(k));
     if (rule) out.scores[k] = Math.min(v, rule.max);
   }
+  // faollik kunlari: kelajakdagi sanalar va kuniga 200 dan ortiq amal qabul qilinmaydi
+  const tomorrow = new Date(Date.now() + 36 * 3600_000).toISOString().slice(0, 10);
+  for (const [k, v] of Object.entries(p.days ?? {})) if (k <= tomorrow) out.days[k] = Math.min(v, 200);
   return out;
 }
 

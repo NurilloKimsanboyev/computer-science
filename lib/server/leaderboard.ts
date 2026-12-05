@@ -1,7 +1,7 @@
 import { getStore, Row } from "./store";
 
 /** Reytingdagi o'yinlar */
-export const LB_GAMES = ["stars", "archer"] as const;
+export const LB_GAMES = ["stars", "archer", "jump", "mole", "strike"] as const;
 export type LbGame = (typeof LB_GAMES)[number];
 export type LbPeriod = "day" | "week";
 export type LbRow = { student_id: string; name: string; score: number };

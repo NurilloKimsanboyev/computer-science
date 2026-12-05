@@ -564,7 +564,7 @@ export default function Arcade({ variant }: { variant: Variant }) {
       ctx.clearRect(0, 0, W, H);
       if (bg.current) ctx.drawImage(bg.current, 0, 0, W, H);
       ctx.save();
-      if (s.shake > 0) ctx.translate(rand(-s.shake, s.shake), rand(-s.shake, s.shake));
+      if (s.shake > 0 && phaseRef.current === "play") ctx.translate(rand(-s.shake, s.shake), rand(-s.shake, s.shake));
 
       if (variant === "space") drawStars(ctx, W, H);
       else drawClouds(ctx, W);
@@ -586,8 +586,8 @@ export default function Arcade({ variant }: { variant: Variant }) {
       variant === "space" ? drawShip(ctx, s) : drawArcher(ctx, s);
       ctx.restore();
 
-      if (s.flash > 0) { ctx.fillStyle = `rgba(239,68,68,${s.flash * 0.12})`; ctx.fillRect(0, 0, W, H); }
-      if (s.hurt > 0) {
+      if (s.flash > 0 && phaseRef.current === "play") { ctx.fillStyle = `rgba(239,68,68,${s.flash * 0.12})`; ctx.fillRect(0, 0, W, H); }
+      if (s.hurt > 0 && phaseRef.current === "play") {
         const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.7);
         v.addColorStop(0, "rgba(239,68,68,0)");
         v.addColorStop(1, `rgba(239,68,68,${s.hurt * 0.35})`);

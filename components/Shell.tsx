@@ -61,7 +61,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   const trackSearch = useTrackSearch();
   // Dashboardda yaratilgan barcha e'lon qilingan yo'nalishlar (pulliklari qulf belgisi bilan)
   const customTracks = tracks;
-  const lockHref = (href: string) => `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`;
+  const guest = u?.who === "guest";
+  // mehmon uchun yopiq dars → kirish sahifasi (kirgach o'sha darsga qaytadi); a'zo uchun → obuna sahifasi
+  const lockHref = (href: string) => (guest ? `/login?next=${encodeURIComponent(href)}&why=guest` : `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`);
   const seen = new Set(progress.visited);
 
   // Kirish/chiqish yoki tasdiqlanishdan keyin ochiq darslar qayta olinadi
@@ -141,6 +143,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     { href: "/yonalish", t: "Yo'nalishlar", on: path.startsWith("/yonalish") && !course },
     { href: "/#amaliyot", t: "Amaliyot", on: false },
     { href: "/courses", t: "Kurslar", on: path.startsWith("/courses") },
+    { href: "/speaking", t: "🎤 Speaking", on: path.startsWith("/speaking") },
     { href: "/subscribe", t: "Obuna", on: path.startsWith("/subscribe") },
   ];
 
@@ -158,7 +161,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <ol className="cs-list">
         {course.lessons.map((l, i) => (
           <li key={l.id}>
-            <Link href={l.href} className={`cs-l${l.on ? " on" : ""}${l.done ? " done" : ""}${l.locked ? " locked" : ""}`} aria-current={l.on ? "page" : undefined} title={l.locked ? "Obuna bilan ochiladi" : undefined}>
+            <Link href={l.href} className={`cs-l${l.on ? " on" : ""}${l.done ? " done" : ""}${l.locked ? " locked" : ""}`} aria-current={l.on ? "page" : undefined} title={l.locked ? (guest ? "Tizimga kirgach ochiladi" : "Obuna bilan ochiladi") : undefined}>
               <span className="cs-n" aria-hidden>{l.locked ? "🔒" : l.done ? "✓" : i + 1}</span>
               <span className="cs-lt">{l.label}</span>
             </Link>

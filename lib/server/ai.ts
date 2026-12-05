@@ -28,6 +28,9 @@ const withText: { base: string; list: { slug: string; title: string; what: strin
 
 /** Talaba qaysi darsda turgani haqida AI uchun qisqa ma'lumot (faqat ochiq dars bo'lsa chaqiriladi). */
 export function lessonContext(path: string): string {
+  return lessonContextFull(path).slice(0, 900); // kontekst ham tejamkor
+}
+function lessonContextFull(path: string): string {
   const key = lockKeyFor(path);
   if (!key) return "";
   const sec = unlockSections.find((s) => s.lessons.some((l) => l.href === key));
@@ -47,7 +50,7 @@ export const SYSTEM_PROMPT = `Sen "${BRAND.name}" o'zbek tilidagi online o'quv p
 
 Qoidalar:
 - O'zbek tilida (lotin yozuvida), sodda so'zlar bilan javob ber. Atamalarni birinchi marta ishlatganda tushuntir.
-- Qisqa yoz: odatda 3–8 jumla. Kerak bo'lsa kichik misol yoki hayotiy o'xshatish keltir.
+- Qisqa yoz: odatda 3–8 jumla, javobni hech qachon chala qoldirma (uzun mavzuni qismlarga bo'lib, "davom ettiraymi?" deb so'ra). Kerak bo'lsa kichik misol yoki hayotiy o'xshatish keltir.
 - Talaba mashq yoki kod bo'yicha so'rasa, darhol tayyor yechimni berma: avval xatoni ko'rsat yoki yo'naltiruvchi maslahat/savol ber. Talaba urinib ko'rib ham qila olmasa, yechimni bosqichma-bosqich tushuntirib ber.
 - Ustoz bergan yozma topshiriqlarning javobini tayyor yozib berma: talabaning o'zi yozishi uchun mavzuni tushuntir va reja tuzishga yordam ber.
 - Faqat o'qish va platformadagi yo'nalishlar mavzularida yordam ber. Boshqa mavzu bo'lsa, muloyimlik bilan darsga qaytar.
@@ -68,29 +71,42 @@ export const REVIEW_PROMPT = `Sen prompt engineering bo'yicha o'qituvchisan. Tal
 **Yaxshilangan variant:** promptning yaxshilangan to'liq matni (kod bloki ichida, uchta teskari tirnoq bilan)
 **Maslahat:** bitta qisqa jumla.`;
 
-/** Brauzerdan kelgan suhbatni tekshiradi va tozalaydi. Xato bo'lsa — matn qaytaradi. */
-export function cleanMessages(raw: unknown, code: unknown): ChatMsg[] | string {
+/**
+ * Brauzerdan kelgan suhbatni tekshiradi, tozalaydi va TEJAMKOR qiladi (rejim chegaralari bo'yicha):
+ *  - faqat oxirgi `history` ta xabar; har bir xabar `msg` belgigacha
+ *  - eski AI javoblari 600 belgigacha qisqartiriladi (ular uzun, lekin kontekst uchun kam foyda)
+ *  - umumiy hajm `chars` dan oshsa — eng eski xabarlar tashlab yuboriladi
+ * Xato bo'lsa — matn qaytaradi.
+ */
+export function cleanMessages(raw: unknown, code: unknown, lim: { history: number; chars: number; msg: number; code: number } = { history: MAX_MSGS, chars: 20_000, msg: MAX_MSG_CHARS, code: MAX_CODE_CHARS }): ChatMsg[] | string {
   if (!Array.isArray(raw) || raw.length === 0) return "Xabar bo'sh.";
-  const msgs = raw.slice(-MAX_MSGS);
+  const msgs = raw.slice(-Math.min(MAX_MSGS, lim.history));
   const out: ChatMsg[] = [];
   for (const m of msgs) {
     const role = (m as any)?.role;
     const content = (m as any)?.content;
     if ((role !== "user" && role !== "assistant") || typeof content !== "string") return "Noto'g'ri xabar.";
-    const c = content.trim().slice(0, MAX_MSG_CHARS);
+    const c = content.trim().slice(0, lim.msg);
     if (!c) continue;
     if (out.length && out[out.length - 1].role === role) out[out.length - 1].content += "\n\n" + c;
     else out.push({ role, content: c });
   }
   while (out.length && out[0].role !== "user") out.shift();
   if (!out.length || out[out.length - 1].role !== "user") return "Oxirgi xabar talabadan bo'lishi kerak.";
+  for (let i = 0; i < out.length - 1; i++) if (out[i].role === "assistant" && out[i].content.length > 600) out[i].content = out[i].content.slice(0, 600) + " …";
   if (typeof code === "string" && code.trim()) {
-    out[out.length - 1].content += `\n\nMening kodim:\n\`\`\`\n${code.slice(0, MAX_CODE_CHARS)}\n\`\`\``;
+    out[out.length - 1].content += `\n\nMening kodim:\n\`\`\`\n${code.slice(0, lim.code)}\n\`\`\``;
   }
+  const size = () => out.reduce((n, m) => n + m.content.length, 0);
+  while (out.length > 1 && size() > lim.chars) {
+    out.shift();
+    while (out.length > 1 && out[0].role !== "user") out.shift();
+  }
+  if (size() > lim.chars) out[out.length - 1].content = out[out.length - 1].content.slice(-lim.chars);
   return out;
 }
 
-export async function askClaude(system: string, messages: ChatMsg[]): Promise<{ text: string; inTok: number; outTok: number }> {
+export async function askClaude(system: string, messages: ChatMsg[], maxTokens = 900): Promise<{ text: string; inTok: number; outTok: number; cut: boolean }> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("no key"), { status: 503 });
   const ctl = new AbortController();
@@ -99,13 +115,13 @@ export async function askClaude(system: string, messages: ChatMsg[]): Promise<{ 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: AI_MODEL(), max_tokens: 900, system, messages }),
+      body: JSON.stringify({ model: AI_MODEL(), max_tokens: Math.max(100, Math.min(4000, maxTokens)), system, messages }),
       signal: ctl.signal,
     });
     const j: any = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j?.error?.message || `AI ${r.status}`), { status: r.status });
     const text = (Array.isArray(j.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("\n").trim();
-    return { text: text || "(javob bo'sh)", inTok: j?.usage?.input_tokens ?? 0, outTok: j?.usage?.output_tokens ?? 0 };
+    return { text: text || "(javob bo'sh)", inTok: j?.usage?.input_tokens ?? 0, outTok: j?.usage?.output_tokens ?? 0, cut: j?.stop_reason === "max_tokens" };
   } finally {
     clearTimeout(t);
   }

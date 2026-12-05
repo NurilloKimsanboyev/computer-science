@@ -19,7 +19,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [info, setInfo] = useState<{ enabled: boolean; left: number | null; limit: number | null; reason?: string } | null>(null);
+  const [info, setInfo] = useState<{ enabled: boolean; left: number | null; limit: number | null; reason?: string; tier?: string; tierLabel?: string; tokLeft?: number; tokLimit?: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const store = me ? `kn-ai:${me.id}` : "kn-ai:admin";
 
@@ -55,7 +55,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
       setMsgs((m) => [...m, { role: "user", content: shown }]);
       setText("");
       setBusy(true);
-      const r = await api<{ reply: string; left: number | null }>("/api/ai/chat", {
+      const r = await api<{ reply: string; left: number | null; tokLeft?: number }>("/api/ai/chat", {
         messages: history.slice(-16).map(({ role, content }) => ({ role, content })),
         code,
         path,
@@ -67,7 +67,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
         return;
       }
       setMsgs((m) => [...m, { role: "assistant", content: r.data.reply }]);
-      setInfo((i) => (i ? { ...i, left: r.data.left } : i));
+      setInfo((i) => (i ? { ...i, left: r.data.left, tokLeft: r.data.tokLeft ?? i.tokLeft } : i));
     },
     [busy, msgs, path, loadInfo],
   );
@@ -95,7 +95,10 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
         <div className="ai-panel" role="dialog" aria-label="AI ustoz">
           <div className="ai-head">
             <b>🤖 AI ustoz</b>
-            <span className="small">{info.left != null ? `bugun ${info.left} ta savol qoldi` : "ustoz rejimi"}</span>
+            {info.tierLabel && <span className={`ai-tier t-${info.tier}`} title="Sizning AI rejimingiz">{info.tierLabel}</span>}
+            <span className="small" title={info.tokLimit ? `Bugungi AI hajmi: ${Math.round(((info.tokLeft ?? 0) / info.tokLimit) * 100)}% qoldi` : undefined}>
+              {info.left != null ? `bugun ${info.left}/${info.limit} savol` : "ustoz rejimi"}
+            </span>
             <span style={{ flex: 1 }} />
             {msgs.length > 0 && <button className="iconbtn" title="Suhbatni tozalash" onClick={() => setMsgs([])}>🗑️</button>}
             <button className="iconbtn" onClick={() => setOpen(false)} aria-label="Yopish">✕</button>
@@ -115,8 +118,8 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
               </div>
             ))}
             {busy && <div className="ai-msg assistant"><span className="ai-dots">●●●</span></div>}
-            {info.left === 0 && me?.plan === "self" && !busy && (
-              <div className="small" style={{ padding: 6 }}>Ko'proq savol uchun <Link href="/subscribe">obuna bo'ling</Link>.</div>
+            {(info.left === 0 || info.tokLeft === 0) && info.tier !== "pro" && me?.plan === "self" && !busy && (
+              <div className="small" style={{ padding: 6 }}>Ko'proq savol uchun <Link href="/subscribe">{info.tier === "free" ? "obuna bo'ling" : "maxsus kursga yoziling"}</Link>.</div>
             )}
           </div>
           <form className="ai-input" onSubmit={(e) => { e.preventDefault(); send(text); }}>

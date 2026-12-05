@@ -1,82 +1,53 @@
 "use client";
 import Link from "next/link";
-import { useEffect } from "react";
-import { useMe } from "@/lib/account";
-import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
+import { useEffect, useState } from "react";
+import { useMe, type Me } from "@/lib/account";
+import { refreshUnlocks, useUnlocks, type Unlocks } from "@/lib/unlocks";
 import { lessonSections } from "@/lib/lessons";
-import { fmtDate } from "@/lib/format";
+import { dayKey, type Progress } from "@/lib/progressMerge";
+import StudentDashboard from "@/components/learn/StudentDashboard";
+
+/** Faqat lokal ishlab chiqish uchun: /learn?demo=1 — namunaviy ma'lumot bilan dashboard (serverda o'chiq) */
+function demoData(): { me: Me; u: Unlocks; p: Progress } {
+  const all = lessonSections.flatMap((s) => s.lessons.map((l) => l.href));
+  const done = all.filter((_, i) => i % 3 !== 2).slice(0, Math.round(all.length * 0.35));
+  const days: Record<string, number> = {};
+  for (let i = 0; i < 100; i++) {
+    const d = new Date(Date.now() - i * 86400000);
+    if (i < 5 || Math.sin(i * 1.7) > 0.1) days[dayKey(d)] = 1 + Math.round(Math.abs(Math.sin(i * 2.3)) * 6);
+  }
+  days[dayKey()] = 2;
+  return {
+    me: { id: "demo", name: "Nurillo Kimsanboyev", phone: "", approved: true, plan: "self", paid_until: null, group: null },
+    u: { all: false, keys: all.slice(0, Math.round(all.length * 0.6)), done, paid: false, locked: [] },
+    p: { visited: done, quiz: { a: { best: 9, total: 10 }, b: { best: 10, total: 10 } }, typing: { t1: { stars: 3, wpm: 42, acc: 97 } }, scores: { jump: 713, mole: 202, strike: 1871, "build:pc": 3 }, days },
+  };
+}
 
 export default function LearnPage() {
   const me = useMe();
   const u = useUnlocks();
+  const [demo, setDemo] = useState<ReturnType<typeof demoData> | null>(null);
   useEffect(() => {
     refreshUnlocks(true);
+    if (process.env.NODE_ENV !== "production" && new URLSearchParams(location.search).get("demo")) setDemo(demoData());
   }, []);
 
-  if (me === undefined || !u) return <p className="small">Yuklanmoqda…</p>;
+  if (demo) return <StudentDashboard me={demo.me} u={demo.u} demo={demo.p} />;
+  if (me === undefined || !u)
+    return (
+      <div className="ld ld-skel" aria-busy="true">
+        <div className="sk h" /><div className="sk c" /><div className="sk r" />
+      </div>
+    );
   if (!me)
     return (
       <div className="panel" style={{ maxWidth: 620, margin: "30px auto", textAlign: "center" }}>
         <div style={{ fontSize: "3rem" }}>🎓</div>
-        <h1>Mening yo'lim</h1>
-        <p>Darslarni ko'rish uchun tizimga kiring.</p>
-        <Link href="/login" className="btn pri">Kirish</Link>
+        <h1>Mening sahifam</h1>
+        <p>Natijalaringiz, streak va yutuqlaringizni ko&apos;rish uchun tizimga kiring.</p>
+        <Link href="/login?next=/learn" className="btn pri">Kirish</Link>
       </div>
     );
-
-  const done = new Set(u.done ?? []);
-  const isOpen = (h: string) => u.all || u.keys.includes(h);
-  const total = lessonSections.reduce((n, s) => n + s.lessons.length, 0);
-  const doneN = lessonSections.flatMap((s) => s.lessons).filter((l) => done.has(l.href)).length;
-  const firstNext = lessonSections.flatMap((s) => s.lessons).find((l) => isOpen(l.href) && !done.has(l.href));
-
-  return (
-    <div>
-      <h1>🗺️ Mening yo'lim</h1>
-      {me.plan !== "self" ? (
-        <p className="small">Siz guruh talabasisiz: darslarni ustozingiz ochib boradi. Ochiq darslar chap menyuda.</p>
-      ) : (
-        <>
-          <div className="panel" style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap", marginBottom: 18 }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <b>{doneN} / {total} dars tugatildi</b>
-              <div className="progress" style={{ marginTop: 8 }}><i style={{ width: `${Math.round((doneN / total) * 100)}%` }} /></div>
-              <div className="small" style={{ marginTop: 8 }}>
-                {u.paid ? <>✅ Obuna faol: <b>{fmtDate(u.paid_until)}</b> gacha</> : <>🔓 Sinov rejimi: har bo'limning 1-darsi ochiq. Hammasini ochish uchun obuna bo'ling.</>}
-              </div>
-            </div>
-            {firstNext && <Link href={firstNext.href} className="btn pri">▶ Davom etish: {firstNext.title}</Link>}
-            <Link href="/subscribe" className="btn">💳 {u.paid ? "Obunani uzaytirish" : "Obuna bo'lish"}</Link>
-          </div>
-          <p className="small" style={{ marginTop: 0 }}>
-            Har bo'lim ichida darslar ketma-ket ochiladi: darsni o'qib, oxiridagi <b>"✓ Darsni tugatdim"</b> tugmasini bosing — keyingisi ochiladi.
-            Bo'limlarni istalgan tartibda o'qishingiz mumkin. Savollar bo'lsa pastdagi 🤖 AI ustozdan so'rang.
-          </p>
-        </>
-      )}
-      {lessonSections.map((s) => {
-        const n = s.lessons.filter((l) => done.has(l.href)).length;
-        return (
-          <div className="panel road-sec" key={s.id}>
-            <div className="row" style={{ justifyContent: "space-between" }}>
-              <b>{s.emoji} {s.label}</b>
-              <span className="small">{n} / {s.lessons.length}</span>
-            </div>
-            <div className="mini" style={{ marginTop: 6 }}><i style={{ width: `${(n / s.lessons.length) * 100}%` }} /></div>
-            <div className="road">
-              {s.lessons.map((l) =>
-                isOpen(l.href) ? (
-                  <Link key={l.href} href={l.href} className={!done.has(l.href) && l.href === firstNext?.href ? "cur" : ""}>
-                    {done.has(l.href) ? "✅" : "▶️"} {l.title}
-                  </Link>
-                ) : (
-                  <span key={l.href} className="rl">🔒 {l.title}</span>
-                ),
-              )}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  return <StudentDashboard me={me} u={u} />;
 }

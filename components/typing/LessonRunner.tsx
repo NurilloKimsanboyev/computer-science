@@ -91,10 +91,10 @@ export default function LessonRunner({ id }: { id: string }) {
       ) : (
         <>
           <div style={{ marginTop: 14 }}>
-            <TextView text={text} pos={t.pos} states={t.states} flash={t.last && !t.last.good ? t.last.n : 0} />
+            <TextView text={text} pos={t.pos} states={t.states} pend={t.pend} flash={t.last && !t.last.good ? t.last.n : 0} />
           </div>
           {!t.started && <p style={{ textAlign: "center", color: "var(--a)", fontWeight: 700 }}>⌨️ Boshlash uchun birinchi harfni bosing</p>}
-          <Keyboard next={text[t.pos]} pressed={t.last} legend />
+          <Keyboard next={t.next} pressed={t.last} legend />
           <div className="ctrls">
             <button className="btn" onClick={restart}>↺ Boshidan</button>
           </div>

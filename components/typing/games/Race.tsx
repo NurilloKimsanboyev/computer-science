@@ -132,7 +132,7 @@ export default function Race() {
             <>
               <Stats items={[{ label: "WPM", value: t.started ? Math.round(calcWpm(t.pos, t.ms)) : 0 }, { label: "Aniqlik", value: `${calcAcc(t.ok, t.bad)}%` }, { label: "Jarayon", value: `${Math.round(me * 100)}%` }]} />
               <div style={{ marginTop: 12 }}>
-                <TextView text={text} pos={t.pos} states={t.states} flash={t.last && !t.last.good ? t.last.n : 0} height={110} />
+                <TextView text={text} pos={t.pos} states={t.states} pend={t.pend} flash={t.last && !t.last.good ? t.last.n : 0} height={110} />
               </div>
             </>
           )}

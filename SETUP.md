@@ -212,3 +212,16 @@ alohida (test) bot oching: webhook ulangan bot bilan polling ishlamaydi.
 
 Xavfsizlik: havola 5 daqiqa amal qiladi, bir marta ishlaydi va faqat tugmani bosgan brauzerda
 kirishni ochadi (maxfiy cookie). Webhook faqat to'g'ri maxfiy sarlavha bilan qabul qilinadi.
+
+## 🎤 Speaking imtihoni (Multilevel CEFR; IELTS — zaxira)
+
+Sahifalar: `/speaking` (tanlash), `/speaking/multilevel` (imtihon), `/speaking/r/<id>` (natija), `/speaking/admin` (ustoz: barcha natijalar).
+
+1. **Supabase** → SQL Editor: `supabase/schema.sql` dagi **v12** bo'limini ishga tushiring (`speaking_exams`, `tg_links` jadvallari).
+   Audio yozuvlar Storage'dagi yopiq **speaking** bucketiga yoziladi — sayt uni birinchi yozuvda o'zi yaratadi.
+2. **AI**: alohida kalit kerak emas — `ANTHROPIC_API_KEY` (AI ustoz bilan umumiy). Bitta to'liq test ≈ 10–15 ming token.
+3. **Limitlar**: Ustoz paneli → Sozlamalar → AI ustoz → har rejim uchun «🎤 Speaking imtihoni / kun» (standart: Bepul 1, Obuna 3, Maxsus 8).
+4. **Telegram**: mavjud UniBilim boti ishlatiladi. Telegram orqali kirgan o'quvchilar avtomatik ulangan; boshqalar imtihon sahifasidagi «Telegram'ga ulash» tugmasini bosadi.
+5. **Brauzer**: nutq matnga brauzerning o'zida o'giriladi (Web Speech API) — **Chrome yoki Edge** tavsiya etiladi. Firefox'da audio yoziladi, lekin AI baholay olmaydi.
+6. Lokal sinov: `npm run dev` → `/speaking/r/demo` (namunaviy natija), `/speaking/multilevel?demo=1` (sozlash ekrani). Bu demo sahifalar serverda o'chiq.
+7. IELTS: zaxira joy — `lib/speaking/ielts.ts` (reja va mezonlar), `/speaking/ielts` ("tez orada").

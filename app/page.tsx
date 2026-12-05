@@ -49,8 +49,8 @@ const steps = [
 ];
 
 const faq = [
-  { q: "Darslar qaysi tilda?", a: "O'zbek tilida. Kirill yozuvi qulayroq bo'lsa, yuqoridagi til tugmasidan almashtiring. Rus va ingliz tillari ham bor." },
-  { q: "Darslar pullikmi?", a: "Asosiy darslar bepul va ro'yxatdan o'tmasdan ochiladi. Pullik faqat ⭐ belgili maxsus kurslar." },
+  { q: "Darslar qaysi tilda?", a: "O'zbek tilida, yangi lotin alifbosida (Ö, Ğ, Ş, Ç). Kirill yozuvi qulayroq bo'lsa, yuqoridagi UZ tugmasidan almashtiring." },
+  { q: "Darslar pullikmi?", a: "Asosiy darslar bepul. Har kursning dastlabki darslarini ro'yxatdan o'tmasdan ko'rasiz, davomi uchun bepul hisob ochish kifoya. «Samarali» obuna va ⭐ maxsus chuqurlashtirilgan kurslar — pullik." },
   { q: "Maxsus kursni qanday ochaman?", a: "Ikki yo'li bor. Oylik obuna olsangiz, hamma maxsus kurslar ochiladi. Yoki bitta kursni bir marta sotib olasiz va u doim sizda qoladi. To'lovni tekshirganimizdan keyin kurs o'zi ochiladi." },
   { q: "Telefondan foydalansa bo'ladimi?", a: "Bo'ladi. Darslar, testlar va kod maydoni telefonda ham ishlaydi. Faqat 3D yig'ish va uzun kod yozish uchun kompyuter qulayroq." },
   { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham bepul darslar yopilib qolmaydi." },
@@ -79,7 +79,8 @@ export default async function Home() {
           <p className="uh-lead">Kompyuterni endi o&apos;rganayotgan bo&apos;lsangiz ham, birinchi dasturingizni yozmoqchi bo&apos;lsangiz ham — shu yerda o&apos;z tilingizda, qadamma-qadam o&apos;rganasiz.</p>
           <div className="uh-cta">
             <Link href="/yonalish" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
-            <Link href="/yonalish/tanlash" className="btn big"><Ico d={I.q} size={18} /> Menga qaysi yo&apos;nalish mos?</Link>
+            <Link href="/subscribe" className="btn big uh-cta-sub" title="Obuna: barcha darslar ochiq, AI ustozga ko'proq savol">⚡ Samarali</Link>
+            <Link href="/subscribe#maxsus" className="btn big uh-cta-pro" title="Chuqurlashtirilgan maxsus kurslar">💎 Maxsus chuqurlashtirilgan</Link>
           </div>
           <div className="uh-marq" aria-label="Afzalliklar">
             <ul className="uh-marq-track">

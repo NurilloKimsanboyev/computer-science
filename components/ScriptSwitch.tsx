@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
-import { toCyr } from "@/lib/translit";
+import { toCyr, toNew } from "@/lib/translit";
 
 /**
  * Lotin ⇄ Кирилл: sahifadagi matn brauzerda kirillga o'giriladi (serverga yuk yo'q).
  * Kod, kod maydonlari, kiritish maydonlari va havolalar o'zgarmaydi.
  */
-const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,svg,.code,.pg,[data-no-translit],[data-no-tr]";
+// tahrirlanadigan joylar (kiritish maydonlari, contenteditable) hech qachon o'zgartirilmaydi — saqlanadigan matn buzilmasin
+const SKIP = "script,style,code,pre,kbd,textarea,input,select,option,iframe,svg,.code,.pg,[contenteditable],[data-no-translit],[data-no-tr]";
 const orig = new WeakMap<Text, string>();
 const written = new WeakMap<Text, string>();
 const touched = new Set<Text>();
 let obs: MutationObserver | null = null;
 let titleOrig = "";
+// joriy o'giruvchi: kirill yoki yangi lotin alifbosi
+let conv: (s: string) => string = toCyr;
 
 function convert(node: Text) {
   const p = node.parentElement;
@@ -20,7 +23,7 @@ function convert(node: Text) {
   if (written.get(node) === v) return; // o'zimiz yozgan qiymat
   if (!/[A-Za-z]/.test(v)) return;
   orig.set(node, v);
-  const c = toCyr(v);
+  const c = conv(v);
   written.set(node, c);
   touched.add(node);
   if (c !== v) node.nodeValue = c;
@@ -34,15 +37,17 @@ function walk(root: Node) {
   if (root instanceof Element) {
     for (const el of root.querySelectorAll<HTMLInputElement>("input[placeholder],textarea[placeholder]")) {
       if (!el.dataset.phLat) el.dataset.phLat = el.placeholder;
-      el.placeholder = toCyr(el.dataset.phLat);
+      el.placeholder = conv(el.dataset.phLat);
     }
   }
 }
 
-export function cyrEnable() {
+function scriptEnable(fn: (s: string) => string, lang: string) {
+  if (obs) scriptDisable();
+  conv = fn;
   walk(document.body);
   titleOrig = document.title;
-  document.title = toCyr(document.title);
+  document.title = conv(document.title);
   obs = new MutationObserver((ms) => {
     for (const m of ms) {
       if (m.type === "characterData") convert(m.target as Text);
@@ -50,10 +55,17 @@ export function cyrEnable() {
     }
   });
   obs.observe(document.body, { subtree: true, childList: true, characterData: true });
-  document.documentElement.lang = "uz-Cyrl";
+  document.documentElement.lang = lang;
 }
 
-export function cyrDisable() {
+/** Kirill yozuvi */
+export const cyrEnable = () => scriptEnable(toCyr, "uz-Cyrl");
+/** Yangi lotin alifbosi (Ö, Ğ, Ş, Ç) */
+export const newEnable = () => scriptEnable(toNew, "uz-Latn");
+export const cyrDisable = () => scriptDisable();
+export const newDisable = () => scriptDisable();
+
+function scriptDisable() {
   obs?.disconnect();
   obs = null;
   for (const n of touched) {

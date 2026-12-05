@@ -18,6 +18,8 @@ export default function BuilderClient() {
   const [demo, setDemo] = useState<DemoState | null>(null);
   const [boot, setBoot] = useState<BootResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // 3D sahnani qayta ishga tushirish (kontekst yo'qolganda yoki yuklashda xato bo'lsa)
+  const [restart, setRestart] = useState(0);
   const [explode, setExplode] = useState(0);
   const host = useRef<HTMLDivElement>(null);
   const sim = useRef<Simulator | null>(null);
@@ -55,6 +57,7 @@ export default function BuilderClient() {
           },
           onFeature: setFeature,
           onDemo: setDemo,
+          onLost: () => setErr("lost"),
           onBoot: (r) => {
             setBoot(r);
             if (r.ok && r.stars) saveScore(`build:${mode}`, r.stars);
@@ -62,8 +65,11 @@ export default function BuilderClient() {
         });
         sim.current = s;
       } catch (e) {
-        setErr("3D ko'rsatish (WebGL) bu brauzerda ishlamadi. Boshqa brauzer yoki qurilmada urinib ko'ring.");
-        console.error(e);
+        if (dead) return;
+        const msg = String((e as Error)?.message ?? e);
+        // modul yuklanmadi (tarmoq/yangi versiya) yoki WebGL ishga tushmadi
+        setErr(/chunk|import|fetch|module/i.test(msg) ? "load" : "webgl");
+        if (process.env.NODE_ENV !== "production") console.warn("[builder]", e);
       }
     })();
     return () => {
@@ -71,7 +77,7 @@ export default function BuilderClient() {
       s?.dispose();
       sim.current = null;
     };
-  }, [mode, toast]);
+  }, [mode, toast, restart]);
 
   const info = sc && (sel ?? hover?.id) ? sc.parts.find((p) => p.id === (sel ?? hover?.id)) : null;
   const hovPart = sc && hover ? sc.parts.find((p) => p.id === hover.id) : null;
@@ -88,7 +94,16 @@ export default function BuilderClient() {
       </div>
       {sc && <p style={{ color: "var(--muted)", maxWidth: 820, margin: "0 0 12px" }}>{sc.intro}</p>}
 
-      {err && <div className="note">{err}</div>}
+      {err && (
+        <div className="note bld-err" role="alert">
+          <span>
+            {err === "lost" && "3D sahna to'xtab qoldi (brauzer grafik xotirani bo'shatdi). Qayta ishga tushiring — yig'ilgan qismlar boshidan boshlanadi."}
+            {err === "load" && "3D simulyator yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko'ring."}
+            {err === "webgl" && "3D ko'rsatish (WebGL) ishga tushmadi. Qayta urinib ko'ring; bo'lmasa brauzerda «Hardware acceleration» yoqilganini tekshiring yoki boshqa brauzerdan oching."}
+          </span>
+          <button type="button" className="btn pri" onClick={() => (err === "load" ? location.reload() : setRestart((n) => n + 1))}>↻ Qayta ishga tushirish</button>
+        </div>
+      )}
 
       <div className="bld-wrap">
         <div className="bld-stage-col">

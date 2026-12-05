@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import ArenaPreview, { type PreviewId } from "@/components/typing/games/arena/Preview";
 
 export type Special = { title: string; count: number; summary: string } | null;
 
@@ -7,12 +9,26 @@ type Widget =
   | { kind: "typing"; text: string; foot: string }
   | { kind: "excel"; rows: [string, string][]; formula: string; result: string }
   | { kind: "code"; lines: string[]; out: string }
-  | { kind: "list"; items: string[]; foot: string };
-type Scene = { key: string; label: string; color: string; pill: string; time: string; title: string; sub: string; media: string; progress: number; widget: Widget; ai: string };
+  | { kind: "list"; items: string[]; foot: string }
+  | { kind: "games"; items: { id: PreviewId; name: string; d: string }[] };
+type Scene = { key: string; href: string; label: string; color: string; pill: string; time: string; title: string; sub: string; media: string; progress: number; widget: Widget; ai: string };
 
 const scenes = (sp: Special): Scene[] => [
   {
-    key: "start", label: "Boshlang'ich", color: "#F59E0B",
+    key: "games", href: "/typing/games", label: "🎮 O'yinlar", color: "#EF4444",
+    pill: "🎮 Typing o'yinlari", time: "reyting",
+    title: "Harflarga qaramasdan tez yozishni o'rganing",
+    sub: "O'ynab o'rganing: harfni bosing — qahramon sakraydi, bolg'a uradi, nishon otadi",
+    media: "Jonli o'yin", progress: 72,
+    widget: { kind: "games", items: [
+      { id: "jump", name: "Super Mario", d: "to'siqdan sakrash" },
+      { id: "mole", name: "Whack-A-Mole", d: "60 soniya, bolg'a" },
+      { id: "strike", name: "Counter Strike", d: "raundlar, 4 xarita" },
+    ] },
+    ai: "Har kuni 10 daqiqa o'ynang — bir oyda yozish tezligingiz ikki barobar oshadi. Kunlik reytingda o'zingizni sinang!",
+  },
+  {
+    key: "start", href: "/yonalish#bosqich-1", label: "Boshlang'ich", color: "#F59E0B",
     pill: "Boshlang'ich · 1-dars", time: "8 daqiqa",
     title: "Kompyuter qanday ishlaydi?",
     sub: "Protsessor, xotira va disk — oshxona misolida",
@@ -21,7 +37,7 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Protsessorni oshpaz deb tasavvur qiling: retseptni o'qiydi va ovqatni tayyorlaydi. Xotira esa uning ish stoli.",
   },
   {
-    key: "daily", label: "Kundalik ish", color: "#10B981",
+    key: "daily", href: "/yonalish#bosqich-2", label: "Kundalik ish", color: "#10B981",
     pill: "Kundalik ish · Excel", time: "12 daqiqa",
     title: "Oylik xarajatni Excel'da hisoblaymiz",
     sub: "Jadval, formula va diagramma — o'z pulingiz misolida",
@@ -30,7 +46,7 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Har birini qo'lda qo'shib o'tirmang. =SUM deb yozing, kataklarni belgilang — qolganini Excel o'zi qiladi.",
   },
   {
-    key: "pro", label: "Kasbiy daraja", color: "#2563EB",
+    key: "pro", href: "/yonalish#bosqich-3", label: "Kasbiy daraja", color: "#2563EB",
     pill: "Kasbiy daraja · Python", time: "15 daqiqa",
     title: "Birinchi dasturingizni yozing",
     sub: "O'zgaruvchi, print va sikl — brauzerning o'zida",
@@ -39,7 +55,7 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Xato chiqdimi? Qo'rqmang, hamma shundan boshlagan. Qaysi qatorda ekanini ko'rsating, birga topamiz.",
   },
   {
-    key: "special", label: "Maxsus kurslar", color: "#8B5CF6",
+    key: "special", href: "/subscribe#maxsus", label: "Maxsus kurslar", color: "#8B5CF6",
     pill: "⭐ Maxsus kurs", time: sp ? `${sp.count} dars` : "chuqur kurs",
     title: sp?.title ?? "Chuqurlashtirilgan kurslar",
     sub: sp?.summary || "Asosiy darslardan keyin — chuqurroq va ko'proq amaliyot bilan",
@@ -48,6 +64,8 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Bu kurslarda nazariyadan ko'ra amaliyot ko'proq. Mashqda qiynalsangiz, menga yozing — birga hal qilamiz.",
   },
 ];
+/** O'yinlar sahnasida har bir o'yin necha "tik" ko'rsatiladi (1 tik ≈ 32 ms) */
+const GAME_TICKS = 130;
 
 /** ak ta belgi "yozilganda" ko'rinadigan so'zlar (so'z chala chiqmaydi — butunligicha ohista paydo bo'ladi) */
 const words = (txt: string, ak: number) => {
@@ -62,11 +80,12 @@ const words = (txt: string, ak: number) => {
 };
 
 const len = (w: Widget) =>
-  w.kind === "typing" ? w.text.length : w.kind === "excel" ? w.formula.length : w.kind === "code" ? w.lines.join("\n").length : w.items.join("").length / 3;
+  w.kind === "typing" ? w.text.length : w.kind === "excel" ? w.formula.length : w.kind === "code" ? w.lines.join("\n").length : w.kind === "games" ? GAME_TICKS * 3 - 140 : w.items.join("").length / 3;
 
 /** Hero o'ng tomoni: 4 daraja navbat bilan almashadi, matnlar «yozilayotgandek» chiqadi */
 export default function HeroShowcase({ special }: { special: Special }) {
   const list = scenes(special);
+  const router = useRouter();
   const [i, setI] = useState(0);
   const [k, setK] = useState(0); // yozilgan belgilar soni (vaqt o'lchovi)
   const hold = useRef(false);
@@ -121,8 +140,14 @@ export default function HeroShowcase({ special }: { special: Special }) {
 
   return (
     <div
-      className={"uh-hero-r hsx" + (out ? " is-out" : "")}
+      className={"uh-hero-r hsx" + (out ? " is-out" : "") + (s.widget.kind === "games" ? " is-games" : "")}
       style={{ ["--hc" as string]: s.color }}
+      onClick={(e) => {
+        // daraja tugmalari va ichki havolalardan tashqari istalgan joy bosilsa — o'sha bo'limga o'tadi
+        const t = e.target as HTMLElement;
+        if (t.closest(".hs-tabs, a, button")) return;
+        router.push(s.href);
+      }}
       onMouseEnter={() => (hold.current = true)}
       onMouseLeave={() => (hold.current = false)}
     >
@@ -136,14 +161,31 @@ export default function HeroShowcase({ special }: { special: Special }) {
       </div>
 
       <div className="uh-lesson" aria-live="polite">
+        <a href={s.href} className="hs-go" onClick={(e) => { e.preventDefault(); router.push(s.href); }}>Bo&apos;limga o&apos;tish →</a>
         <div className="uh-lesson-top"><span className="uh-pill hs-pill">{s.pill}</span><span>{s.time}</span></div>
         <b className="hs-title">{title}{caret(k < T1)}<span className="hs-ghost" aria-hidden>{s.title.slice(title.length)}</span></b>
         <span className="uh-mut hs-fade" style={{ opacity: k >= T1 ? 1 : 0 }}>{s.sub}</span>
+        {s.widget.kind === "games" ? (() => {
+          const gi = Math.min(2, Math.floor(k / GAME_TICKS) % 3);
+          const g = s.widget.items[gi];
+          return (
+            <div className="uh-video hs-video hs-game">
+              <ArenaPreview key={g.id} id={g.id} hot={false} />
+              <span className="hs-game-tabs">
+                {s.widget.items.map((x, n) => (
+                  <a key={x.id} href={`/typing/games/${x.id}`} className={n === gi ? "on" : ""}>{x.name}</a>
+                ))}
+              </span>
+              <small className="hs-game-n">● JONLI · {g.d}</small>
+            </div>
+          );
+        })() : (
         <div className="uh-video hs-video">
           <span className="uh-play"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 7.5v9l7.5-4.5z" /></svg></span>
           <span className="uh-screen"><i /><i /><i /></span>
           <small>▶ {s.media}</small>
         </div>
+        )}
         <span className="uh-mut">Kurs bo&apos;yicha progress</span>
         <span className="uh-bar hs-bar"><i style={{ width: `${s.progress}%` }} /></span>
       </div>
@@ -170,6 +212,19 @@ export default function HeroShowcase({ special }: { special: Special }) {
             <>
               {s.widget.lines.map((_, n) => <code key={n}>{shown[n] ?? " "}{n === shown.length - 1 && wk < all.length ? caret(true) : null}</code>)}
               <code className="uh-out" style={{ opacity: wk >= all.length ? 1 : 0 }}>› {s.widget.out}</code>
+            </>
+          );
+        })()}
+        {s.widget.kind === "games" && (() => {
+          const gi = Math.min(2, Math.floor(k / GAME_TICKS) % 3);
+          return (
+            <>
+              {s.widget.items.map((g, n) => (
+                <a key={g.id} href={`/typing/games/${g.id}`} className={"hs-gi" + (n === gi ? " on" : "")}>
+                  <b>{n === gi ? "▶" : "○"}</b><span>{g.name}</span><small>{g.d}</small>
+                </a>
+              ))}
+              <code className="uh-out">› Barcha o&apos;yinlar: Typing → O&apos;yinlar</code>
             </>
           );
         })()}

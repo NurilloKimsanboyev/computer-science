@@ -112,7 +112,7 @@ export default function TestRunner() {
             ]}
           />
           <div style={{ marginTop: 14 }}>
-            <TextView text={text} pos={t.pos} states={t.states} flash={t.last && !t.last.good ? t.last.n : 0} height={132} />
+            <TextView text={text} pos={t.pos} states={t.states} pend={t.pend} flash={t.last && !t.last.good ? t.last.n : 0} height={132} />
           </div>
           {!t.started && <p style={{ textAlign: "center", color: "var(--a)", fontWeight: 700 }}>⌨️ Boshlash uchun yozishni boshlang</p>}
           <div className="ctrls"><button className="btn" onClick={restart}>↺ Yangi matn</button></div>

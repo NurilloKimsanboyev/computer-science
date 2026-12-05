@@ -14,7 +14,7 @@ export default function LearnPath({ items }: { items: Item[] }) {
   return (
     <div className="lpath">
       {stages.map((s, si) => (
-        <section key={s.stage} className="lpath-stage">
+        <section key={s.stage} className="lpath-stage" id={`bosqich-${si + 1}`}>
           <header>
             <span className="lpath-no">{si + 1}</span>
             <div><small>{si + 1}-bosqich</small><b>{s.stage.replace(/^\d+-bosqich:\s*/, "")}</b></div>

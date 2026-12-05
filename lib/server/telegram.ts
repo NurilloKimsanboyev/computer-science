@@ -98,6 +98,29 @@ export async function handleUpdate(u: Update): Promise<void> {
     return;
   }
 
+  // Hisobni botga ulash (Speaking natijalari va boshqa xabarlar shu chatga keladi)
+  const link = /^\/start\s+link_([a-f0-9]{32})$/.exec(text);
+  if (link) {
+    const store = getStore();
+    const row = await store.get("tg_links", { token: link[1] });
+    if (!row || row.used || Date.now() - new Date(String(row.created_at)).getTime() > 10 * 60_000) {
+      await tgApi("sendMessage", { chat_id: chat, text: "⌛ Bu ulash havolasi eskirgan. Saytda «Telegram'ga ulash» tugmasini qaytadan bosing." });
+      return;
+    }
+    await store.update("tg_links", { token: link[1] }, { used: true });
+    try {
+      // shu Telegram boshqa hisobga ulangan bo'lsa — o'sha hisobdan ajratiladi
+      const other = await store.get("students", { tg_id: String(m.from.id) });
+      if (other && other.id !== row.student_id) await store.update("students", { id: other.id }, { tg_id: null });
+      await store.update("students", { id: row.student_id }, { tg_id: String(m.from.id), tg_username: m.from.username ?? null });
+    } catch (e) {
+      await tgApi("sendMessage", { chat_id: chat, text: "Ulab bo'lmadi. Birozdan keyin qayta urinib ko'ring." });
+      throw e;
+    }
+    await tgApi("sendMessage", { chat_id: chat, parse_mode: "HTML", text: "✅ Hisobingiz botga ulandi!\n\n🎤 Speaking imtihoni natijalari (audio, ball, xatolar va namunaviy javoblar) endi shu yerga keladi." });
+    return;
+  }
+
   if (text.startsWith("/start")) {
     await tgApi("sendMessage", {
       chat_id: chat,

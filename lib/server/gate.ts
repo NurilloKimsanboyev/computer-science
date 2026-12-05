@@ -3,11 +3,28 @@ import { getStore } from "./store";
 import { getStaff, getStudent, StudentRow } from "./auth";
 import { lockKeyFor, unlockSections } from "@/lib/unlockCatalog";
 import { isPaid } from "@/lib/plans";
-import { accessIndex, type PaidTrack } from "./tracks";
+import { accessIndex, catalog, type PaidTrack } from "./tracks";
+
+/** Mehmonga har bir kursdan nechta dars ochiq (Vercel'da GUEST_PREVIEW_LESSONS bilan o'zgartirish mumkin) */
+export const GUEST_PREVIEW = Math.max(0, Number(process.env.GUEST_PREVIEW_LESSONS ?? 2) || 0);
+
+/** Mehmon uchun ochiq darslar: har bir bo'lim/kursning birinchi GUEST_PREVIEW tasi (pullik kurslardan tashqari) */
+async function guestKeys(lockedKeys: Set<string>): Promise<string[]> {
+  const out: string[] = [];
+  for (const sec of unlockSections) out.push(...sec.lessons.slice(0, GUEST_PREVIEW).map((l) => l.href));
+  try {
+    for (const t of await catalog()) if (t.kind === "custom" && t.access !== "paid") out.push(...t.lessons.slice(0, GUEST_PREVIEW).map((l) => l.href));
+  } catch {
+    /* baza javob bermasa — faqat kodda yozilgan bo'limlar */
+  }
+  return [...new Set(out)].filter((k) => !lockedKeys.has(k));
+}
 
 /**
- * Kirish modeli (v8):
- *  - Barcha darslar bepul va hammaga ochiq — ro'yxatdan o'tmagan mehmonga ham.
+ * Kirish modeli (v9):
+ *  - Ro'yxatdan o'tmagan mehmon har bir kursning faqat dastlabki GUEST_PREVIEW ta darsini ko'radi
+ *    (aniq chegara). Undan keyingi darsga o'tganda tizimga kirish majburiy: /login?next=... ga yuboriladi.
+ *  - Tizimga kirgan o'quvchiga barcha bepul darslar ochiq.
  *  - Dashboardda "Obuna bilan" (access = paid) deb belgilangan yo'nalishlar darslari faqat
  *    faol oylik obunasi bor yoki shu kursni alohida sotib olgan o'quvchiga ochiladi.
  *  - Ustoz va administrator hammasini ko'radi.
@@ -47,7 +64,7 @@ async function access(): Promise<{ v: Visible; s: StudentRow | null }> {
   const sub = !!s && isPaid(s.paid_until);
   const lockedTracks = idx.paid.filter((t) => !trackOpenFor(t, sub, owned));
   const lockedKeys = new Set(lockedTracks.flatMap((t) => t.keys));
-  const keys = [...new Set([...builtinKeys, ...idx.customKeys])].filter((k) => !lockedKeys.has(k));
+  const keys = s ? [...new Set([...builtinKeys, ...idx.customKeys])].filter((k) => !lockedKeys.has(k)) : await guestKeys(lockedKeys);
   return {
     v: {
       all: false,
@@ -74,5 +91,8 @@ export async function gate(path: string) {
   const key = lockKeyFor(path);
   if (!key) return;
   const { v } = await access();
-  if (!canSee(v, key)) redirect(`/locked?l=${encodeURIComponent(key)}`);
+  if (canSee(v, key)) return;
+  // mehmon chegaraga yetdi — avval tizimga kirishi kerak, keyin shu darsga qaytadi
+  if (v.who === "guest") redirect(`/login?next=${encodeURIComponent(path)}&why=guest`);
+  redirect(`/locked?l=${encodeURIComponent(key)}`);
 }

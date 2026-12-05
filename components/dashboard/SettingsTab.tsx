@@ -4,10 +4,14 @@ import { api } from "@/lib/account";
 import { DEFAULT_SETTINGS, fmtSum, Settings } from "@/lib/plans";
 import type { Overview } from "@/lib/dashboardTypes";
 import TelegramCard from "./TelegramCard";
+import { TIER_EMOJI, TIER_IDS, TIER_LABEL, type TierId } from "@/lib/aiTiers";
+
+const TIER_WHO: Record<TierId, string> = { free: "Obunasiz mustaqil o'quvchi", sub: "Obunasi faol yoki guruh talabasi", pro: "Maxsus kurs sotib olgan o'quvchi" };
 
 export default function SettingsTab({ data }: { data: Overview }) {
   const [s, setS] = useState<Settings | null>(null);
   const [meta, setMeta] = useState<{ ai_key: boolean; ai_model: string } | null>(null);
+  const [glob, setGlob] = useState<{ used: number; limit: number; tr: number; trLimit: number } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -17,6 +21,10 @@ export default function SettingsTab({ data }: { data: Overview }) {
         setS(r.data.settings);
         setMeta({ ai_key: r.data.ai_key, ai_model: r.data.ai_model });
       }
+    });
+    api<{ global?: { used: number; limit: number; tr: number; trLimit: number }; down?: string | null }>("/api/ai/chat").then((r) => {
+      if (r.ok && r.data.global) setGlob(r.data.global);
+      if (r.ok && r.data.down) setMsg({ ok: false, t: `Anthropic javobi: ${r.data.down} — hisobni to'ldiring yoki kalitni tekshiring.` });
     });
   }, []);
 
@@ -86,10 +94,34 @@ export default function SettingsTab({ data }: { data: Overview }) {
       <label className="row" style={{ gap: 8, cursor: "pointer", marginBottom: 6 }}>
         <input type="checkbox" checked={s.ai_enabled} onChange={(e) => set("ai_enabled", e.target.checked)} /> AI ustoz yoqilgan
       </label>
-      <div className="field" style={{ width: 280 }}>
-        <label>Bir talabaga kuniga savollar</label>
-        <input type="number" min={0} max={500} value={s.ai_daily} onChange={(e) => set("ai_daily", Number(e.target.value))} />
-        <span className="hint">Obunasiz (sinov) o'quvchilarga kuniga {Math.min(3, s.ai_daily)} ta. Guruh talabalari ham foydalanadi.</span>
+      <p className="small" style={{ marginTop: 0 }}>Har bir o&apos;quvchiga rejimiga qarab kunlik limit (Toshkent vaqti bilan yarim tunda yangilanadi). Token — AI matn birligi: ~1 token ≈ 3 harf.</p>
+      <div className="ai-tiers">
+        {TIER_IDS.map((id) => {
+          const t = s.ai_tiers[id];
+          const setT = (k: "msgs" | "tokens" | "reply" | "exams", v: number) => set("ai_tiers", { ...s.ai_tiers, [id]: { ...t, [k]: v } });
+          return (
+            <div key={id} className={`ai-tier-card t-${id}`}>
+              <b>{TIER_EMOJI[id]} {TIER_LABEL[id]}</b>
+              <small className="hint">{TIER_WHO[id]}</small>
+              <label>Kuniga savollar<input type="number" min={0} max={1000} value={t.msgs} onChange={(e) => setT("msgs", Number(e.target.value))} /></label>
+              <label>Kunlik token byudjeti<input type="number" min={0} step={1000} value={t.tokens} onChange={(e) => setT("tokens", Number(e.target.value))} /></label>
+              <label>Bitta javob (max token)<input type="number" min={100} max={4000} step={50} value={t.reply} onChange={(e) => setT("reply", Number(e.target.value))} /></label>
+              <label>🎤 Speaking imtihoni / kun<input type="number" min={0} max={100} value={t.exams} onChange={(e) => setT("exams", Number(e.target.value))} /></label>
+            </div>
+          );
+        })}
+      </div>
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <div className="field" style={{ width: 260 }}>
+          <label>Butun sayt: kunlik token chegarasi</label>
+          <input type="number" min={0} step={50000} value={s.ai_global} onChange={(e) => set("ai_global", Number(e.target.value))} />
+          <span className="hint">Shundan oshsa, AI ustoz o&apos;sha kuni hamma uchun to&apos;xtaydi (hisobni himoya qiladi).{glob ? ` Bugun: ${k(glob.used)} / ${k(glob.limit)}` : ""}</span>
+        </div>
+        <div className="field" style={{ width: 260 }}>
+          <label>Tarjima (RU/EN): kunlik token chegarasi</label>
+          <input type="number" min={0} step={50000} value={s.ai_translate} onChange={(e) => set("ai_translate", Number(e.target.value))} />
+          <span className="hint">Tarjimalar bir marta qilinib saqlanadi.{glob ? ` Bugun: ${k(glob.tr)} / ${k(glob.trLimit)}` : ""}</span>
+        </div>
       </div>
       <div className="kpis">
         <div className="kpi"><small>Bugun savollar</small><b>{todayQ}</b></div>

@@ -309,3 +309,27 @@ create table if not exists translations (
   created_at  timestamptz not null default now()
 );
 alter table translations enable row level security;
+
+-- ============ v12: Speaking imtihoni (Multilevel CEFR; IELTS — zaxira) ============
+create table if not exists speaking_exams (
+  id          text primary key,                 -- masalan 20261205-ab12c
+  student_id  uuid references students(id) on delete cascade,  -- null = ustoz/administrator sinovi
+  kind        text not null default 'multilevel' check (kind in ('multilevel','ielts')),
+  status      text not null default 'recording',
+  day         text not null,                    -- Toshkent sanasi (kunlik limit uchun)
+  data        jsonb not null default '{}'::jsonb, -- savollar, transkriptlar, AI baholash, Telegram holati
+  created_at  timestamptz not null default now()
+);
+create index if not exists speaking_exams_student on speaking_exams (student_id, day);
+create index if not exists speaking_exams_created on speaking_exams (created_at desc);
+alter table speaking_exams enable row level security;
+
+-- O'quvchi hisobini Telegram botga ulash (natijalarni botga yuborish uchun)
+create table if not exists tg_links (
+  token       text primary key,
+  student_id  uuid not null references students(id) on delete cascade,
+  used        boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+alter table tg_links enable row level security;
+-- Audio yozuvlar Supabase Storage'dagi "speaking" (yopiq) bucketida saqlanadi — sayt uni birinchi yozuvda o'zi yaratadi.

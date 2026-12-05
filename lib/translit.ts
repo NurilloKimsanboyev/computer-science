@@ -24,9 +24,9 @@ export function toLat(s: string): string {
   return out;
 }
 
-/** Qidiruv kaliti: "O‘zgaruvchi", "o'zgaruvchi", "ozgaruvchi", "Ўзгарувчи" → "ozgaruvchi" */
+/** Qidiruv kaliti: "O‘zgaruvchi", "o'zgaruvchi", "ozgaruvchi", "Ўзгарувчи", "Özgaruvçi" → "ozgaruvchi" */
 export function norm(s: string): string {
-  return toLat(String(s ?? ""))
+  return fromNew(toLat(String(s ?? "")))
     .toLowerCase()
     .replace(APOS, "")
     .replace(/[^a-z0-9\s]+/g, " ")
@@ -52,7 +52,7 @@ const L1: Record<string, string> = {
 const isUpper = (c: string) => c !== c.toLowerCase();
 
 /** Kirillga o'girilmaydigan keng tarqalgan nomlar */
-const KEEP = new Set(["google", "linux", "youtube", "zoom", "gmail", "figma", "python", "android", "apple", "iphone", "github", "vercel", "supabase", "ubuntu", "intel", "amd", "nvidia", "samsung", "hub", "email", "e", "ok"]);
+const KEEP = new Set(["shift", "photoshop", "flash", "chrome", "chatgpt", "bluetooth", "google", "linux", "youtube", "zoom", "gmail", "figma", "python", "android", "apple", "iphone", "github", "vercel", "supabase", "ubuntu", "intel", "amd", "nvidia", "samsung", "hub", "email", "e", "ok"]);
 /** Aniq tarjimasi bor so'zlar */
 const DICT: Record<string, string> = { online: "онлайн", offline: "офлайн", internet: "интернет", kompyuter: "компьютер", telegram: "телеграм", ubuntu: "убунту" };
 
@@ -130,4 +130,37 @@ export function toCyr(text: string): string {
       /:\/\/|^www\.|@|\.[a-z]{2,4}(\/|$)/i.test(tok) ? tok : tok.replace(/[A-Za-z][A-Za-z‘’ʻʼ'`]*[A-Za-z]|[A-Za-z]/g, (w) => wordToCyr(w)),
     )
     .join("");
+}
+
+/* ───────── Amaldagi lotin → YANGI lotin alifbosi (O‘RQ-1184, 21.10.2026) ─────────
+ * O‘ → Ö, G‘ → Ğ, Sh → Ş, Ch → Ç; tutuq belgisi → ʼ. Inglizcha so'zlar, qisqartmalar va kod o'zgarmaydi. */
+
+const NEW_OG: Record<string, string> = { O: "Ö", o: "ö", G: "Ğ", g: "ğ" };
+
+function wordToNew(w: string): string {
+  if (!uzWord(w)) return w;
+  return w
+    .replace(/([OoGg])[‘’ʻʼ`´']/g, (_, c: string) => NEW_OG[c])
+    .replace(/S[Hh]|sh/g, (m) => (m[0] === "S" ? "Ş" : "ş"))
+    .replace(/C[Hh]|ch/g, (m) => (m[0] === "C" ? "Ç" : "ç"))
+    .replace(/[‘’ʻ`´']/g, "ʼ");
+}
+
+/** Matnni yangi lotin alifbosiga o'giradi (so'zma-so'z, faqat o'zbekcha so'zlar) */
+export function toNew(text: string): string {
+  return text
+    .split(/(\s+)/)
+    .map((tok) =>
+      /:\/\/|^www\.|@|\.[a-z]{2,4}(\/|$)/i.test(tok) ? tok : tok.replace(/[A-Za-z][A-Za-z‘’ʻʼ'`]*[A-Za-z]|[A-Za-z]/g, (w) => wordToNew(w)),
+    )
+    .join("");
+}
+
+/** Yangi alifbo harflarini eski yozuvga qaytaradi (qidiruv va solishtirish uchun) */
+export function fromNew(s: string): string {
+  return s
+    .replace(/Ş/g, "Sh").replace(/ş/g, "sh")
+    .replace(/Ç/g, "Ch").replace(/ç/g, "ch")
+    .replace(/Ö/g, "O'").replace(/ö/g, "o'")
+    .replace(/Ğ/g, "G'").replace(/ğ/g, "g'");
 }

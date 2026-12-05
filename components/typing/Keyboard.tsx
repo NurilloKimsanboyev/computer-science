@@ -20,7 +20,7 @@ export default function Keyboard({
 
   return (
     <div>
-      <div className="kb" aria-hidden>
+      <div className="kb" aria-hidden data-no-translit>
         {rows.map((r, ri) => (
           <div className="kbrow" key={ri}>
             {r.map((k) => {

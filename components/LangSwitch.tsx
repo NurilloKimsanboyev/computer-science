@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { cyrDisable, cyrEnable } from "./ScriptSwitch";
-import { trDisable, trEnable } from "@/lib/translateDom";
+import { cyrDisable, cyrEnable, newDisable, newEnable } from "./ScriptSwitch";
 
-/** Til tanlash: O'zbekcha (lotin / kirill), Русский, English */
-type Opt = "uz" | "uz-cyr" | "ru" | "en";
-const OPTS: { id: Opt; short: string; name: string }[] = [
-  { id: "uz", short: "UZ", name: "O'zbekcha" },
-  { id: "uz-cyr", short: "ЎЗ", name: "Ўзбекча (кирилл)" },
-  { id: "ru", short: "RU", name: "Русский" },
-  { id: "en", short: "EN", name: "English" },
+/**
+ * Yozuv tanlash: Lotin (yangi alifbo: Ö, Ğ, Ş, Ç) yoki Кирилл.
+ * RU/EN tarjima hozircha yopiq (kod lib/translateDom.ts da saqlangan — qayta yoqish uchun OPTS ga qo'shish kifoya).
+ */
+type Opt = "uz" | "uz-cyr";
+const OPTS: { id: Opt; short: string; name: string; hint: string }[] = [
+  { id: "uz", short: "UZ", name: "Lotin", hint: "yangi alifbo" },
+  { id: "uz-cyr", short: "ЎЗ", name: "Кирилл", hint: "ёзув" },
 ];
 
 export default function LangSwitch() {
@@ -20,9 +20,8 @@ export default function LangSwitch() {
 
   useEffect(() => {
     try {
-      const l = localStorage.getItem("kn-lang");
-      if (l === "ru" || l === "en") setCur(l);
-      else if (localStorage.getItem("kn-script") === "cyr") setCur("uz-cyr");
+      if (localStorage.getItem("kn-script") === "cyr") setCur("uz-cyr");
+      localStorage.setItem("kn-lang", "uz"); // avval RU/EN tanlaganlar o'zbekchaga qaytadi
     } catch {}
     const on = (e: Event) => setPending((e as CustomEvent).detail?.pending ?? 0);
     window.addEventListener("kn-tr", on);
@@ -30,10 +29,9 @@ export default function LangSwitch() {
   }, []);
 
   useEffect(() => {
-    if (cur === "uz") return;
     if (cur === "uz-cyr") { cyrEnable(); return () => cyrDisable(); }
-    trEnable(cur);
-    return () => trDisable();
+    newEnable();
+    return () => newDisable();
   }, [cur]);
 
   useEffect(() => {
@@ -49,7 +47,7 @@ export default function LangSwitch() {
     setOpen(false);
     setCur(o);
     try {
-      localStorage.setItem("kn-lang", o === "ru" || o === "en" ? o : "uz");
+      localStorage.setItem("kn-lang", "uz");
       localStorage.setItem("kn-script", o === "uz-cyr" ? "cyr" : "lat");
     } catch {}
   };
@@ -57,7 +55,7 @@ export default function LangSwitch() {
 
   return (
     <div className="lang" ref={box} data-no-translit data-no-tr>
-      <button type="button" className="iconbtn lang-btn" aria-haspopup="listbox" aria-expanded={open} aria-label="Til / Язык / Language" onClick={() => setOpen((x) => !x)}>
+      <button type="button" className="iconbtn lang-btn" aria-haspopup="listbox" aria-expanded={open} aria-label="Yozuv: lotin yoki kirill" onClick={() => setOpen((x) => !x)}>
         <span aria-hidden>🌐</span> {c.short}
         {pending > 0 && <i className="lang-dot" title="Tarjima qilinmoqda…" />}
       </button>
@@ -66,7 +64,7 @@ export default function LangSwitch() {
           {OPTS.map((o) => (
             <li key={o.id}>
               <button type="button" role="option" aria-selected={o.id === cur} className={o.id === cur ? "on" : ""} onClick={() => pick(o.id)}>
-                <b>{o.short}</b> {o.name}
+                <b>{o.short}</b> {o.name} <small>{o.hint}</small>
               </button>
             </li>
           ))}

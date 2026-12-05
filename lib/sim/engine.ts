@@ -34,6 +34,8 @@ export type Callbacks = {
   onFeature?: (f: Feature | null) => void;
   /** "0 dan yig'ish" demo holati; null — demo tugadi */
   onDemo?: (d: DemoState | null) => void;
+  /** brauzer WebGL kontekstini yo'qotdi (GPU qayta ishga tushdi, kontekstlar ko'payib ketdi) */
+  onLost?: () => void;
 };
 export type DemoState = { i: number; total: number; id: string; paused: boolean; speed: number; phase: "focus" | "install" | "done" };
 
@@ -108,6 +110,8 @@ export class Simulator {
     cv.style.width = "100%";
     cv.style.height = "100%";
     cv.style.touchAction = "none";
+    // kontekst yo'qolsa — chizishni to'xtatamiz (aks holda three.js shader xatosida "split" bilan yiqiladi)
+    cv.addEventListener("webglcontextlost", this.onCtxLost, false);
 
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.95;
@@ -1082,8 +1086,16 @@ export class Simulator {
   }
 
   /* ---------- tsikl ---------- */
+  private ctxLost = false;
+  private onCtxLost = (e: Event) => {
+    e.preventDefault();
+    this.ctxLost = true;
+    cancelAnimationFrame(this.raf);
+    if (!this.disposed) this.cb.onLost?.();
+  };
+
   private loop = () => {
-    if (this.disposed) return;
+    if (this.disposed || this.ctxLost) return;
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.last) / 1000);
@@ -1159,7 +1171,10 @@ export class Simulator {
       const m = o as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
     });
+    cv.removeEventListener("webglcontextlost", this.onCtxLost);
     this.renderer.dispose();
+    // WebGL kontekstini darhol bo'shatish: brauzer bir vaqtda ~16 tadan ortiq kontekstga ruxsat bermaydi
+    try { this.renderer.forceContextLoss(); } catch { /* allaqachon yo'qolgan */ }
     cv.remove();
     void this.audio?.close();
   }

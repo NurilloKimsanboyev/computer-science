@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import HashFocus from "@/components/HashFocus";
 import SectionCard from "@/components/SectionCard";
 import { iconFor } from "@/lib/trackIcons";
 import { Suspense, useCallback, useEffect, useState } from "react";
@@ -137,7 +138,8 @@ function Subscribe() {
 
       {paid.length > 0 && (
         <>
-          <h2>Maxsus kurslar</h2>
+          <HashFocus />
+          <h2 id="maxsus">Maxsus kurslar</h2>
           <div className="sc-grid compact">
             {paid.map((t) => (
               <SectionCard

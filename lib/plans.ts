@@ -1,3 +1,5 @@
+import { cleanTiers, DEFAULT_GLOBAL_TOKENS, DEFAULT_TIERS, DEFAULT_TRANSLATE_TOKENS, type Tier, type TierId } from "./aiTiers";
+
 /** Sozlamalar (dashboarddan o'zgartiriladi). Brauzerga ham ko'rsatiladigan qismi. */
 export type Settings = {
   price: number; // bir oy narxi, so'm
@@ -7,7 +9,10 @@ export type Settings = {
   self_enabled: boolean; // mustaqil (pullik) o'qish yoqilganmi
   trial: boolean; // har bo'limning 1-darsi bepul
   ai_enabled: boolean;
-  ai_daily: number; // talabaga kuniga nechta AI savol
+  ai_daily: number; // eski maydon (Obuna rejimi savollari bilan bir xil saqlanadi)
+  ai_tiers: Record<TierId, Tier>; // Bepul / Obuna / Maxsus rejimlar limiti
+  ai_global: number; // butun sayt bo'yicha kunlik token chegarasi (AI ustoz)
+  ai_translate: number; // tarjima uchun kunlik token chegarasi
   min_seconds: number; // "Darsni tugatdim" uchun darsda kamida necha soniya bo'lish kerak
   owner_name: string; // administrator FIO (qo'shgan materiallari "by …" bo'lib chiqadi)
 };
@@ -21,6 +26,9 @@ export const DEFAULT_SETTINGS: Settings = {
   trial: true,
   ai_enabled: true,
   ai_daily: 30,
+  ai_tiers: DEFAULT_TIERS,
+  ai_global: DEFAULT_GLOBAL_TOKENS,
+  ai_translate: DEFAULT_TRANSLATE_TOKENS,
   min_seconds: 60,
   owner_name: "",
 };
@@ -41,6 +49,14 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
     trial: typeof r.trial === "boolean" ? r.trial : base.trial,
     ai_enabled: typeof r.ai_enabled === "boolean" ? r.ai_enabled : base.ai_enabled,
     ai_daily: int(r.ai_daily, base.ai_daily, 0, 500),
+    ai_tiers: (() => {
+      const t = cleanTiers(r.ai_tiers, base.ai_tiers ?? DEFAULT_TIERS);
+      // eski sozlamadagi "kuniga savollar" Obuna rejimiga ko'chiriladi
+      if (!r.ai_tiers && r.ai_daily !== undefined) t.sub.msgs = int(r.ai_daily, t.sub.msgs, 0, 1000);
+      return t;
+    })(),
+    ai_global: int(r.ai_global, base.ai_global ?? DEFAULT_GLOBAL_TOKENS, 0, 100_000_000),
+    ai_translate: int(r.ai_translate, base.ai_translate ?? DEFAULT_TRANSLATE_TOKENS, 0, 50_000_000),
     min_seconds: int(r.min_seconds, base.min_seconds, 0, 3600),
     owner_name: str(r.owner_name, base.owner_name, 80),
   };

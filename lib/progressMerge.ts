@@ -4,9 +4,21 @@ export type Progress = {
   quiz: Record<string, { best: number; total: number }>;
   typing: Record<string, { stars: number; wpm: number; acc: number }>;
   scores: Record<string, number>;
+  /** Faollik kunlari: "2026-12-05" → shu kungi amallar soni (streak, kunlik maqsad, faollik xaritasi) */
+  days: Record<string, number>;
 };
 
-export const emptyProgress = (): Progress => ({ visited: [], quiz: {}, typing: {}, scores: {} });
+export const emptyProgress = (): Progress => ({ visited: [], quiz: {}, typing: {}, scores: {}, days: {} });
+export const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Mahalliy sana kaliti (YYYY-MM-DD) */
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** Faqat oxirgi 400 kunni saqlaymiz */
+export function trimDays(days: Record<string, number>): Record<string, number> {
+  const ks = Object.keys(days).filter((k) => DAY_RE.test(k)).sort().slice(-400);
+  const out: Record<string, number> = {};
+  for (const k of ks) out[k] = Math.min(999, Math.max(0, Math.round(days[k] || 0)));
+  return out;
+}
 
 const num = (x: unknown, max = 100000) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(max, x)) : 0);
 const key = (k: string) => typeof k === "string" && k.length > 0 && k.length <= 80;
@@ -31,6 +43,9 @@ export function sanitizeProgress(d: unknown): Progress {
     p.typing[k] = { stars: Math.round(num(v?.stars, 10)), wpm: Math.round(num(v?.wpm, 500)), acc: Math.round(num(v?.acc, 100)) };
   }
   for (const [k, v] of entries(o.scores)) p.scores[k] = Math.round(num(v, 1000000));
+  const dd: Record<string, number> = {};
+  for (const [k, v] of Object.entries(o.days && typeof o.days === "object" ? (o.days as Record<string, any>) : {})) if (DAY_RE.test(k)) dd[k] = num(v, 999);
+  p.days = trimDays(dd);
   return p;
 }
 
@@ -48,7 +63,9 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
       out.typing[k] = o ? { stars: Math.max(o.stars, v.stars), wpm: Math.max(o.wpm, v.wpm), acc: Math.max(o.acc, v.acc) } : { ...v };
     }
     for (const [k, v] of Object.entries(src.scores)) out.scores[k] = Math.max(out.scores[k] ?? 0, v);
+    for (const [k, v] of Object.entries(src.days ?? {})) out.days[k] = Math.max(out.days[k] ?? 0, v);
   }
+  out.days = trimDays(out.days);
   return out;
 }
 

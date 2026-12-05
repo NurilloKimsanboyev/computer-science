@@ -4,6 +4,7 @@ import WordRain from "@/components/typing/games/WordRain";
 import Race from "@/components/typing/games/Race";
 import Blitz from "@/components/typing/games/Blitz";
 import Arcade from "@/components/typing/games/Arcade";
+import Arena from "@/components/typing/games/arena/Arena";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi
@@ -11,8 +12,14 @@ export const dynamic = "force-dynamic";
 
 const StarShooter = () => <Arcade variant="space" />;
 const Archer = () => <Arcade variant="archery" />;
+const Jump = () => <Arena id="jump" />;
+const Mole = () => <Arena id="mole" />;
+const Strike = () => <Arena id="strike" />;
 
 const games: Record<string, { title: string; emoji: string; C: () => React.JSX.Element }> = {
+  jump: { title: "Super Mario", emoji: "🏃", C: Jump },
+  mole: { title: "Whack-A-Mole", emoji: "🔨", C: Mole },
+  strike: { title: "Counter Strike", emoji: "🎯", C: Strike },
   stars: { title: "Yulduz otish", emoji: "🚀", C: StarShooter },
   archer: { title: "Kamonchi", emoji: "🏹", C: Archer },
   rain: { title: "So'z yomg'iri", emoji: "🌧️", C: WordRain },

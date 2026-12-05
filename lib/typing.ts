@@ -37,8 +37,31 @@ const shiftMap: Record<string, string> = {};
   Object.assign(shiftMap, { "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/" });
 })();
 
+/** Yangi alifbo harfi qaysi tugmalar bilan yoziladi (alohida tugma bo'lmagan klaviaturalar uchun) */
+export const NEW_COMBO: Record<string, string[]> = {
+  "ş": ["sh"], "Ş": ["Sh", "SH"], "ç": ["ch"], "Ç": ["Ch", "CH"],
+  "ö": ["o'", "o`", "o’", "o‘", "oʻ"], "Ö": ["O'", "O`", "O’", "O‘", "Oʻ"],
+  "ğ": ["g'", "g`", "g’", "g‘", "gʻ"], "Ğ": ["G'", "G`", "G’", "G‘", "Gʻ"],
+  "ʼ": ["'", "`", "’", "‘", "ʻ"],
+};
+
+/**
+ * Bitta tugma bosilishini baholaydi (yangi alifbo harflari ikki tugma bilan ham yoziladi).
+ * pend — oldingi bosilgan birinchi tugma (masalan "s" → keyingi "h" bilan "ş").
+ * Natija: "ok" (to'g'ri), "bad" (xato), "wait" (ikki tugmali harfning birinchi qismi qabul qilindi).
+ */
+export function judgeKey(expected: string, pend: string, key: string): "ok" | "bad" | "wait" {
+  if (key === expected) return "ok";
+  const combos = NEW_COMBO[expected];
+  if (!combos) return "bad";
+  if (pend) return combos.includes(pend + key) ? "ok" : "bad";
+  if (combos.some((c) => c.length > 1 && c[0] === key)) return "wait";
+  return combos.includes(key) ? "ok" : "bad";
+}
+
 export function keyFor(ch: string): { key: string; shift: "L" | "R" | null } {
   if (!ch) return { key: "", shift: null };
+  if (NEW_COMBO[ch]) ch = NEW_COMBO[ch][0][0]; // ko'rsatma: birinchi tugma
   let key = ch;
   let shift = false;
   if (ch >= "A" && ch <= "Z") {
@@ -78,7 +101,7 @@ export const typingLessons: TypingLesson[] = [
   { id: "words1", level: "O'rta", title: "Barcha harflar: so'zlar", desc: "Endi haqiqiy so'zlar. Bo'sh joyni bosh barmoq bilan bosing.", keys: "", allowed: "abcdefghijklmnopqrstuvwxyz", kind: "words", goal: 20, len: 170, tips: ["Bo'sh joy — bosh barmoq (qaysi bo'lsa ham).", "Ritmni bir xil ushlang."] },
   { id: "caps", level: "O'rta", title: "Katta harflar (Shift)", desc: "Shift'ni bosh qatorga qarama-qarshi qo'l bilan bosing: chap harf — o'ng Shift.", keys: "Shift", allowed: "", kind: "caps", goal: 20, len: 160, tips: ["Chap qo'l harfi uchun o'ng Shift, o'ng qo'l harfi uchun chap Shift."] },
   { id: "punct", level: "O'rta", title: "Tinish belgilari", desc: "Nuqta, vergul, ikki nuqta, savol va undov belgilari.", keys: ". , : ! ?", allowed: "", kind: "punct", goal: 22, len: 190, tips: ["Jimjiloq barmoq ; ' / tugmalarini boshqaradi."] },
-  { id: "apos", level: "O'rta", title: "O' va G' (apostrof)", desc: "O'zbek lotin yozuvi uchun muhim: o' va g' — apostrof tugmasi (') bilan.", keys: "'", allowed: "", kind: "apos", goal: 22, len: 160, tips: ["Apostrof — o'ng jimjiloq (' tugmasi, Enter yonida)."] },
+  { id: "apos", level: "O'rta", title: "Yangi harflar: Ö Ğ Ş Ç", desc: "Yangi o'zbek alifbosi harflari. Klaviaturada alohida tugma bo'lmasa: ş = s+h, ç = c+h, ö = o+', ğ = g+', tutuq ʼ = '.", keys: "ş ç ö ğ ʼ", allowed: "", kind: "apos", goal: 22, len: 160, tips: ["Ş uchun avval S, keyin H bosing; Ö uchun O, keyin apostrof (').", "Klaviaturangizda yangi harflar bo'lsa (o'zbek tartibi), ularni to'g'ridan-to'g'ri bosishingiz ham mumkin."] },
   { id: "nums1", level: "Ilg'or", title: "Raqamlar 1 2 3 4 5", desc: "Yuqori qator raqamlari — chap qo'l.", keys: "12345", allowed: "12345", kind: "nums", goal: 15, len: 100, tips: ["Har barmoq o'z ustunini bosadi: jimjiloq 1, nomsiz 2, o'rta 3, ko'rsatkich 4 va 5."] },
   { id: "nums2", level: "Ilg'or", title: "Raqamlar 6 7 8 9 0", desc: "O'ng qo'l raqamlari.", keys: "67890", allowed: "1234567890", kind: "nums", goal: 15, len: 110, tips: ["6 va 7 — o'ng ko'rsatkich."] },
   { id: "symbols", level: "Ilg'or", title: "Belgilar: @ # $ % & * ( ) - _ = +", desc: "Dasturlash va pochta manzillari uchun zarur belgilar.", keys: "@#$%&*()-_=+", allowed: "", kind: "symbols", goal: 15, len: 110, tips: ["Belgilar Shift bilan yoziladi, keyboard ko'rsatadi."] },
@@ -146,7 +169,7 @@ export function makeText(l: TypingLesson, lang: Lang = "uz"): string {
       return fill(l.len, () => pick(s));
     }
     case "apos": {
-      const w = wordsUz.filter((x) => x.includes("'"));
+      const w = wordsUz.filter((x) => /[şçöğʼ]/i.test(x));
       return fill(l.len, () => pick(w));
     }
     case "nums":
@@ -183,7 +206,8 @@ export function makeTestText(lang: Lang, mode: TestMode, words = 220): string {
 }
 
 export function gameWords(lang: Lang): string[] {
-  return wordList(lang).filter((w) => /^[a-z']+$/.test(w) && w.length >= 3 && w.length <= 9);
+  // o'yinlarda faqat oddiy lotin harflaridan iborat so'zlar (yangi harflarsiz — har qanday klaviaturada yoziladi)
+  return wordList(lang).filter((w) => /^[a-z]+$/.test(w) && w.length >= 3 && w.length <= 9);
 }
 
 /* ============ scoring ============ */

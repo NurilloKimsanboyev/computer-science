@@ -20,6 +20,17 @@ function Locked() {
 
   const nowOpen = !!key && !!u && (u.all || u.keys.includes(key));
 
+  if (u?.who === "guest" && !nowOpen && !track) {
+    return (
+      <div className="panel" style={{ maxWidth: 640, margin: "30px auto", textAlign: "center" }}>
+        <div style={{ fontSize: "3rem" }}>🔐</div>
+        <h1>Davom etish uchun tizimga kiring</h1>
+        <p className="muted">{title ? <>«{title}» darsi</> : "Bu dars"} ro&apos;yxatdan o&apos;tgan o&apos;quvchilar uchun. Ro&apos;yxatdan o&apos;tish bepul va bir daqiqa oladi.</p>
+        <Link href={`/login?next=${encodeURIComponent(key || "/")}&why=guest`} className="btn pri">Kirish / Ro&apos;yxatdan o&apos;tish →</Link>
+      </div>
+    );
+  }
+
   if (nowOpen) {
     return (
       <div className="panel" style={{ maxWidth: 640, margin: "30px auto", textAlign: "center" }}>
