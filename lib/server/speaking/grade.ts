@@ -29,10 +29,88 @@ up to 5 real errors quoted exactly with corrections and a short why, a HIGH-SCOR
 keeps the candidate's ideas where possible, fits the time limit: ~70 words for 30 s, ~100 for 45 s, ~230 for 2 min),
 and up to 6 useful words or phrases. Finally an overall summary with strengths, weaknesses and a 2-week practice plan (5–7 steps).
 Write comment, strengths, improvements, why, and the summary in UZBEK (Latin script). Keep errors, betterAnswer and vocabulary in English.
+Return the result ONLY by calling the submit_assessment tool, with one entry in "answers" for every idx you were given.`;
 
-Reply with ONLY valid JSON, no markdown, exactly in this shape:
-{"answers":[{"idx":0,"scores":{"task":0,"fluency":0,"lexis":0,"grammar":0,"pronunciation":0},"level":"B1","comment":"","strengths":[],"improvements":[],"errors":[{"wrong":"","correct":"","why":""}],"betterAnswer":"","vocabulary":[]}],
- "summary":{"text":"","strengths":[],"weaknesses":[],"plan":[]}}`;
+/** Javob shakli — Anthropic "tool use" orqali: javob tayyor, tekshirilgan JSON obyekt bo'lib keladi */
+const TOOL = {
+  name: "submit_assessment",
+  description: "Submit the examiner's assessment of every answer and the overall summary.",
+  input_schema: {
+    type: "object",
+    properties: {
+      answers: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            idx: { type: "integer" },
+            scores: {
+              type: "object",
+              properties: { task: { type: "number" }, fluency: { type: "number" }, lexis: { type: "number" }, grammar: { type: "number" }, pronunciation: { type: "number" } },
+              required: ["task", "fluency", "lexis", "grammar", "pronunciation"],
+            },
+            level: { type: "string" },
+            comment: { type: "string" },
+            strengths: { type: "array", items: { type: "string" } },
+            improvements: { type: "array", items: { type: "string" } },
+            errors: { type: "array", items: { type: "object", properties: { wrong: { type: "string" }, correct: { type: "string" }, why: { type: "string" } }, required: ["wrong", "correct"] } },
+            betterAnswer: { type: "string" },
+            vocabulary: { type: "array", items: { type: "string" } },
+          },
+          required: ["idx", "scores", "comment", "betterAnswer"],
+        },
+      },
+      summary: {
+        type: "object",
+        properties: { text: { type: "string" }, strengths: { type: "array", items: { type: "string" } }, weaknesses: { type: "array", items: { type: "string" } }, plan: { type: "array", items: { type: "string" } } },
+        required: ["text"],
+      },
+    },
+    required: ["answers", "summary"],
+  },
+} as const;
+
+const SHORT = "\n\nIMPORTANT: your previous reply was too long. Be concise: comment 1–2 sentences, at most 2 strengths, 2 improvements, 3 errors and 4 vocabulary items per answer; betterAnswer at most 90 words (Part 2/3: at most 160 words); summary plan 4 steps.";
+
+/** Bitta so'rov: tool natijasi (obyekt), sarflangan tokenlar va kesilganmi */
+async function callClaude(key: string, user: string, maxTokens: number, timeoutMs: number): Promise<{ input: any; tokens: number; cut: boolean }> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({
+        model: AI_MODEL(),
+        max_tokens: maxTokens,
+        system: SYSTEM,
+        tools: [TOOL],
+        tool_choice: { type: "tool", name: TOOL.name },
+        messages: [{ role: "user", content: user }],
+      }),
+      signal: ctl.signal,
+    });
+    const j: any = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = j?.error?.message || `AI ${r.status}`;
+      if (isAccountError(r.status, m)) markDown(m);
+      throw new Error(`AI javob bermadi: ${m}`);
+    }
+    const tokens = (j?.usage?.input_tokens ?? 0) + (j?.usage?.output_tokens ?? 0);
+    await addGlobal(tokens, "chat");
+    const block = (Array.isArray(j.content) ? j.content : []).find((b: any) => b?.type === "tool_use" && b?.name === TOOL.name);
+    let input = block?.input;
+    // zaxira: model tool o'rniga matn yozgan bo'lsa — matndagi JSON'ni o'qishga urinamiz
+    if (!input) {
+      const text = (Array.isArray(j.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
+      const a = text.indexOf("{"), b = text.lastIndexOf("}");
+      try { input = a >= 0 ? JSON.parse(text.slice(a, b + 1)) : null; } catch { input = null; }
+    }
+    return { input, tokens, cut: j?.stop_reason === "max_tokens" };
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 function describe(item: ExamItem): string {
   const L = [`### Answer idx=${item.idx}: ${PART_NAMES[item.part]}, question ${item.n} (max ${maxPoints(item.part, item.n)} points, ${item.speak} s to speak)`];
@@ -69,35 +147,21 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
   const estOut = 700 * e.items.length + 600;
   if (g.tok + user.length / 3 + estOut > st.ai_global) throw new Error("Bugun AI'ning umumiy limiti tugadi. Ertaga admin paneldan qayta baholash mumkin.");
 
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 55_000);
-  let j: any;
-  try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: AI_MODEL(), max_tokens: Math.min(8000, estOut + 1200), system: SYSTEM, messages: [{ role: "user", content: user }] }),
-      signal: ctl.signal,
-    });
-    j = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const m = j?.error?.message || `AI ${r.status}`;
-      if (isAccountError(r.status, m)) markDown(m);
-      throw new Error(`AI javob bermadi: ${m}`);
-    }
-  } finally {
-    clearTimeout(t);
+  // 1-urinish; javob uzunligi tufayli kesilsa yoki o'qilmasa — qisqaroq javob so'rab yana bir bor
+  const t0 = Date.now();
+  let res = await callClaude(key, user, 8000, 52_000).catch((err) => {
+    if ((err as Error)?.name === "AbortError") throw new Error("AI juda uzoq javob berdi (vaqt tugadi). Qayta baholab ko'ring.");
+    throw err;
+  });
+  let tokens = res.tokens;
+  // qayta urinish faqat vaqt yetsa (funksiya chegarasi — 60 soniya)
+  if ((res.cut || !Array.isArray(res.input?.answers)) && Date.now() - t0 < 24_000) {
+    console.warn("[speaking] AI javobi kesildi yoki noto'g'ri, qayta so'ralmoqda", { cut: res.cut });
+    res = await callClaude(key, user + SHORT, 5000, 57_000 - (Date.now() - t0));
+    tokens += res.tokens;
   }
-  const tokens = (j?.usage?.input_tokens ?? 0) + (j?.usage?.output_tokens ?? 0);
-  await addGlobal(tokens, "chat");
-  const text = (Array.isArray(j.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
-  const a = text.indexOf("{"), b = text.lastIndexOf("}");
-  let raw: any;
-  try {
-    raw = JSON.parse(text.slice(a, b + 1));
-  } catch {
-    throw new Error("AI javobini o'qib bo'lmadi. Qayta baholab ko'ring.");
-  }
+  const raw = res.input;
+  if (!Array.isArray(raw?.answers)) throw new Error(res.cut ? "AI javobi juda uzun bo'lib, kesilib qoldi. Qayta baholab ko'ring." : "AI javobini o'qib bo'lmadi. Qayta baholab ko'ring.");
   const byIdx = new Map<number, any>((Array.isArray(raw?.answers) ? raw.answers : []).map((x: any) => [Number(x?.idx), x]));
   const answers: AnswerAssessment[] = e.items.map((item) => {
     const max = maxPoints(item.part, item.n);
