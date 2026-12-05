@@ -93,7 +93,7 @@ export interface Exam {
   createdAt: string;
   submittedAt?: string;
   items: ExamItem[];
-  ai: { status: StepStatus; provider?: string; error?: string };
+  ai: { status: StepStatus; provider?: string; error?: string; startedAt?: string };
   assessment?: ExamAssessment | null;
   telegram: { status: StepStatus; sentAt?: string; error?: string; admin?: StepStatus };
 }

@@ -1,6 +1,6 @@
 "use client";
 // Result page: Telegram delivery status, AI assessment (when connected) and every answer with its question and audio.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api, when as fmtWhen } from "@/lib/speaking/client/util";
 import { CEFR_BANDS, CRITERIA } from "@/lib/speaking/rubric";
@@ -153,7 +153,38 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
     }
   }, [initial.id]);
 
-  const busy = e.ai.status === "pending" || e.telegram.status === "pending";
+  // Baholash va Telegram — shu sahifadan, ketma-ket (fon ishlarisiz: Vercel'da ular uzilib qolishi mumkin)
+  const [running, setRunning] = useState<"ai" | "tg" | null>(null);
+  const started = useRef(false);
+  const step = useCallback(async (body: Record<string, boolean>) => {
+    const r = await api<Exam>(`/api/speaking/exams/${initial.id}/process`, { json: body });
+    setE(r);
+    return r;
+  }, [initial.id]);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void (async () => {
+      let cur = initial;
+      try {
+        if (cur.ai.status === "pending") {
+          setRunning("ai");
+          cur = await step({ ai: true });
+        }
+        if (telegramOn && cur.telegram.status === "pending" && cur.ai.status !== "pending") {
+          setRunning("tg");
+          cur = await step({ telegram: true });
+        }
+      } catch (err) {
+        setMsg((err as Error).message);
+        void reload();
+      } finally {
+        setRunning(null);
+      }
+    })();
+  }, [initial, telegramOn, step]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const busy = !running && (e.ai.status === "pending" || e.telegram.status === "pending");
   useEffect(() => {
     if (!busy) return;
     const id = setInterval(() => void reload(), 2500);
@@ -162,21 +193,29 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
 
   async function regrade() {
     setMsg(null);
+    setRunning("ai");
+    setE({ ...e, ai: { ...e.ai, status: "pending" } });
     try {
-      await api(`/api/speaking/exams/${e.id}/process`, { json: { ai: true } });
-      setE({ ...e, ai: { ...e.ai, status: "pending" } });
+      await step({ ai: true, force: true });
     } catch (err) {
       setMsg((err as Error).message);
+      void reload();
+    } finally {
+      setRunning(null);
     }
   }
 
   async function sendTelegram() {
     setMsg(null);
+    setRunning("tg");
+    setE({ ...e, telegram: { ...e.telegram, status: "pending" } });
     try {
-      await api(`/api/speaking/exams/${e.id}/process`, { json: { telegram: true } });
-      setE({ ...e, telegram: { ...e.telegram, status: "pending" } });
+      await step({ telegram: true });
     } catch (err) {
       setMsg((err as Error).message);
+      void reload();
+    } finally {
+      setRunning(null);
     }
   }
 
@@ -264,7 +303,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
         )}
         {e.ai.status === "pending" && (
           <p className="row">
-            <span className="spin" /> AI javoblarni baholamoqda…
+            <span className="spin" /> AI javoblarni baholamoqda… (odatda 20–40 soniya, sahifani yopmang)
           </p>
         )}
         {e.ai.status === "error" && (

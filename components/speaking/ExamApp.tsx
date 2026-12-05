@@ -6,7 +6,7 @@ import Link from "next/link";
 import { api, fmt, store, when, withRetry } from "@/lib/speaking/client/util";
 import { Mic, micError } from "@/lib/speaking/client/audio";
 import { toMp3 } from "@/lib/speaking/client/mp3";
-import { initSpeech, say } from "@/lib/speaking/client/speech";
+import { initSpeech, primeSpeech, say, testSpeech } from "@/lib/speaking/client/speech";
 import { asrSupported, Recognizer, type AsrResult } from "@/lib/speaking/client/recognize";
 import { buildSteps, DEFAULT_TIMES, INSTRUCTIONS, type Step, type Times } from "@/lib/speaking/client/steps";
 import { POINTS, TOTAL_MAX } from "@/lib/speaking/rubric";
@@ -199,6 +199,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
   async function start() {
     setMsg(null);
     if (limitReached) return;
+    if (tts) primeSpeech(); // bosish paytida — brauzer ovozli o'qishga ruxsat beradi
     mic.current.ensureCtx();
     document.documentElement.requestFullscreen?.().catch(() => {});
     try {
@@ -555,6 +556,17 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
           <div className="row">
             <button id="mictest" onClick={() => void micTest()}>
               Mikrofonni tekshirish
+            </button>
+            <button
+              onClick={() =>
+                setMsg(
+                  testSpeech()
+                    ? { text: "Inglizcha jumla eshitildimi? Eshitilmasa: kompyuter ovozini va brauzer tabidagi ovoz o‘chirilmaganini tekshiring." }
+                    : { text: "Bu brauzer ovozli o‘qishni qo‘llab-quvvatlamaydi — savollarni ekrandan o‘qing.", err: true },
+                )
+              }
+            >
+              🔊 Ovozni tekshirish
             </button>
             <button id="start" className="primary" disabled={busy || limitReached} onClick={() => void start()}>
               {busy ? "Boshlanmoqda…" : "Imtihonni boshlash"}

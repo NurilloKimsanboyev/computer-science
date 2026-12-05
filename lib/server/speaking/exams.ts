@@ -124,11 +124,21 @@ async function chatOf(e: Exam): Promise<string | null> {
 }
 
 /** AI baholash, keyin Telegram. Qayta chaqirish xavfsiz (qayta baholash / qayta yuborish). */
-export async function processExam(id: string, site: string, opts: { ai?: boolean; telegram?: boolean } = { ai: true, telegram: true }) {
+/** Xato matni: Node'ning "fetch failed" xatosi asl sababini (cause) ichida saqlaydi — uni ham ko'rsatamiz */
+export function errText(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const c = (err as Error & { cause?: { code?: string; message?: string } }).cause;
+  const why = c ? c.code || c.message : "";
+  return why && !err.message.includes(why) ? `${err.message} (${why})` : err.message;
+}
+
+export async function processExam(id: string, site: string, opts: { ai?: boolean; telegram?: boolean; force?: boolean } = { ai: true, telegram: true }) {
   let e = await getExam(id);
   if (!e || e.status !== "submitted") return;
-  if (opts.ai) {
-    e.ai = { status: "pending", provider: "claude" };
+  // boshqa so'rov hozir baholayotgan bo'lsa (ikki tab, qayta yuklash) — ikkinchi marta pul sarflamaymiz
+  const busy = e.ai.status === "pending" && e.ai.startedAt && Date.now() - Date.parse(e.ai.startedAt) < 75_000;
+  if (opts.ai && (!busy || opts.force)) {
+    e.ai = { status: "pending", provider: "claude", startedAt: new Date().toISOString() };
     await saveExam(e);
     try {
       const r = await gradeExam(e);
@@ -142,7 +152,8 @@ export async function processExam(id: string, site: string, opts: { ai?: boolean
         await store.upsert("ai_usage", { student_id: e.userId, day, count: u?.count ?? 0, in_tok: (u?.in_tok ?? 0) + r.tokens, out_tok: u?.out_tok ?? 0 }, ["student_id", "day"]).catch(() => undefined);
       }
     } catch (err) {
-      e.ai = { status: "error", provider: "claude", error: err instanceof Error ? err.message : String(err) };
+      console.error("[speaking] AI:", err);
+      e.ai = { status: "error", provider: "claude", error: errText(err) };
     }
     await saveExam(e);
   }
@@ -155,7 +166,8 @@ export async function processExam(id: string, site: string, opts: { ai?: boolean
         await deliverExam(chat, e, site);
         e.telegram = { status: "done", sentAt: new Date().toISOString() };
       } catch (err) {
-        e.telegram = { status: "error", error: err instanceof Error ? err.message : String(err) };
+        console.error("[speaking] Telegram:", err);
+        e.telegram = { status: "error", error: errText(err) };
       }
     }
     await saveExam(e);
