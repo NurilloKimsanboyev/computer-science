@@ -9,7 +9,7 @@ export const m1: SiModule = {
   lessons: [
     {
       id: "m1-l1",
-      title: "SI nima va u qayerda yashaydi?",
+      title: "SI nima va u qanday ishlaydi?",
       emoji: "🌍",
       minutes: 10,
       goal: "Sun'iy intellekt nima ekanini o'z so'zlaringiz bilan tushuntira olasiz va kundalik hayotdan 5 ta misol keltirasiz.",
