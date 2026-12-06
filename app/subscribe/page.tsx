@@ -8,10 +8,10 @@ import { useSearchParams } from "next/navigation";
 import { api, refreshMe, useMe } from "@/lib/account";
 import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 import { fmtDate } from "@/lib/format";
-import { fmtSum, isPaid } from "@/lib/plans";
+import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/plans";
 
-type Pub = { price: number; card: string; holder: string; contact: string; ai_enabled: boolean };
-type Pay = { id: string; kind: "sub" | "track"; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
+type Pub = { price: number; card: string; holder: string; contact: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string };
+type Pay = { id: string; kind: "sub" | "track" | "pro"; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
 type Tr = { slug: string; title: string; emoji: string; href: string; access: "open" | "paid"; price: number; lessons: number };
 
 const STATUS: Record<Pay["status"], [string, string]> = {
@@ -21,7 +21,7 @@ const STATUS: Record<Pay["status"], [string, string]> = {
 };
 
 /** Tanlov: oylik obuna (n oy) yoki bitta kurs (slug) */
-type Choice = { kind: "sub"; months: number } | { kind: "track"; slug: string };
+type Choice = { kind: "sub"; months: number } | { kind: "pro"; months: number } | { kind: "track"; slug: string };
 
 function Subscribe() {
   const me = useMe();
@@ -31,6 +31,8 @@ function Subscribe() {
   const [paid, setPaid] = useState<Tr[]>([]);
   const [pays, setPays] = useState<Pay[]>([]);
   const [paidUntil, setPaidUntil] = useState<string | null>(null);
+  const [proUntil, setProUntil] = useState<string | null>(null);
+  const [live, setLive] = useState<{ link: string; schedule: string } | null>(null);
   const [choice, setChoice] = useState<Choice>({ kind: "sub", months: 1 });
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -41,18 +43,25 @@ function Subscribe() {
     const [a, t, b] = await Promise.all([
       api<Pub>("/api/settings"),
       api<{ items: Tr[] }>("/api/tracks"),
-      api<{ items: Pay[]; paid_until: string | null }>("/api/payments"),
+      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; live?: { link: string; schedule: string } | null }>("/api/payments"),
     ]);
     if (a.ok) setCfg(a.data);
     if (t.ok) setPaid(t.data.items.filter((x) => x.access === "paid"));
     if (b.ok) {
       setPays(b.data.items);
       setPaidUntil(b.data.paid_until);
+      setProUntil(b.data.pro_until ?? null);
+      setLive(b.data.live ?? null);
     }
   }, []);
   useEffect(() => {
     load();
   }, [load, me?.id]);
+
+  // #maxsus havolasi bilan kelgan bo'lsa — Maxsus tarifni tanlab qo'yamiz
+  useEffect(() => {
+    if (cfg?.pro_enabled && typeof window !== "undefined" && window.location.hash === "#maxsus") setChoice({ kind: "pro", months: 1 });
+  }, [cfg?.pro_enabled]);
 
   // Kurs sahifasidan kelgan bo'lsa — o'sha kursni tanlab qo'yamiz
   useEffect(() => {
@@ -76,14 +85,15 @@ function Subscribe() {
   const owned = new Set(u?.owned ?? []);
   const subOn = isPaid(paidUntil);
   const pickTrack = choice.kind === "track" ? paid.find((t) => t.slug === choice.slug) : undefined;
-  const amount = choice.kind === "sub" ? cfg.price * choice.months : pickTrack?.price ?? 0;
-  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
+  const proOn = isPaid(proUntil);
+  const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : pickTrack?.price ?? 0;
+  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const body = choice.kind === "sub" ? { kind: "sub", months: choice.months, note } : { kind: "track", track: choice.slug, note };
+    const body = choice.kind === "track" ? { kind: "track", track: choice.slug, note } : { kind: choice.kind, months: choice.months, note };
     const r = await api("/api/payments", body);
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Xatolik" });
@@ -93,21 +103,40 @@ function Subscribe() {
   };
 
   return (
-    <div style={{ maxWidth: 900 }}>
+    <div style={{ maxWidth: 1080 }}>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
       <h1>⭐ Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
         Asosiy darslar bepul va hammaga ochiq. ⭐ belgili maxsus kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi.
       </p>
-      {me && subOn && <div className="msg good">✅ Obunangiz faol: {fmtDate(paidUntil)} gacha. Barcha maxsus kurslar ochiq.</div>}
+      {me && proOn ? (
+        <div className="msg good">💎 Maxsus tarifingiz faol: {fmtDate(proUntil)} gacha. Barcha kurslar, jonli darslar va kengaytirilgan AI ochiq.</div>
+      ) : me && subOn ? (
+        <div className="msg good">✅ Obunangiz faol: {fmtDate(paidUntil)} gacha. Barcha maxsus kurslar ochiq.</div>
+      ) : null}
+      {proOn && live && (
+        <div className="panel pro-live">
+          <b>🎥 Jonli darslar</b>
+          <div className="small">{live.schedule}</div>
+          {live.link ? <a className="btn pri" href={live.link} target="_blank" rel="noreferrer">Jonli darsga qo&apos;shilish →</a> : <div className="small">Havola tez orada shu yerda paydo bo&apos;ladi — administrator ham yuboradi.</div>}
+        </div>
+      )}
 
-      <div className="plans">
+      <HashFocus />
+      <div className={`plans${cfg.pro_enabled ? " has-pro" : ""}`}>
         <div className={`plan${choice.kind === "sub" ? " on" : ""}`}>
           <span className="eyebrow">Oylik obuna</span>
           <div className="plan-price">{fmtSum(cfg.price)}<small> / 30 kun</small></div>
+          <p className="small" style={{ margin: "0 0 10px" }}>Bepul hisobga nisbatan:</p>
           <ul className="ticks1">
-            <li>Barcha maxsus kurslar{paid.length ? ` (${paid.length} ta)` : ""} — yangi qo&apos;shilganlari ham</li>
-            {cfg.ai_enabled && <li>AI ustoz: tushunmagan joyni tushuntiradi, kodni tekshiradi</li>}
+            <li>Barcha darslar ochiq — ⭐ maxsus kurslar{paid.length ? ` (${paid.length} ta)` : ""} ham, yangi qo&apos;shilganlari ham</li>
+            {cfg.ai_enabled && (
+              <li>
+                AI ustozdan ko&apos;proq foydalanish — tushunmagan joyni tushuntiradi, kodni tekshiradi
+              </li>
+            )}
+            <li>Speaking imtihonini ko&apos;proq topshirish — AI baho va xatolar tahlili</li>
+            {cfg.ai_enabled && <li>AI ustoz suhbatni ikki baravar uzoqroq eslaydi va kattaroq kodni tekshiradi</li>}
             <li>Muddat tugasa, bepul darslar ochiqligicha qoladi</li>
           </ul>
           <div className="row" style={{ gap: 6 }}>
@@ -118,6 +147,25 @@ function Subscribe() {
             ))}
           </div>
         </div>
+        {cfg.pro_enabled && cfg.pro_price > 0 && (
+          <div className={`plan plan-pro${choice.kind === "pro" ? " on" : ""}`} id="maxsus">
+            <span className="plan-badge">💎 Eng to&apos;liq</span>
+            <span className="eyebrow">Maxsus tarif</span>
+            <div className="plan-price">{fmtSum(cfg.pro_price)}<small> / 30 kun</small></div>
+            <p className="small" style={{ margin: "0 0 10px" }}>Obunadagi hamma narsa, va qo&apos;shimcha:</p>
+            <ul className="ticks1">
+              {PRO_FEATURES.map((f) => <li key={f}>{f}</li>)}
+            </ul>
+            {cfg.pro_schedule && <p className="small" style={{ margin: "0 0 12px" }}>🗓 {cfg.pro_schedule}</p>}
+            <div className="row" style={{ gap: 6 }}>
+              {[1, 3, 6].map((m) => (
+                <button key={m} type="button" className={`btn${choice.kind === "pro" && choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ kind: "pro", months: m })}>
+                  {m} oy · {fmtSum(cfg.pro_price * m)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className={`plan${choice.kind === "track" ? " on" : ""}`}>
           <span className="eyebrow">Bitta kursni sotib olish</span>
           <p className="small" style={{ margin: "6px 0 10px" }}>Bir marta to&apos;laysiz — kurs muddatsiz ochiq qoladi.</p>
@@ -138,8 +186,7 @@ function Subscribe() {
 
       {paid.length > 0 && (
         <>
-          <HashFocus />
-          <h2 id="maxsus">Maxsus kurslar</h2>
+          <h2 id="maxsus-kurslar">Maxsus kurslar</h2>
           <div className="sc-grid compact">
             {paid.map((t) => (
               <SectionCard
@@ -207,7 +254,7 @@ function Subscribe() {
                     {pays.map((p) => (
                       <tr key={p.id}>
                         <td>{fmtDate(p.created_at)}</td>
-                        <td>{p.kind === "track" ? p.track_title : `Obuna · ${p.months} oy`}</td>
+                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
                         <td>{fmtSum(p.amount)}</td>
                         <td><span className={`pill ${STATUS[p.status][1]}`}>{STATUS[p.status][0]}</span>{p.admin_note && <div className="small">{p.admin_note}</div>}</td>
                       </tr>

@@ -64,7 +64,7 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Xato chiqdimi? Qo'rqmang, hamma shundan boshlagan. Qaysi qatorda ekanini ko'rsating, birga topamiz.",
   },
   {
-    key: "special", href: "/subscribe#maxsus", label: "Maxsus kurslar", color: "#8B5CF6",
+    key: "special", href: "/subscribe#maxsus-kurslar", label: "Maxsus kurslar", color: "#8B5CF6",
     pill: "⭐ Maxsus kurs", time: sp ? `${sp.count} dars` : "chuqur kurs",
     title: sp?.title ?? "Chuqurlashtirilgan kurslar",
     sub: sp?.summary || "Asosiy darslardan keyin — chuqurroq va ko'proq amaliyot bilan",

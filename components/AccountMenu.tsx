@@ -38,7 +38,7 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
       </Link>
     );
 
-  const sub = u?.paid ? `⭐ Obuna: ${fmtDate(u.paid_until)} gacha` : u?.owned?.length ? `⭐ ${u.owned.length} ta kurs sotib olingan` : "Bepul hisob";
+  const sub = me.pro_until && Date.parse(me.pro_until) > Date.now() ? `💎 Maxsus: ${fmtDate(me.pro_until)} gacha` : u?.paid ? `⭐ Obuna: ${fmtDate(u.paid_until)} gacha` : u?.owned?.length ? `⭐ ${u.owned.length} ta kurs sotib olingan` : "Bepul hisob";
   const first = me.name.split(" ")[0];
   return (
     <div className="acct" ref={box}>

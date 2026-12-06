@@ -3321,3 +3321,17 @@ html[data-theme="dark"] .uh-cta .uh-cta-pro { background: rgba(139, 92, 246, .1)
   .ub-top .searchbtn { flex: none; }
   .ub-top .searchbtn > span { display: none; }
 }
+
+/* === Maxsus tarif kartasi === */
+.plans.has-pro { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) { .plans.has-pro { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .plans { grid-template-columns: 1fr; } }
+.plan-pro { position: relative; border: 2px solid #8b5cf6; background: linear-gradient(180deg, color-mix(in srgb, #8b5cf6 9%, var(--panel)), var(--panel) 45%); }
+.plan-pro.on { box-shadow: 0 0 0 4px color-mix(in srgb, #8b5cf6 25%, transparent), var(--shadow); border-color: #7c3aed; }
+.plan-pro .ticks1 li::before { color: #8b5cf6; }
+.plan-pro .ticks1 { color: var(--text); }
+.plan-badge { position: absolute; top: -12px; right: 16px; font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; color: #fff; background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 6px 16px -6px #7c3aed; }
+.pro-live { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0; border: 1px solid color-mix(in srgb, #8b5cf6 45%, var(--line)); }
+.plans.has-pro .plan-price { font-size: 1.75rem; }
+.plan-price small { white-space: nowrap; }
+.plans.has-pro .plan .row .btn { flex: 1 1 auto; justify-content: center; }

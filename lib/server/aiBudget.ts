@@ -10,10 +10,11 @@ import { tashkentDay } from "./ai";
    3) Anthropic hisobida mablag' tugasa — 10 daqiqa so'rov yubormaslik (bekorga urinmaslik)
    ===================================================================== */
 
-type StudentLike = { id: string; plan?: string | null; paid_until?: string | null };
+type StudentLike = { id: string; plan?: string | null; paid_until?: string | null; pro_until?: string | null };
 
 /** O'quvchining AI rejimi */
 export async function tierFor(s: StudentLike): Promise<TierId> {
+  if (isPaid(s.pro_until)) return "pro"; // Maxsus tarif
   try {
     const bought = await getStore().list("purchases", { eq: { student_id: s.id }, limit: 1 });
     if (bought.length) return "pro";

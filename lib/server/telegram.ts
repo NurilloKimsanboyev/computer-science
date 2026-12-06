@@ -121,6 +121,20 @@ export async function handleUpdate(u: Update): Promise<void> {
     return;
   }
 
+  // Administratorni to'lov xabarlariga ulash (Dashboard → Sozlamalar → "To'lov xabarlari")
+  const adm = /^\/start\s+admin_([a-f0-9]{16})$/.exec(text);
+  if (adm) {
+    const { adminCode, linkAdmin } = await import("./notify");
+    if (adm[1] !== adminCode()) {
+      await tgApi("sendMessage", { chat_id: chat, text: "Bu havola yaroqsiz." });
+      return;
+    }
+    const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ").trim() || m.from.username || "Administrator";
+    await linkAdmin(chat, name);
+    await tgApi("sendMessage", { chat_id: chat, parse_mode: "HTML", text: "✅ <b>To'lov xabarlari ulandi.</b>\n\nO'quvchi «To'lov qildim» deb yozganda xabar shu yerga keladi." });
+    return;
+  }
+
   if (text.startsWith("/start")) {
     await tgApi("sendMessage", {
       chat_id: chat,

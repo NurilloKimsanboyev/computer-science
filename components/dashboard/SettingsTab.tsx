@@ -4,9 +4,10 @@ import { api } from "@/lib/account";
 import { DEFAULT_SETTINGS, fmtSum, Settings } from "@/lib/plans";
 import type { Overview } from "@/lib/dashboardTypes";
 import TelegramCard from "./TelegramCard";
+import NotifyCard from "./NotifyCard";
 import { TIER_EMOJI, TIER_IDS, TIER_LABEL, type TierId } from "@/lib/aiTiers";
 
-const TIER_WHO: Record<TierId, string> = { free: "Obunasiz mustaqil o'quvchi", sub: "Obunasi faol yoki guruh talabasi", pro: "Maxsus kurs sotib olgan o'quvchi" };
+const TIER_WHO: Record<TierId, string> = { free: "Obunasiz mustaqil o'quvchi", sub: "Obunasi faol yoki guruh talabasi", pro: "Maxsus tarif yoki maxsus kurs sotib olgan o'quvchi" };
 
 export default function SettingsTab({ data }: { data: Overview }) {
   const [s, setS] = useState<Settings | null>(null);
@@ -84,6 +85,34 @@ export default function SettingsTab({ data }: { data: Overview }) {
           <input value={s.contact} onChange={(e) => set("contact", e.target.value)} placeholder="@telegram" />
         </div>
       </div>
+
+      <h3 style={{ marginTop: 24 }}>💎 Maxsus tarif</h3>
+      <p className="small" style={{ marginTop: 0 }}>Jonli darslar (haftasiga 2 marta), kengaytirilgan AI va Speaking, barcha maxsus kurslar. Tasdiqlangan to&apos;lov oddiy obunani ham, Maxsus muddatini ham uzaytiradi.</p>
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <div className="field" style={{ width: 200 }}>
+          <label>Oylik narx (so&apos;m)</label>
+          <input type="number" min={0} value={s.pro_price} onChange={(e) => set("pro_price", Number(e.target.value))} />
+          <span className="hint">{fmtSum(s.pro_price)}</span>
+        </div>
+        <div className="field" style={{ flex: 1, minWidth: 240 }}>
+          <label>Jonli darslar jadvali</label>
+          <input value={s.pro_schedule} onChange={(e) => set("pro_schedule", e.target.value)} placeholder="Seshanba va payshanba, 19:00–20:30" />
+          <span className="hint">Obuna sahifasida hammaga ko&apos;rinadi.</span>
+        </div>
+      </div>
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <div className="field" style={{ flex: 1, minWidth: 240 }}>
+          <label>Jonli dars havolasi (Telegram guruh / Zoom / Meet)</label>
+          <input value={s.pro_live_link} onChange={(e) => set("pro_live_link", e.target.value)} placeholder="https://t.me/+…" />
+          <span className="hint">Faqat Maxsus tarifi faol o&apos;quvchilarga ko&apos;rsatiladi. https:// bilan boshlanishi kerak.</span>
+        </div>
+        <label className="row" style={{ gap: 6, marginTop: 28 }}>
+          <input type="checkbox" checked={s.pro_enabled} onChange={(e) => set("pro_enabled", e.target.checked)} /> Sotuvda
+        </label>
+      </div>
+
+      <h3 style={{ marginTop: 24 }}>📣 To&apos;lov xabarlari (Telegram)</h3>
+      <NotifyCard />
 
       <h3 style={{ marginTop: 24 }}>🤖 AI ustoz</h3>
       {!meta.ai_key && (

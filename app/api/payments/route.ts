@@ -3,10 +3,12 @@ import { getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
 import { accessIndex } from "@/lib/server/tracks";
+import { notifyNewPayment } from "@/lib/server/notify";
+import { isPaid } from "@/lib/plans";
 
 const pub = (p: Record<string, any>, titles: Map<string, string>) => ({
   id: p.id,
-  kind: p.kind === "track" ? "track" : "sub",
+  kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : "sub",
   track_id: p.track_id ?? null,
   track_title: p.track_id ? titles.get(String(p.track_id)) ?? "Kurs" : null,
   months: p.months,
@@ -24,7 +26,15 @@ export async function GET() {
     if (!s) return fail("Kirish talab qilinadi.", 401);
     const [rows, idx] = await Promise.all([getStore().list("payments", { eq: { student_id: s.id }, order: "created_at", asc: false }), accessIndex()]);
     const titles = new Map(idx.paid.map((t) => [t.id, t.title]));
-    return ok({ items: rows.map((r) => pub(r, titles)), paid_until: s.paid_until ?? null });
+    const pro = isPaid((s as any).pro_until);
+    const st = pro ? await getSettings() : null;
+    return ok({
+      items: rows.map((r) => pub(r, titles)),
+      paid_until: s.paid_until ?? null,
+      pro_until: (s as any).pro_until ?? null,
+      // jonli dars havolasi faqat faol Maxsus obunachiga
+      live: pro && st ? { link: st.pro_live_link, schedule: st.pro_schedule } : null,
+    });
   } catch (e) {
     return serverError(e);
   }
@@ -57,12 +67,22 @@ export async function POST(req: Request) {
       if (t.price <= 0) return fail("Bu kurs faqat oylik obuna orqali ochiladi.");
       if (await store.get("purchases", { student_id: s.id, track_id: t.id })) return fail("Bu kurs sizda allaqachon ochiq.", 409);
       const row = await store.insert("payments", { student_id: s.id, kind: "track", track_id: t.id, months: 0, amount: t.price, note, status: "pending", admin_note: "", decided_at: null });
+      await notifyNewPayment(row as any, s as any, t.title);
+      return ok({ payment: pub(row, titles) });
+    }
+    if (b?.kind === "pro") {
+      const months = Math.round(Number(b?.months));
+      if (![1, 3, 6].includes(months)) return fail("Muddatni tanlang.");
+      if (!st.pro_enabled || st.pro_price <= 0) return fail("Maxsus tarif hozircha sotuvda emas.");
+      const row = await store.insert("payments", { student_id: s.id, kind: "pro", track_id: null, months, amount: st.pro_price * months, note, status: "pending", admin_note: "", decided_at: null });
+      await notifyNewPayment(row as any, s as any);
       return ok({ payment: pub(row, titles) });
     }
     const months = Math.round(Number(b?.months));
     if (![1, 3, 6, 12].includes(months)) return fail("Muddatni tanlang.");
     if (st.price <= 0) return fail("Obuna narxi hali belgilanmagan.");
     const row = await store.insert("payments", { student_id: s.id, kind: "sub", track_id: null, months, amount: st.price * months, note, status: "pending", admin_note: "", decided_at: null });
+    await notifyNewPayment(row as any, s as any);
     return ok({ payment: pub(row, titles) });
   } catch (e) {
     return serverError(e);

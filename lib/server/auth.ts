@@ -119,6 +119,7 @@ export const publicStudent = (s: Row, group?: Row | null) => ({
   approved: s.approved === true,
   plan: (s.plan === "self" ? "self" : "group") as "self" | "group",
   paid_until: (s.paid_until as string | null) ?? null,
+  pro_until: (s.pro_until as string | null) ?? null,
   group: group ? { id: group.id as string, name: group.name as string } : null,
 });
 

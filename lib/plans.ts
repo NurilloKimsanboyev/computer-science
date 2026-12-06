@@ -15,6 +15,10 @@ export type Settings = {
   ai_translate: number; // tarjima uchun kunlik token chegarasi
   min_seconds: number; // "Darsni tugatdim" uchun darsda kamida necha soniya bo'lish kerak
   owner_name: string; // administrator FIO (qo'shgan materiallari "by …" bo'lib chiqadi)
+  pro_enabled: boolean; // "Maxsus" tarif sotuvda
+  pro_price: number; // Maxsus tarif: bir oy narxi, so'm
+  pro_schedule: string; // jonli darslar jadvali (hammaga ko'rinadi)
+  pro_live_link: string; // jonli dars havolasi (Telegram guruh / Zoom) — faqat Maxsus obunachilarga
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -31,6 +35,10 @@ export const DEFAULT_SETTINGS: Settings = {
   ai_translate: DEFAULT_TRANSLATE_TOKENS,
   min_seconds: 60,
   owner_name: "",
+  pro_enabled: true,
+  pro_price: 299000,
+  pro_schedule: "", // faqat administrator o'zi yozsa ko'rinadi
+  pro_live_link: "",
 };
 
 export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
@@ -59,6 +67,17 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
     ai_translate: int(r.ai_translate, base.ai_translate ?? DEFAULT_TRANSLATE_TOKENS, 0, 50_000_000),
     min_seconds: int(r.min_seconds, base.min_seconds, 0, 3600),
     owner_name: str(r.owner_name, base.owner_name, 80),
+    pro_enabled: typeof r.pro_enabled === "boolean" ? r.pro_enabled : base.pro_enabled ?? true,
+    pro_price: int(r.pro_price, base.pro_price ?? 299000, 0, 100_000_000),
+    pro_schedule: (() => {
+      const v = str(r.pro_schedule, base.pro_schedule ?? "", 160);
+      // avval avtomatik qo'yilgan namunaviy matn saqlanib qolgan bo'lsa — olib tashlanadi
+      return v === "Haftasiga 2 marta, kechqurun — aniq vaqt guruhda kelishiladi" ? "" : v;
+    })(),
+    pro_live_link: (() => {
+      const v = str(r.pro_live_link, base.pro_live_link ?? "", 300);
+      return v === "" || /^https:\/\//.test(v) ? v : base.pro_live_link ?? "";
+    })(),
   };
 }
 
@@ -71,3 +90,14 @@ export const extend = (paidUntil: string | null | undefined, days: number, now =
   const base = days >= 0 ? Math.max(now, paidUntil ? Date.parse(paidUntil) || 0 : 0) : paidUntil ? Date.parse(paidUntil) || now : now;
   return new Date(base + days * 86_400_000).toISOString();
 };
+
+/** "Maxsus" tarif imkoniyatlari (Obuna sahifasi va hisob-kitob uchun yagona ro'yxat) */
+export const PRO_FEATURES = [
+  "Haftasiga 2 marta jonli dars — o'qituvchidan real vaqtda o'rganish, savol-javob",
+  "AI ustozdan kengaytirilgan foydalanish va batafsilroq javoblar",
+  "Barcha kurslar, shu jumladan barcha ⭐ maxsus kurslar — chuqurlashtirilgan o'qish",
+  "Speaking simulyatoridan ko'proq foydalanish: AI baho va namunaviy javoblar",
+  "Shaxsiy o'quv reja va haftalik natijalar tahlili",
+  "Uy vazifalarini o'qituvchi tekshiradi va izoh qoldiradi",
+  "Yopiq Telegram guruh: dars yozuvlari va qo'shimcha materiallar",
+];

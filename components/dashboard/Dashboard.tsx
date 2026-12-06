@@ -20,6 +20,10 @@ export default function Dashboard() {
   const [state, setState] = useState<"loading" | "auth" | "ready" | "error">("loading");
   const [err, setErr] = useState("");
   const [tab, setTab] = useState<Tab>("students");
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "payments" || t === "settings" || t === "students") setTab(t);
+  }, []);
   // v8: guruhlar, "Darslarni ochish" va guruh topshiriqlari bo'limlari yashirilgan (kodi saqlangan)
 
   const load = useCallback(async () => {

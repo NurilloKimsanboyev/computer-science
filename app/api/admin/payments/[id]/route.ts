@@ -1,6 +1,7 @@
 import { getStore } from "@/lib/server/store";
 import { extend } from "@/lib/plans";
 import { ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
+import { notifyDecision } from "@/lib/server/notify";
 
 /** { action: "approve" | "reject", note? } — obuna muddatini uzaytiradi yoki kursni ochadi */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,15 +25,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           await store.insert("purchases", { student_id: s.id, track_id: p.track_id, payment_id: p.id });
         }
         const [row] = await store.update("payments", { id }, { status: "approved", admin_note: note, decided_at: now });
+        const t = await store.get("tracks", { id: p.track_id });
+        await notifyDecision(row as any, s as any, t ? String(t.title) : null);
         return ok({ payment: row });
       }
-      const paid_until = extend(s.paid_until, 30 * Number(p.months || 1));
-      await store.update("students", { id: s.id }, { paid_until });
+      const days = 30 * Number(p.months || 1);
+      const paid_until = extend(s.paid_until, days);
+      // Maxsus tarif: oddiy obuna imkoniyatlari + Maxsus (pro_until) muddati
+      const patch: Record<string, string> = { paid_until };
+      if (p.kind === "pro") patch.pro_until = extend(s.pro_until as string | null, days);
+      await store.update("students", { id: s.id }, patch);
       const [row] = await store.update("payments", { id }, { status: "approved", admin_note: note, decided_at: now });
-      return ok({ payment: row, paid_until });
+      await notifyDecision(row as any, s as any, null, patch.pro_until ?? paid_until);
+      return ok({ payment: row, paid_until, pro_until: patch.pro_until ?? null });
     }
     if (b?.action === "reject") {
       const [row] = await store.update("payments", { id }, { status: "rejected", admin_note: note || "To'lov topilmadi", decided_at: now });
+      const s = await store.get("students", { id: p.student_id });
+      if (s) {
+        const t = p.track_id ? await store.get("tracks", { id: p.track_id }) : null;
+        await notifyDecision(row as any, s as any, t ? String(t.title) : null);
+      }
       return ok({ payment: row });
     }
     return fail("Noto'g'ri amal.");

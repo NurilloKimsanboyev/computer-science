@@ -354,3 +354,6 @@ create index if not exists si_progress_fast on si_progress (first_mastered desc)
 create index if not exists si_progress_active on si_progress (active7 desc);
 create index if not exists si_progress_week on si_progress (week_xp desc);
 alter table si_progress enable row level security;
+
+-- ============ v14: "Maxsus" tarif (jonli darslar, kengaytirilgan AI va Speaking) ============
+alter table students add column if not exists pro_until timestamptz;
