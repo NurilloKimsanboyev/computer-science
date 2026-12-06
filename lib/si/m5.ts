@@ -1,0 +1,168 @@
+import type { SiModule } from "./types";
+
+export const m5: SiModule = {
+  id: "m5",
+  title: "Generativ SI va chatbotlar",
+  emoji: "💬",
+  color: "#EC4899",
+  about: "ChatGPT va Claude qanday ishlaydi, yaxshi prompt yozish va SI qanday rasm yaratadi.",
+  lessons: [
+    {
+      id: "m5-l1",
+      title: "Til modellari: keyingi so'zni topish o'yini",
+      emoji: "🔮",
+      minutes: 14,
+      goal: "Katta til modeli (LLM) keyingi so'zni bashorat qilib matn yaratishini va \"token\" nima ekanini tushuntira olasiz.",
+      blocks: [
+        { t: "text", md: "**Generativ SI** — yangi narsa **yaratadigan** SI: matn, rasm, musiqa, video, kod. Uning eng mashhur turi — **katta til modellari** (Large Language Model, **LLM**): ChatGPT, Claude, Gemini va boshqalar.\n\nAjablanarlisi, ularning asosiy vazifasi juda oddiy: **keyingi so'zni taxmin qilish**." },
+        { t: "example", title: "Siz ham buni qila olasiz", md: "Gapni davom ettiring: \"Bugun havo juda sovuq, shuning uchun men issiq ...\"\n\nKo'pchilik \"**kiyim**\" yoki \"**choy**\" deydi. Hech kim \"**tarvuz**\" demaydi. Nega? Chunki siz minglab gaplarni eshitgansiz va qaysi so'z mos kelishini **ehtimollik** bo'yicha bilasiz. LLM ham aynan shunday — faqat u **trillionlab** so'zni \"o'qigan\"." },
+        { t: "widget", kind: "nextword", title: "Tajriba: modelning ichiga qarang" },
+        { t: "anim", spec: { kind: "cycle", title: "Javob qanday yoziladi", items: [
+          { icon: "📝", label: "Matn kiradi", text: "Sizning savolingiz va shu paytgacha yozilgan javob." },
+          { icon: "🎲", label: "Ehtimolliklar", text: "Model har bir mumkin bo'lgan keyingi so'z uchun ehtimollik hisoblaydi." },
+          { icon: "☝️", label: "Bitta so'z tanlanadi", text: "Odatda eng ehtimolli so'zlardan biri." },
+          { icon: "➕", label: "Matnga qo'shiladi", text: "Va jarayon yana boshlanadi — so'zma-so'z." },
+        ] } },
+        { t: "text", md: "### Token nima?\nModel aslida so'zlar bilan emas, **tokenlar** bilan ishlaydi — so'z yoki so'z bo'laklari. Masalan, \"o'qituvchilarimiz\" so'zi bir necha tokenga bo'linishi mumkin: \"o'qit\" + \"uvchi\" + \"larimiz\". Model har safar **bitta token** qo'shadi.\n\nAI ustozdagi kunlik limitlar ham aynan **tokenlar** bilan hisoblanadi!" },
+        { t: "text", md: "### Qanday o'qitiladi?\n1. **Oldindan o'qitish** — model internetdagi juda ko'p matnda keyingi tokenni topishni mashq qiladi.\n2. **Sozlash** — odamlar yaxshi va yomon javoblarni baholaydi, model foydali, xavfsiz va halol javob berishni o'rganadi (bu yerda 3-moduldagi **mukofotli o'qitish** ishlatiladi!)." },
+        { t: "warn", md: "Model \"bilganini\" emas, **ehtimolli** so'zlarni yozadi. Shuning uchun u ba'zan juda ishonchli ohangda **to'qib chiqarilgan** fakt aytadi. Buni **gallyutsinatsiya** deyishadi — 6-modulda batafsil." },
+      ],
+      terms: [
+        { term: "Generativ SI", def: "Yangi matn, rasm, ovoz yoki kod yaratadigan SI." },
+        { term: "LLM (katta til modeli)", def: "Juda ko'p matnda o'qitilgan, keyingi tokenni bashorat qiluvchi model." },
+        { term: "Token", def: "Model ishlaydigan matn bo'lagi: so'z yoki so'z qismi." },
+        { term: "Gallyutsinatsiya", def: "SI'ning ishonch bilan noto'g'ri yoki to'qilgan ma'lumot aytishi." },
+      ],
+      quiz: [
+        { q: "Til modelining asosiy vazifasi nima?", options: ["Keyingi tokenni (so'zni) bashorat qilish", "Internetdan javobni nusxalash", "Kompyuterni tezlashtirish", "Rasm chizish"], answer: 0, why: "LLM har qadamda eng mos keyingi tokenni tanlab matn yaratadi.", level: 1 },
+        { q: "Token nima?", options: ["So'z yoki so'z bo'lagi", "Pul birligi", "Parol", "Rasm"], answer: 0, why: "Model matnni tokenlarga bo'lib ishlaydi.", level: 1 },
+        { q: "\"Choy juda ...\" — model qaysi so'zni ehtimolliroq deb hisoblaydi?", options: ["issiq", "velosiped", "uchburchak", "derazali"], answer: 0, why: "Matnlarda \"choy juda issiq\" birikmasi ko'p uchraydi.", level: 2 },
+        { q: "Gallyutsinatsiya nima?", options: ["SI'ning ishonch bilan to'qilgan ma'lumot aytishi", "SI'ning uxlab qolishi", "Rasmning xiralashishi", "Internet uzilishi"], answer: 0, why: "Model ehtimolli, lekin noto'g'ri matn yaratishi mumkin.", level: 1 },
+        { q: "Nega LLM ba'zan noto'g'ri faktni ishonch bilan aytadi?", options: ["U haqiqatni tekshirmaydi, ehtimolli so'zlarni tanlaydi", "U ataylab aldaydi", "Kompyuter eski", "Internet sekin"], answer: 0, why: "Model maqsadi — mos matn yaratish, fakt tekshirish emas.", level: 3 },
+        { q: "Odamlar javoblarni baholab modelni sozlash qaysi o'qitish usuliga o'xshaydi?", options: ["Mukofotli o'qitish", "O'qituvchisiz", "Klasterlash", "Hech qaysi"], answer: 0, why: "Yaxshi javob — mukofot, yomon javob — jazo.", level: 3 },
+        { q: "Generativ SI'ga misol EMAS:", options: ["Kalkulyator", "Rasm yaratuvchi SI", "Chatbot", "Musiqa yaratuvchi SI"], answer: 0, why: "Kalkulyator hech narsa yaratmaydi va o'rganmaydi.", level: 2 },
+      ],
+      remedial: [
+        { t: "text", md: "Keling, **\"telefon klaviaturasi\"** bilan solishtiramiz. Siz \"Assalomu\" deb yozsangiz, klaviatura tepasida \"**alaykum**\" taklif qilinadi. Uni bossangiz — yana keyingi so'z taklif qilinadi.\n\nLLM — bu **juda-juda kuchli** klaviatura. U nafaqat oldingi bitta so'zga, balki **butun suhbatga** qaraydi va trillionlab gapdan o'rgangan bilimi bilan eng mos davomni tanlaydi. Shu tarzda so'zma-so'z butun insho yozib chiqadi." },
+        { t: "example", title: "Bosqichma-bosqich", md: "Savol: \"Toshkent qayerda?\"\n1. Model: \"Toshkent\" (ehtimollik yuqori)\n2. \"Toshkent —\"\n3. \"Toshkent — O'zbekiston\"\n4. \"Toshkent — O'zbekiston**ning**\"\n5. \"Toshkent — O'zbekistonning **poytaxti**.\"\n\nHar qadamda faqat **bitta** token qo'shildi." },
+        { t: "widget", kind: "nextword", title: "Yana bir bor o'zingiz sinab ko'ring" },
+      ],
+      remedialQuiz: [
+        { q: "Telefon klaviaturasining so'z taklifi LLM'ga qanday o'xshaydi?", options: ["Ikkalasi ham keyingi so'zni taxmin qiladi", "Ikkalasi ham rasm chizadi", "Ikkalasi ham internetni qidiradi", "O'xshamaydi"], answer: 0, why: "Asosiy g'oya bir xil — keyingi so'zni bashorat.", level: 1 },
+        { q: "LLM javobni qanday yozadi?", options: ["So'zma-so'z (token-token)", "Bir zumda butun javobni nusxalab", "Faqat rasm sifatida", "Tasodifiy harflar bilan"], answer: 0, why: "Har safar bitta token qo'shiladi.", level: 1 },
+        { q: "LLM klaviaturadan nimasi bilan kuchliroq?", options: ["Butun suhbatni hisobga oladi va juda ko'p matndan o'rgangan", "U internetga ulangan emas", "U kichikroq", "U tezroq yozadi"], answer: 0, why: "Kontekst va o'qitish hajmi farq qiladi.", level: 2 },
+      ],
+      challenge: {
+        title: "Ijodkorlik sozlamasi (temperature)",
+        md: "Modellarda **temperature** degan sozlama bor: past bo'lsa — model doim eng ehtimolli so'zni tanlaydi (aniq, lekin zerikarli), yuqori bo'lsa — kamroq ehtimolli so'zlarni ham tanlaydi (ijodiy, lekin xato ko'proq). Qaysi vazifalarga qaysi biri mos?",
+        quiz: [
+          { q: "Matematika masalasini yechish uchun qaysi temperature yaxshi?", options: ["Past — aniq va barqaror javob uchun", "Yuqori — ijodiy bo'lsin", "Farqi yo'q", "Maksimal"], answer: 0, why: "Aniqlik kerak bo'lgan vazifada tasodifiylik zarar.", level: 3 },
+          { q: "She'r yoki ertak yozish uchun-chi?", options: ["O'rtacha yoki yuqoriroq — kutilmagan, ijodiy so'zlar uchun", "Nol", "Faqat past", "Model she'r yoza olmaydi"], answer: 0, why: "Ijodiy matnda xilma-xillik foydali.", level: 3 },
+        ],
+      },
+    },
+    {
+      id: "m5-l2",
+      title: "Prompt san'ati: SI bilan to'g'ri gaplashish",
+      emoji: "✍️",
+      minutes: 14,
+      goal: "Aniq rol, vazifa, kontekst va format ko'rsatilgan sifatli prompt yoza olasiz.",
+      blocks: [
+        { t: "text", md: "**Prompt** — SI'ga beriladigan ko'rsatma yoki savol. Bir xil SI'dan yomon prompt bilan o'rtacha javob, yaxshi prompt bilan **ajoyib** javob olish mumkin. Bu ko'nikma **prompt muhandisligi** deyiladi." },
+        { t: "anim", spec: { kind: "steps", title: "Yaxshi promptning 5 qismi (RVKFM)", items: [
+          { icon: "🎭", label: "Rol", text: "\"Sen tajribali biologiya o'qituvchisisan.\"" },
+          { icon: "🎯", label: "Vazifa", text: "\"Fotosintezni tushuntir.\"" },
+          { icon: "🧩", label: "Kontekst", text: "\"Men 7-sinf o'quvchisiman, ertaga nazorat ishi bor.\"" },
+          { icon: "📋", label: "Format", text: "\"5 ta qisqa band va 1 ta misol bilan.\"" },
+          { icon: "🔍", label: "Misol / cheklov", text: "\"Murakkab atamalarsiz, 150 so'zdan oshmasin.\"" },
+        ] } },
+        { t: "example", title: "Yomon va yaxshi prompt", md: "❌ **Yomon:** \"Fotosintez\"\n→ Javob: uzun, ilmiy, sizning darajangizga mos emas.\n\n✅ **Yaxshi:** \"Sen tajribali biologiya o'qituvchisisan. Men 7-sinf o'quvchisiman. Fotosintezni 5 ta qisqa bandda, oddiy so'zlar bilan va hayotiy misol bilan tushuntir. Oxirida meni tekshirish uchun 2 ta savol ber.\"\n→ Javob: aniq, tushunarli va o'rganishga yordam beradigan." },
+        { t: "widget", kind: "prompt", title: "Tajriba: promptni yaxshilang" },
+        { t: "text", md: "### Foydali usullar\n- **Bosqichma-bosqich o'ylash:** \"Masalani qadam-baqadam yech\" — murakkab vazifalarda aniqlikni oshiradi.\n- **Misol berish:** kerakli javob shaklini 1–2 ta namuna bilan ko'rsating.\n- **Davom ettirish:** birinchi javob yoqmasa — \"qisqaroq qil\", \"misol qo'sh\" deb aniqlashtiring.\n- **O'zingizni sinatish:** \"Menga savol ber, javobimni tekshir\" — eng samarali o'rganish usullaridan biri!" },
+        { t: "warn", md: "SI bilan uy vazifasini **o'rniga** emas, **o'rganish uchun** ishlating. \"Javobni yozib ber\" o'rniga \"tushuntirib ber va meni tekshir\" deng — shunda bilim sizda qoladi. Shaxsiy ma'lumotlarni (parol, manzil, telefon) hech qachon promptga yozmang." },
+      ],
+      terms: [
+        { term: "Prompt", def: "SI'ga beriladigan ko'rsatma yoki savol." },
+        { term: "Prompt muhandisligi", def: "SI'dan eng yaxshi natija olish uchun promptni to'g'ri tuzish ko'nikmasi." },
+        { term: "Kontekst", def: "Vazifani to'g'ri bajarish uchun kerakli qo'shimcha ma'lumot (kim uchun, nima maqsadda)." },
+      ],
+      quiz: [
+        { q: "Qaysi prompt yaxshiroq?", options: ["\"6-sinf o'quvchisiga kasrlarni 3 ta misol bilan oddiy tushuntir\"", "\"Kasrlar\"", "\"Matematika\"", "\"Yordam ber\""], answer: 0, why: "Unda kim uchun, nima va qanday formatda — hammasi aniq.", level: 2 },
+        { q: "\"Sen tajribali tarix o'qituvchisisan\" — promptning qaysi qismi?", options: ["Rol", "Format", "Cheklov", "Vazifa"], answer: 0, why: "SI'ga qaysi rolda javob berishini aytadi.", level: 1 },
+        { q: "\"Jadval ko'rinishida ber\" — promptning qaysi qismi?", options: ["Format", "Rol", "Kontekst", "Misol"], answer: 0, why: "Javob shaklini belgilaydi.", level: 1 },
+        { q: "SI'dan o'rganish uchun eng to'g'ri prompt qaysi?", options: ["\"Tushuntir, keyin meni 3 ta savol bilan tekshir\"", "\"Uy vazifamni yozib ber\"", "\"Javobni ayt, xolos\"", "\"Hamma narsani qil\""], answer: 0, why: "Faol takrorlash va o'zini sinash — bilimni mustahkamlaydi.", level: 3 },
+        { q: "Promptga nima yozmaslik kerak?", options: ["Parol va uy manzili kabi shaxsiy ma'lumotlarni", "Sinfingizni", "Vazifa mavzusini", "Javob formatini"], answer: 0, why: "Shaxsiy ma'lumotlar xavfsizlik uchun himoyalanishi kerak.", level: 2 },
+        { q: "Birinchi javob juda uzun bo'ldi. Eng yaxshi harakat?", options: ["\"Qisqaroq, 5 bandda yoz\" deb aniqlashtirish", "SI'dan butunlay voz kechish", "Xuddi shu promptni qayta yozish", "Javobni o'qimaslik"], answer: 0, why: "Suhbatda promptni aniqlashtirib borish mumkin.", level: 2 },
+        { q: "Murakkab masalada aniqlikni oshirish uchun qanday ibora foydali?", options: ["\"Qadam-baqadam yech\"", "\"Tez javob ber\"", "\"Bir so'zda ayt\"", "\"O'ylama\""], answer: 0, why: "Bosqichma-bosqich fikrlash xatolarni kamaytiradi.", level: 3 },
+      ],
+      remedial: [
+        { t: "text", md: "Promptni **ovqat buyurtma qilish**ga o'xshatamiz.\n\n❌ Ofitsiantga: \"Ovqat\" — u sizga nima olib keladi? Bilmaydi!\n✅ \"Bitta osh, kam yog'li, salat bilan, 15 daqiqada\" — aniq natija.\n\nSI ham shunday: **qanchalik aniq aytsangiz, shuncha yaxshi natija** olasiz." },
+        { t: "example", title: "Shablon — shunchaki to'ldiring", md: "```\nSen [ROL]san.\nMen [KIMMAN / MAQSADIM].\n[VAZIFA]ni bajar.\nJavob [FORMAT] ko'rinishida bo'lsin.\n[CHEKLOV: uzunlik, til, uslub].\n```\nMisol: \"Sen ingliz tili o'qituvchisisan. Men boshlang'ich darajadaman. 'Present Simple'ni tushuntir. 3 ta band va 5 ta misol gap bilan. O'zbek tilida, oddiy so'zlar bilan.\"" },
+      ],
+      remedialQuiz: [
+        { q: "Ofitsiantga faqat \"Ovqat\" deyish qaysi xatoga o'xshaydi?", options: ["Juda noaniq prompt", "Juda uzun prompt", "Rol berish", "Format berish"], answer: 0, why: "Aniqlik yetishmaydi.", level: 1 },
+        { q: "Shablonda [KIMMAN / MAQSADIM] qismi nima beradi?", options: ["Kontekst", "Rol", "Format", "Cheklov"], answer: 0, why: "Kim uchun va nima uchun — kontekst.", level: 2 },
+        { q: "\"O'zbek tilida, 100 so'zdan oshmasin\" — qaysi qism?", options: ["Cheklov", "Rol", "Vazifa", "Kontekst"], answer: 0, why: "Javobga qo'yilgan chegaralar.", level: 2 },
+      ],
+      challenge: {
+        title: "AI ustoz bilan prompt jangi",
+        md: "UniBilim'dagi **AI ustoz**ga bitta mavzuni ikki xil so'rang: 1) bir so'zli prompt bilan, 2) RVKFM shabloni bilan. Javoblarni solishtiring: qaysi biri tushunarliroq va foydaliroq bo'ldi?",
+        quiz: [
+          { q: "Qaysi usul SI'ni \"o'qituvchi\" sifatida ishlatishga eng mos?", options: ["\"Sokratik usulda — menga savollar berib, javobni o'zim topishimga yordam ber\"", "\"Javobni ber\"", "\"Hammasini qisqa ayt\"", "\"Yoz\""], answer: 0, why: "Savollar orqali fikrlashga undash — chuqur o'rganish usuli.", level: 3 },
+          { q: "\"Few-shot\" prompt nima?", options: ["Kerakli javob shaklini bir nechta namuna bilan ko'rsatish", "Juda qisqa prompt", "Rasmli prompt", "Bir necha marta yuborish"], answer: 0, why: "Namunalar modelga aynan nima kerakligini ko'rsatadi.", level: 3 },
+        ],
+      },
+    },
+    {
+      id: "m5-l3",
+      title: "SI rasm, ovoz va video yaratadi",
+      emoji: "🎨",
+      minutes: 12,
+      goal: "Rasm yaratuvchi SI (diffuziya) g'oyasini va deepfake xavfini tushuntira olasiz.",
+      blocks: [
+        { t: "text", md: "Bugungi SI faqat matn emas, **rasm**, **ovoz**, **musiqa** va **video** ham yaratadi. Siz \"oy ustida velosiped haydayotgan mushuk, akvarel uslubida\" deb yozasiz — bir necha soniyada shunday rasm tayyor." },
+        { t: "anim", spec: { kind: "steps", title: "Diffuziya modeli: shovqindan rasmgacha", items: [
+          { icon: "📺", label: "1. Shovqin", text: "Boshlanishda faqat tasodifiy nuqtalar — televizor \"qorlari\" kabi." },
+          { icon: "🌫️", label: "2. Shakllar paydo bo'ladi", text: "Model har qadamda shovqinni biroz kamaytiradi, prompt bo'yicha yo'naltiradi." },
+          { icon: "🖌️", label: "3. Tafsilotlar", text: "Ranglar, qirralar, teksturalar aniqlashadi." },
+          { icon: "🖼️", label: "4. Tayyor rasm", text: "O'nlab qadamdan keyin to'liq rasm." },
+        ] } },
+        { t: "text", md: "### Qanday o'rganadi?\nO'qitishda model millionlab **rasm + izoh** juftligini ko'radi. U rasmga asta-sekin shovqin qo'shilishini va keyin **shovqinni olib tashlash**ni o'rganadi. Natijada u sof shovqindan boshlab, matn bo'yicha yangi rasm \"tozalab\" chiqara oladi." },
+        { t: "analogy", md: "**Tumanli oyna**ni tasavvur qiling. Siz unga qarab \"bu yerda mushuk bor\" deb tasavvur qilasiz va artib borasiz. Har artishda rasm aniqroq bo'ladi. Diffuziya modeli ham \"tuman\"ni promptga qarab asta-sekin artadi." },
+        { t: "text", md: "### Multimodal SI\nEng yangi modellar **multimodal** — bir vaqtda matn, rasm, ovoz va videoni tushunadi. Masalan, siz rasmni ko'rsatib \"bu o'simlik nima?\" deb so'rashingiz yoki ovoz bilan suhbatlashishingiz mumkin." },
+        { t: "warn", md: "**Deepfake** — SI yordamida yasalgan soxta video yoki ovoz: odam aslida aytmagan gapni aytayotgandek ko'rsatiladi. Ehtiyot choralari:\n- Shov-shuvli videoni ishonchli manbadan tekshiring.\n- Yaqinlaringizning ovozi bilan pul so'ralsa — boshqa yo'l bilan (qo'ng'iroq qilib) tasdiqlang.\n- Boshqalarning rasmini ruxsatsiz SI'ga yuklamang va ular haqida soxta kontent yasamang." },
+        { t: "fact", md: "Ba'zi kompaniyalar SI yaratgan rasmlarga ko'zga ko'rinmas **raqamli suv belgisi** (watermark) qo'shadi, shunda ularni keyin aniqlash mumkin bo'ladi." },
+      ],
+      terms: [
+        { term: "Diffuziya modeli", def: "Shovqindan boshlab, qadam-baqadam tozalab rasm yaratadigan SI." },
+        { term: "Multimodal", def: "Bir nechta turdagi ma'lumot (matn, rasm, ovoz) bilan birga ishlay oladigan." },
+        { term: "Deepfake", def: "SI bilan yasalgan, haqiqiyga o'xshash soxta video yoki ovoz." },
+      ],
+      quiz: [
+        { q: "Diffuziya modeli rasm yaratishni nimadan boshlaydi?", options: ["Tasodifiy shovqindan", "Tayyor rasmdan nusxa olib", "Oq qog'ozdan", "Internetdan qidirib"], answer: 0, why: "Shovqinni qadam-baqadam tozalab rasm hosil qiladi.", level: 1 },
+        { q: "Deepfake nima?", options: ["SI bilan yasalgan soxta video yoki ovoz", "Yangi kamera turi", "Telefon o'yini", "Rasm formati"], answer: 0, why: "Haqiqiyga o'xshash, lekin soxta kontent.", level: 1 },
+        { q: "Akangizning ovozida \"tezda pul o'tkaz\" degan audio keldi. To'g'ri harakat?", options: ["Akangizga o'zingiz qo'ng'iroq qilib tasdiqlash", "Darhol pul o'tkazish", "Audioni hammaga yuborish", "Javob bermaslik va unutish"], answer: 0, why: "Ovoz soxtalashtirilgan bo'lishi mumkin — boshqa kanal orqali tekshiring.", level: 3 },
+        { q: "Multimodal SI nima qila oladi?", options: ["Rasm, matn va ovozni birga tushunadi", "Faqat matn yozadi", "Faqat hisoblaydi", "Faqat rasm saqlaydi"], answer: 0, why: "Bir nechta turdagi ma'lumot bilan ishlaydi.", level: 2 },
+        { q: "Rasm yaratuvchi SI qanday ma'lumotda o'qitiladi?", options: ["Millionlab rasm + izoh juftliklarida", "Faqat raqamlarda", "Faqat ovozlarda", "Ma'lumotsiz"], answer: 0, why: "Matn va rasm bog'liqligini o'rganishi uchun.", level: 2 },
+        { q: "Qaysi harakat axloqan noto'g'ri?", options: ["Sinfdoshning rasmidan ruxsatsiz kulgili soxta video yasash", "O'z rasmingizni chizish uchun SI ishlatish", "SI'dan dars uchun diagramma so'rash", "SI yaratgan rasmni \"SI bilan yaratilgan\" deb belgilash"], answer: 0, why: "Boshqa odamning tasvirini ruxsatsiz soxtalashtirish zarar yetkazadi.", level: 3 },
+      ],
+      remedial: [
+        { t: "text", md: "Diffuziyani **haykaltaroshlik**ka o'xshatamiz. Haykaltarosh katta tosh bo'lagidan boshlaydi (shovqin). U nimani yasamoqchi ekanini biladi (prompt: \"ot\"). Har urishda ortiqcha toshni olib tashlaydi (shovqinni kamaytirish). Oxirida tosh ichidan ot \"chiqadi\".\n\nSI ham: **shovqin → kamaytirish → kamaytirish → … → rasm**." },
+        { t: "example", title: "Soxtani qanday tanish mumkin?", md: "- 👀 Barmoqlar soni, quloq, tishlar g'alati bo'lishi mumkin.\n- 🔤 Rasmdagi yozuvlar ma'nosiz harflardan iborat.\n- 💡 Yorug'lik va soyalar mos kelmaydi.\n- 🔎 Eng muhimi: **manbani tekshiring** — kim e'lon qilgan, boshqa ishonchli saytlarda bormi?" },
+      ],
+      remedialQuiz: [
+        { q: "Haykaltarosh misolida \"katta tosh bo'lagi\" nimaga to'g'ri keladi?", options: ["Boshlang'ich shovqinga", "Tayyor rasmga", "Promptga", "Kompyuterga"], answer: 0, why: "Boshlanish nuqtasi — shovqin.", level: 1 },
+        { q: "Soxta rasmni aniqlashning eng ishonchli yo'li?", options: ["Manbani va boshqa ishonchli saytlarni tekshirish", "Rasmning chiroyliligiga qarash", "Ko'p layk to'plaganiga qarash", "Do'stdan so'rash"], answer: 0, why: "Vizual belgilar ba'zan yo'q bo'ladi, manba tekshiruvi ishonchliroq.", level: 2 },
+        { q: "Rasmdagi yozuvlar ma'nosiz harflardan iborat. Bu nimaning belgisi bo'lishi mumkin?", options: ["SI yaratgan rasm", "Eski kamera", "Haqiqiy foto", "Hech narsa"], answer: 0, why: "Rasm modellari ko'pincha yozuvlarda adashadi.", level: 2 },
+      ],
+      challenge: {
+        title: "Mualliflik va SI",
+        md: "Munozara: SI yaratgan rasm kimning asari — prompt yozganmi, SI kompaniyasimi yoki SI o'qitilgan rasmlarning rassomlarimi? Har bir tomon uchun 1 ta dalil yozing.",
+        quiz: [
+          { q: "SI bilan yaratilgan rasmni maktab ko'rgazmasiga topshirsangiz, eng halol yo'l?", options: ["\"SI yordamida yaratilgan\" deb ochiq yozish", "O'zim chizdim deyish", "Hech narsa demaslik", "Rassom ismini yozish"], answer: 0, why: "Shaffoflik — akademik halollikning asosi.", level: 3 },
+          { q: "Nega ba'zi rassomlar SI'dan norozi?", options: ["Ularning asarlari ruxsatsiz o'qitish uchun ishlatilgan bo'lishi mumkin", "SI rasm chiza olmaydi", "SI juda sekin", "Rassomlar kompyuterni yoqtirmaydi"], answer: 0, why: "Mualliflik huquqi va rozilik — SI etikasining muhim masalasi.", level: 3 },
+        ],
+      },
+    },
+  ],
+};

@@ -225,3 +225,16 @@ Sahifalar: `/speaking` (tanlash), `/speaking/multilevel` (imtihon), `/speaking/r
 5. **Brauzer**: nutq matnga brauzerning o'zida o'giriladi (Web Speech API) — **Chrome yoki Edge** tavsiya etiladi. Firefox'da audio yoziladi, lekin AI baholay olmaydi.
 6. Lokal sinov: `npm run dev` → `/speaking/r/demo` (namunaviy natija), `/speaking/multilevel?demo=1` (sozlash ekrani). Bu demo sahifalar serverda o'chiq.
 7. IELTS: zaxira joy — `lib/speaking/ielts.ts` (reja va mezonlar), `/speaking/ielts` ("tez orada").
+
+## SI kursi: SI ustozning o'zbekcha ovozi
+
+SI ustoz nutqi oldindan Microsoft'ning o'zbekcha neyron ovozi (uz-UZ Madina yoki Sardor) bilan yozib olinadi va
+`public/si-audio/` ga saqlanadi. Fayl yo'q gaplar uchun brauzer ovozi ishlatiladi.
+
+**Hisobsiz (standart):**
+1. Bir marta: `pip3 install edge-tts`
+2. Bir terminalda `npm run dev`, ikkinchisida `npm run si:voice` (≈515 ta gap, bir necha daqiqa).
+3. `public/si-audio/` ni commit qiling.
+
+Erkak ovozi uchun `.env.local` ga `SI_VOICE=uz-UZ-SardorNeural`. Matn o'zgarsa — skriptni qayta ishga tushiring (faqat o'zgarganlar yoziladi;
+`--force` — hammasi, `--prune` — eskilarni o'chirish). Rasmiy Azure kaliti bo'lsa (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) — skript avtomatik o'shani ishlatadi.

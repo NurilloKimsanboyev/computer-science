@@ -333,3 +333,24 @@ create table if not exists tg_links (
 );
 alter table tg_links enable row level security;
 -- Audio yozuvlar Supabase Storage'dagi "speaking" (yopiq) bucketida saqlanadi — sayt uni birinchi yozuvda o'zi yaratadi.
+
+-- ============ v13: "Sun'iy intellekt 0 dan" kursi (moslashuvchan, gamifikatsiyalangan) ============
+create table if not exists si_progress (
+  student_id      uuid primary key references students(id) on delete cascade,
+  name            text not null default '',          -- reyting uchun qisqa ism ("Alisher V.")
+  data            jsonb not null default '{}'::jsonb, -- darslar holati, boss natijalari, faol kunlar
+  meta            jsonb not null default '{}'::jsonb, -- kunlik cheklovlar (aldashga qarshi)
+  xp              integer not null default 0,
+  mastered        integer not null default 0,
+  first_mastered  integer not null default 0,         -- birinchi urinishda o'zlashtirilgan darslar
+  first_rate      integer not null default 0,         -- birinchi urinishlar o'rtacha %
+  active7         integer not null default 0,         -- oxirgi 7 kundagi faol kunlar
+  streak          integer not null default 0,
+  week_xp         integer not null default 0,
+  updated_at      timestamptz not null default now()
+);
+create index if not exists si_progress_xp on si_progress (xp desc);
+create index if not exists si_progress_fast on si_progress (first_mastered desc);
+create index if not exists si_progress_active on si_progress (active7 desc);
+create index if not exists si_progress_week on si_progress (week_xp desc);
+alter table si_progress enable row level security;

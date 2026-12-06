@@ -1,0 +1,171 @@
+import type { SiModule } from "./types";
+
+export const m3: SiModule = {
+  id: "m3",
+  title: "Mashinaviy o'qitish",
+  emoji: "🧪",
+  color: "#10B981",
+  about: "Mashina qanday o'rganadi: o'qituvchili, o'qituvchisiz va mukofot orqali o'qitish, xatodan saboq olish.",
+  lessons: [
+    {
+      id: "m3-l1",
+      title: "O'qitishning 3 usuli",
+      emoji: "🎓",
+      minutes: 14,
+      goal: "O'qituvchili, o'qituvchisiz va mukofotli (reinforcement) o'qitishni ajrata olasiz va har biriga misol keltirasiz.",
+      blocks: [
+        { t: "text", md: "**Mashinaviy o'qitish** (Machine Learning, ML) — SI'ning eng muhim qismi. Bu yerda kompyuterga qoida yozilmaydi, u **ma'lumotdan o'zi o'rganadi**. O'rganishning 3 asosiy usuli bor." },
+        { t: "anim", spec: { kind: "compare", title: "3 usul bir qarashda", a: "Qanday o'rganadi", b: "Misol", items: [
+          { icon: "👩‍🏫", label: "O'qituvchili", a: "Misol + to'g'ri javob (belgi) beriladi", b: "Spam filtri, yuz tanish" },
+          { icon: "🔍", label: "O'qituvchisiz", a: "Javob yo'q — o'xshashlarni o'zi guruhlaydi", b: "Xaridorlarni guruhlash, musiqa janrlari" },
+          { icon: "🏆", label: "Mukofotli", a: "Harakat qiladi, mukofot yoki jazo oladi", b: "O'yin o'ynaydigan SI, robot yurishi" },
+        ] } },
+        { t: "text", md: "### 1. O'qituvchili o'qitish (supervised)\nModelga **savol va javob** juftliklari beriladi. Bu siz 2-modulda ko'rgan **belgilangan ma'lumot**. Masalan, 10 000 ta uy: maydoni, xonalar soni → **narxi**. Model yangi uyning narxini taxmin qilishni o'rganadi." },
+        { t: "text", md: "### 2. O'qituvchisiz o'qitish (unsupervised)\nJavoblar yo'q. Model ma'lumotdagi **o'xshashliklarni o'zi topib guruhlaydi** (klasterlash). Masalan, do'kon xaridorlarini \"tez-tez kichik xarid qiladiganlar\" va \"kam-kam katta xarid qiladiganlar\" guruhlariga ajratadi — hech kim unga bu guruhlarni aytmagan." },
+        { t: "widget", kind: "cluster", title: "Tajriba: nuqtalarni guruhlarga ajrating" },
+        { t: "text", md: "### 3. Mukofotli o'qitish (reinforcement)\nModel (\"agent\") muhitda **harakat qiladi**. Yaxshi harakat uchun **mukofot** (+), yomon harakat uchun **jazo** (−) oladi. Minglab urinishdan keyin u eng ko'p mukofot keltiradigan yo'lni o'rganadi. AlphaGo aynan shunday o'zi bilan millionlab o'yin o'ynab o'rgangan." },
+        { t: "widget", kind: "rlgrid", title: "Tajriba: robot labirintda mukofot orqali o'rganadi" },
+        { t: "analogy", md: "**Velosiped haydashni o'rganish** — mukofotli o'qitishning ajoyib misoli. Hech kim har bir mushak harakatini aytmaydi. Yiqilsangiz (jazo) — boshqacha qilasiz, muvozanat saqlansa (mukofot) — davom etasiz." },
+      ],
+      terms: [
+        { term: "Mashinaviy o'qitish (ML)", def: "Kompyuterning qoidalarni ma'lumotdan o'zi o'rganishi." },
+        { term: "O'qituvchili o'qitish", def: "Belgilangan misollar (savol + javob) bilan o'qitish." },
+        { term: "Klasterlash", def: "Javobsiz ma'lumotni o'xshashligiga qarab guruhlash." },
+        { term: "Mukofotli o'qitish", def: "Agent harakat qilib, mukofot va jazo orqali o'rganadigan usul." },
+      ],
+      quiz: [
+        { q: "Rasm va \"mushuk/it\" belgilari bilan o'qitish qaysi usul?", options: ["O'qituvchili", "O'qituvchisiz", "Mukofotli", "Hech qaysi"], answer: 0, why: "To'g'ri javoblar (belgilar) berilgan — o'qituvchili o'qitish.", level: 1 },
+        { q: "Do'kon xaridorlarini javobsiz, o'xshashligiga qarab guruhlash qaysi usul?", options: ["O'qituvchisiz (klasterlash)", "O'qituvchili", "Mukofotli", "Qo'lda dasturlash"], answer: 0, why: "Javoblar yo'q, model guruhlarni o'zi topadi.", level: 2 },
+        { q: "O'yin o'ynab, yutganda ball olib o'rganadigan SI qaysi usulda o'qitiladi?", options: ["Mukofotli", "O'qituvchili", "O'qituvchisiz", "Hech qaysi"], answer: 0, why: "Harakat → mukofot/jazo — reinforcement learning.", level: 2 },
+        { q: "Uy narxini maydon va xonalar soniga qarab taxmin qilish uchun qanday ma'lumot kerak?", options: ["Ko'p uylarning maydoni, xonalari va haqiqiy narxi", "Faqat uylar rasmlari", "Faqat narxlar", "Hech qanday"], answer: 0, why: "O'qituvchili o'qitish uchun belgi (narx) bilan birga xususiyatlar kerak.", level: 3 },
+        { q: "Mukofotli o'qitishda \"agent\" nima?", options: ["Muhitda harakat qiladigan va o'rganadigan model", "Ma'lumot belgilovchi odam", "Kompyuter ekrani", "Internet"], answer: 0, why: "Agent — harakat qilib mukofot oladigan o'rganuvchi.", level: 1 },
+        { q: "Musiqa ilovasi qo'shiqlarni hech kim janr aytmasdan o'xshash guruhlarga ajratdi. Bu…", options: ["O'qituvchisiz o'qitish", "O'qituvchili o'qitish", "Mukofotli o'qitish", "Tarjima"], answer: 0, why: "Belgisiz guruhlash — unsupervised.", level: 3 },
+        { q: "Mashinaviy o'qitishning asosiy g'oyasi:", options: ["Qoidalarni ma'lumotdan o'rganish", "Qoidalarni qo'lda yozish", "Internetdan nusxa olish", "Tez hisoblash"], answer: 0, why: "ML — ma'lumotdan o'rganish.", level: 1 },
+      ],
+      remedial: [
+        { t: "text", md: "Uchta usulni **maktab hayoti** bilan eslab qolamiz:\n\n1. 👩‍🏫 **O'qituvchili** — o'qituvchi misol yechib, javobini ko'rsatadi. Siz ko'p misoldan keyin o'zingiz yechasiz.\n2. 🔍 **O'qituvchisiz** — sizga 100 ta har xil tosh berildi, hech kim nomini aytmadi. Siz ularni rangi va shakliga qarab o'zingiz to'plarga ajratasiz.\n3. 🏆 **Mukofotli** — sport mashg'uloti: to'g'ri harakatga murabbiy \"barakalla\" deydi, xatoga esa ochko yo'qotasiz. Asta-sekin eng yaxshi harakatni topasiz." },
+        { t: "example", title: "Qanday farqlash mumkin? — 2 ta savol", md: "1. **To'g'ri javoblar berilganmi?** Ha → **o'qituvchili**.\n2. Javob yo'q. **Model harakat qilib ball oladimi?** Ha → **mukofotli**. Yo'q, shunchaki guruhlaydi → **o'qituvchisiz**." },
+        { t: "widget", kind: "rlgrid", title: "Robotni yana bir bor kuzating" },
+      ],
+      remedialQuiz: [
+        { q: "Toshlarni nomini bilmasdan rangiga qarab to'plarga ajratish qaysi usulga o'xshaydi?", options: ["O'qituvchisiz", "O'qituvchili", "Mukofotli", "Hech qaysi"], answer: 0, why: "Javoblar yo'q — o'zingiz guruhlaysiz.", level: 1 },
+        { q: "Murabbiy to'g'ri harakatga \"barakalla\" deydi. Bu qaysi usulga o'xshaydi?", options: ["Mukofotli", "O'qituvchisiz", "O'qituvchili", "Klasterlash"], answer: 0, why: "Mukofot orqali o'rganish.", level: 1 },
+        { q: "Har bir xat uchun \"spam\" yoki \"oddiy\" javobi berildi. Bu qaysi usul?", options: ["O'qituvchili", "O'qituvchisiz", "Mukofotli", "Hech qaysi"], answer: 0, why: "To'g'ri javoblar berilgan.", level: 2 },
+      ],
+      challenge: {
+        title: "Usulni tanlang: real loyihalar",
+        md: "Quyidagi har bir vazifa uchun qaysi o'qitish usulini tanlaysiz va nima uchun? 1) Ob-havoni bashorat qilish, 2) Robot-changyutgichning xonani o'rganishi, 3) Yangiliklarni mavzularga guruhlash.",
+        quiz: [
+          { q: "Robot-changyutgich devorga urilganda (−), tozalaganda (+) ball olib o'rganadi. Usul?", options: ["Mukofotli", "O'qituvchili", "O'qituvchisiz", "Hech qaysi"], answer: 0, why: "Harakat va mukofot/jazo.", level: 3 },
+          { q: "Ertangi haroratni o'tgan yillar ma'lumoti (sana, bosim, namlik → harorat) asosida bashorat qilish qaysi usul?", options: ["O'qituvchili", "O'qituvchisiz", "Mukofotli", "Klasterlash"], answer: 0, why: "Har o'tgan kun uchun haqiqiy harorat (javob) ma'lum.", level: 3 },
+        ],
+      },
+    },
+    {
+      id: "m3-l2",
+      title: "Model qanday o'rganadi: xatodan saboq",
+      emoji: "🎯",
+      minutes: 14,
+      goal: "O'qitish sikli (taxmin → xato → tuzatish) va ortiqcha moslashish (overfitting) nima ekanini tushuntira olasiz.",
+      blocks: [
+        { t: "text", md: "Model o'qitishning boshida hech narsa bilmaydi — u **tasodifiy** taxmin qiladi. Keyin u har bir misolda **xatosini o'lchaydi** va o'zini ozgina **tuzatadi**. Bu sikl minglab, hatto millionlab marta takrorlanadi." },
+        { t: "anim", spec: { kind: "cycle", title: "O'qitish sikli", items: [
+          { icon: "🤔", label: "Taxmin", text: "Model misolga javob beradi: \"narx 50 mln\"." },
+          { icon: "📏", label: "Xatoni o'lchash", text: "Haqiqiy javob 70 mln — xato 20 mln." },
+          { icon: "🔧", label: "Tuzatish", text: "Model ichki sozlamalarini xato kamayadigan tomonga ozgina buradi." },
+          { icon: "🔁", label: "Takrorlash", text: "Keyingi misol bilan yana — xato asta-sekin kamayadi." },
+        ] } },
+        { t: "analogy", md: "**Basketbol to'pini savatga tashlash**ni tasavvur qiling. Birinchi tashlash — chapga ketdi. Siz biroz o'ngga burasiz. Ikkinchisi — juda uzoq. Kuchni kamaytirasiz. Har tashlashda xatoga qarab ozgina tuzatasiz. Model ham aynan shunday o'rganadi — bu jarayon **gradient tushish** (gradient descent) deyiladi: xato \"tog'i\"dan pastga qadam-baqadam tushish." },
+        { t: "example", title: "Raqamlar bilan misol", md: "Model qoida qidiryapti: **narx = k × maydon**. Boshida k = 1 (tasodifiy).\n- Uy 60 m², haqiqiy narx 600 → model: 1 × 60 = 60. Xato juda katta → k ni oshiramiz → k = 5.\n- Model: 5 × 60 = 300. Hali kam → k = 9.\n- Model: 9 × 60 = 540. Yaqin → k = 10.\n- Model: 10 × 60 = 600. ✅ Xato 0!\n\nModel **k = 10** ekanini o'zi topdi. Haqiqiy modellarda shunday \"k\"lar milliardlab bo'ladi — ular **parametrlar** deyiladi." },
+        { t: "text", md: "### Ortiqcha moslashish (overfitting)\nAgar model o'qitish misollarini **yodlab olsa**, u o'sha misollarda 100% to'g'ri, lekin yangi misollarda yomon ishlaydi. Bu **overfitting** deyiladi. Teskari holat — model juda sodda bo'lib, hech narsani o'rganmaydi: **underfitting**.\n\nMaqsad — o'rtacha: model **umumiy qonuniyatni** o'rganishi kerak, mayda tafsilotlarni emas." },
+        { t: "anim", spec: { kind: "layers", title: "Uch holat", items: [
+          { icon: "😴", label: "Underfitting", text: "Juda sodda — o'qitishda ham, sinovda ham yomon." },
+          { icon: "✅", label: "Yaxshi model", text: "Umumiy qonuniyatni o'rgangan — ikkalasida ham yaxshi." },
+          { icon: "🦜", label: "Overfitting", text: "Yodlab olgan — o'qitishda 100%, yangi misolda yomon." },
+        ] } },
+        { t: "fact", md: "Katta til modellarida **yuz milliardlab** parametr bo'ladi va ularni o'qitish uchun minglab maxsus protsessorlar (GPU) bir necha oy ishlaydi." },
+      ],
+      terms: [
+        { term: "Parametr", def: "Model ichidagi sozlanadigan raqam (masalan, k). O'qitish — ularni to'g'ri tanlash." },
+        { term: "Xato (loss)", def: "Model javobi haqiqiy javobdan qanchalik uzoqligi." },
+        { term: "Gradient tushish", def: "Xatoni kamaytiradigan tomonga parametrlarni ozgina o'zgartirib borish usuli." },
+        { term: "Overfitting", def: "Model misollarni yodlab olib, yangi ma'lumotda yomon ishlashi." },
+      ],
+      quiz: [
+        { q: "O'qitish siklining to'g'ri tartibi qaysi?", options: ["Taxmin → xatoni o'lchash → tuzatish → takrorlash", "Tuzatish → taxmin → to'xtash", "Xato → o'chirish", "Faqat taxmin"], answer: 0, why: "Model taxmin qiladi, xatoni o'lchaydi va o'zini tuzatadi — bu ko'p marta takrorlanadi.", level: 1 },
+        { q: "Model o'qitish misollarida 100%, yangi misollarda 50% natija berdi. Bu…", options: ["Overfitting (yodlab olgan)", "Underfitting", "Ideal model", "Xato yo'q"], answer: 0, why: "Yodlangan misollarda zo'r, yangilarida yomon — overfitting.", level: 2 },
+        { q: "Parametr nima?", options: ["Model ichidagi o'qitish davomida sozlanadigan raqam", "Kompyuter ekrani o'lchami", "Belgi", "Internet tezligi"], answer: 0, why: "Parametrlar — o'qitishda tuzatib boriladigan sonlar.", level: 1 },
+        { q: "narx = k × maydon. 50 m² uy 500 turadi. k nechaga teng bo'lishi kerak?", options: ["10", "5", "50", "500"], answer: 0, why: "500 / 50 = 10.", level: 3, hint: "Narxni maydonga bo'ling." },
+        { q: "Gradient tushishni qaysi misol yaxshi tushuntiradi?", options: ["To'pni savatga tashlab, har safar xatoga qarab ozgina tuzatish", "Kitobni yodlash", "Ekranni o'chirish", "Tasodifan javob berish"], answer: 0, why: "Har qadamda xatoni kamaytiruvchi kichik tuzatish.", level: 2 },
+        { q: "Underfitting nima?", options: ["Model juda sodda — hatto o'qitish misollarida ham yomon", "Model yodlab olgan", "Model ideal", "Ma'lumot juda ko'p"], answer: 0, why: "Underfitting — qonuniyatni umuman o'rganmaslik.", level: 2 },
+        { q: "O'qitish boshida model qanday javob beradi?", options: ["Deyarli tasodifiy", "Har doim to'g'ri", "Hech javob bermaydi", "Faqat \"ha\""], answer: 0, why: "Parametrlar tasodifiy boshlanadi, shuning uchun javoblar ham tasodifiy.", level: 1 },
+      ],
+      remedial: [
+        { t: "text", md: "Keling, **\"issiq-sovuq\"** o'yini bilan tushuntiramiz. Do'stingiz xonada narsa yashirdi. Siz yurasiz, u esa \"iliqroq\" yoki \"sovuqroq\" deydi.\n\n- Siz qadam tashladingiz → **taxmin**\n- Do'stingiz \"sovuqroq\" dedi → **xato o'lchandi**\n- Siz boshqa tomonga burildingiz → **tuzatish**\n- Yana qadam → **takrorlash**\n\nOxiri narsani topasiz. Model ham parametrlarini shunday \"iliqroq\" tomonga siljitib, eng kichik xatoga yetib boradi." },
+        { t: "example", title: "Yodlash ≠ tushunish", md: "Ko'paytirish jadvalini **tushungan** o'quvchi 13 × 4 ni ham hisoblaydi. Faqat javoblarni **yodlagan** o'quvchi esa 13 × 4 ni bilmaydi — chunki jadvalda yo'q edi. Birinchisi — yaxshi model, ikkinchisi — **overfitting**." },
+      ],
+      remedialQuiz: [
+        { q: "\"Issiq-sovuq\" o'yinida \"sovuqroq\" so'zi o'qitishdagi nimaga to'g'ri keladi?", options: ["Xato o'lchovi", "Taxmin", "Parametr", "Belgi"], answer: 0, why: "U sizga qanchalik xato qilganingizni bildiradi.", level: 2 },
+        { q: "Faqat yodlagan o'quvchi yangi misolni yecha olmaydi. Bu SI'da nima deyiladi?", options: ["Overfitting", "Underfitting", "Gradient", "Klasterlash"], answer: 0, why: "Yodlash — overfitting.", level: 1 },
+        { q: "Model xatoga qarab nima qiladi?", options: ["Parametrlarini ozgina tuzatadi", "O'chib qoladi", "Ma'lumotni o'chiradi", "Hech narsa qilmaydi"], answer: 0, why: "Har xatodan keyin kichik tuzatish.", level: 1 },
+      ],
+      challenge: {
+        title: "Qo'lda o'qitish",
+        md: "Jadval: 2 soat o'qish → 60 ball, 4 soat → 80, 6 soat → 100. Qoida **ball = a × soat + b** ko'rinishida. a va b ni o'zingiz \"gradient tushish\" kabi taxmin qilib toping.",
+        quiz: [
+          { q: "Yuqoridagi jadval uchun to'g'ri qoida qaysi?", options: ["ball = 10 × soat + 40", "ball = 20 × soat", "ball = 30 × soat", "ball = soat + 58"], answer: 0, why: "2→60, 4→80, 6→100: har soat +10 ball, boshlanish 40.", level: 3 },
+          { q: "Bu qoida bo'yicha 10 soat o'qigan o'quvchiga 140 ball chiqadi. Lekin test 100 ballik. Bu nimani ko'rsatadi?", options: ["Model o'qitish oralig'idan tashqarida (ekstrapolyatsiya) xato qilishi mumkin", "Model ideal", "O'quvchi ko'p o'qimasligi kerak", "Hech narsa"], answer: 0, why: "Model ko'rmagan hududda bashorat qilganda ehtiyot bo'lish kerak.", level: 3 },
+        ],
+      },
+    },
+    {
+      id: "m3-l3",
+      title: "Oddiy algoritmlar: qaror daraxti va eng yaqin qo'shni",
+      emoji: "🌳",
+      minutes: 12,
+      goal: "Ikki mashhur algoritm — qaror daraxti va k-eng yaqin qo'shni qanday ishlashini misolda ko'rsata olasiz.",
+      blocks: [
+        { t: "text", md: "Mashinaviy o'qitishda ko'plab **algoritmlar** (o'rganish usullari) bor. Eng tushunarli ikkitasini ko'rib chiqamiz." },
+        { t: "text", md: "### 🌳 Qaror daraxti (decision tree)\nBu — **\"ha/yo'q\" savollar zanjiri**. Model ma'lumotdan eng foydali savollarni o'zi tanlaydi.\n\nMasalan, \"Bugun futbol o'ynaymizmi?\" uchun:\n```\nYomg'ir yog'yaptimi?\n ├─ Ha  → O'ynamaymiz\n └─ Yo'q → Harorat 5°C dan pastmi?\n          ├─ Ha  → O'ynamaymiz\n          └─ Yo'q → O'ynaymiz ⚽\n```\nAfzalligi: qarorni **tushuntirish oson** — qaysi savollar orqali javobga kelgani ko'rinib turadi." },
+        { t: "text", md: "### 📍 K-eng yaqin qo'shni (k-NN)\nYangi misol kelganda, model unga **eng o'xshash k ta** eski misolni topadi va **ko'pchilik ovozi** bilan javob beradi.\n\nMasalan, k = 3. Yangi meva: og'irligi 150 g, sariq. Eng yaqin 3 qo'shni: banan, banan, olma → javob **banan** (2 ovoz)." },
+        { t: "anim", spec: { kind: "compare", title: "Ikki algoritm", a: "Qaror daraxti", b: "k-eng yaqin qo'shni", items: [
+          { icon: "⚙️", label: "Qanday ishlaydi", a: "Ha/yo'q savollar zanjiri", b: "Eng o'xshash misollar ovozi" },
+          { icon: "💡", label: "Tushuntirish", a: "Juda oson", b: "Oson: \"shularga o'xshaydi\"" },
+          { icon: "🐢", label: "Kamchilik", a: "Juda chuqur daraxt yodlab oladi", b: "Ko'p ma'lumotda sekin" },
+        ] } },
+        { t: "analogy", md: "k-NN — **yangi maktabga kelgan o'quvchi**. U kim bilan do'st bo'lishini bilmaydi, shuning uchun o'ziga eng o'xshash qiziqishli 3 kishiga qaraydi. Ularning ko'pchiligi shaxmat to'garagida bo'lsa — u ham o'sha yerga boradi." },
+        { t: "fact", md: "Shifokorlar ba'zan qaror daraxtlarini yoqtiradi — chunki SI \"nima uchun\" shu xulosaga kelganini qadam-baqadam ko'rsatadi. Bu **tushuntiriladigan SI** (Explainable AI) yo'nalishi." },
+      ],
+      terms: [
+        { term: "Algoritm", def: "Masalani yechish uchun aniq qadamlar ketma-ketligi." },
+        { term: "Qaror daraxti", def: "Ha/yo'q savollar orqali javobga keladigan model." },
+        { term: "k-NN", def: "Eng o'xshash k ta misolning ko'pchilik ovozi bilan javob beradigan algoritm." },
+      ],
+      quiz: [
+        { q: "Qaror daraxti qanday ishlaydi?", options: ["Ha/yo'q savollar zanjiri orqali", "Tasodifiy tanlab", "Faqat rasmlar bilan", "Internetdan qidirib"], answer: 0, why: "Daraxtning har bir tuguni — bitta savol.", level: 1 },
+        { q: "k = 3. Eng yaqin qo'shnilar: mushuk, it, mushuk. Javob?", options: ["Mushuk", "It", "Bilmaydi", "Ikkalasi"], answer: 0, why: "Ko'pchilik ovozi: 2 ta mushuk.", level: 2 },
+        { q: "Daraxt bo'yicha: yomg'ir yo'q, harorat 15°C. Natija?", options: ["O'ynaymiz", "O'ynamaymiz", "Uyda o'tiramiz", "Noma'lum"], answer: 0, why: "Yomg'ir yo'q → 5°C dan past emas → o'ynaymiz.", level: 3 },
+        { q: "Qaror daraxtining katta afzalligi nima?", options: ["Qarorni tushuntirish oson", "Hech qachon xato qilmaydi", "Ma'lumot kerak emas", "Faqat rasmlar uchun"], answer: 0, why: "Savollar zanjiri ko'rinib turadi — Explainable AI.", level: 2 },
+        { q: "k-NN'ning kamchiligi:", options: ["Ma'lumot juda ko'p bo'lsa sekin ishlaydi", "Tushuntirib bo'lmaydi", "Faqat 2 ta sinfni ajratadi", "Ma'lumot kerak emas"], answer: 0, why: "Har yangi misol uchun barcha eski misollar bilan solishtirish kerak.", level: 3 },
+        { q: "Algoritm nima?", options: ["Masalani yechish qadamlari ketma-ketligi", "Kompyuter turi", "Rasm formati", "Ma'lumot to'plami"], answer: 0, why: "Algoritm — aniq qadamlar.", level: 1 },
+      ],
+      remedial: [
+        { t: "text", md: "Qaror daraxtini **\"20 savol\"** o'yiniga o'xshatamiz: \"Bu hayvonmi?\" — Ha. \"Uyda yashaydimi?\" — Ha. \"Miyovlaydimi?\" — Ha → **Mushuk!** Har savol javoblar sonini kamaytiradi. Model eng foydali savollarni ma'lumotdan o'zi tanlaydi.\n\nk-NN esa yanada sodda: **\"Menga o'xshaganlar nima qilgan bo'lsa, men ham shunday\"**. Yangi narsaga eng o'xshash bir nechta eski narsani topib, ular qaysi guruhda ekaniga qaraydi." },
+        { t: "example", title: "Qo'lda k-NN", md: "Ma'lum o'quvchilar (soat o'qish → natija):\n- 1 soat → yiqildi\n- 2 soat → yiqildi\n- 5 soat → o'tdi\n- 6 soat → o'tdi\n- 7 soat → o'tdi\n\nYangi o'quvchi: **5.5 soat**. Eng yaqin 3 qo'shni: 5, 6, 7 → hammasi \"o'tdi\" → javob: **o'tadi** ✅" },
+      ],
+      remedialQuiz: [
+        { q: "Yuqoridagi misolda yangi o'quvchi 1.5 soat o'qisa, k = 3 bo'yicha javob?", options: ["Yiqiladi", "O'tadi", "Noma'lum", "Teng"], answer: 0, why: "Eng yaqin 3 qo'shni: 1, 2 (yiqildi) va 5 (o'tdi) → ko'pchilik \"yiqildi\".", level: 3 },
+        { q: "\"20 savol\" o'yini qaysi algoritmga o'xshaydi?", options: ["Qaror daraxti", "k-NN", "Klasterlash", "Gradient"], answer: 0, why: "Ketma-ket savollar zanjiri.", level: 1 },
+        { q: "k-NN qaror qabul qilishda nimaga qaraydi?", options: ["Eng o'xshash misollar javobiga", "Tasodifiy songa", "Faqat birinchi misolga", "Hech narsaga"], answer: 0, why: "O'xshash qo'shnilar ovozi.", level: 1 },
+      ],
+      challenge: {
+        title: "O'z qaror daraxtingizni tuzing",
+        md: "\"Bugun uy vazifasini hozir qilamanmi yoki keyinroqmi?\" uchun kamida 3 savolli qaror daraxti chizing. Qaysi savol eng muhim (daraxt tepasida turishi kerak) va nima uchun?",
+        quiz: [
+          { q: "Daraxt tepasiga qaysi savolni qo'yish kerak?", options: ["Javoblarni eng yaxshi ikkiga ajratadigan savolni", "Eng uzun savolni", "Tasodifiy savolni", "Eng oson savolni"], answer: 0, why: "Algoritmlar ham ma'lumotni eng yaxshi ajratadigan savolni birinchi tanlaydi.", level: 3 },
+          { q: "Juda chuqur (100 savolli) daraxt nimaga olib kelishi mumkin?", options: ["Overfitting — misollarni yodlab olish", "Underfitting", "Tezlashish", "Hech narsa"], answer: 0, why: "Haddan tashqari ko'p savollar har bir misolni alohida yodlaydi.", level: 3 },
+        ],
+      },
+    },
+  ],
+};

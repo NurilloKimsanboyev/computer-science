@@ -20,7 +20,7 @@ export async function GET() {
 /** Imtihonni boshlash: { mode, candidate } */
 export async function POST(req: Request) {
   try {
-    const v = await viewer();
+    const v = await viewer("student");
     if (!v) throw new HttpError(401, "Imtihon topshirish uchun tizimga kiring.");
     if (!throttle("speak:" + v.id, 10, 10 * 60_000)) throw new HttpError(429, "Juda tez-tez. Birozdan keyin urinib ko'ring.");
     const b = await readJson(req, 2000);

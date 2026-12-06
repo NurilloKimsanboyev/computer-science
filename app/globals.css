@@ -3300,3 +3300,24 @@ html[data-theme="dark"] .uh-cta .uh-cta-pro { background: rgba(139, 92, 246, .1)
 @media (min-width: 521px) and (max-width: 1180px) { .uh-cta { flex-wrap: wrap; } }
 .hash-hl { animation: hashHl 2.2s ease-out; border-radius: 16px; }
 @keyframes hashHl { 0%, 30% { box-shadow: 0 0 0 3px var(--brand), 0 18px 40px -18px var(--brand); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* === "Xizmatlar" menyusi === */
+.svc { position: relative; }
+.svc-btn { font: inherit; font-weight: 600; font-size: .95rem; padding: 8px 12px; border-radius: 10px; border: 0; background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
+.svc-btn:hover, .svc-btn[aria-expanded="true"] { background: var(--panel2); }
+.svc-btn.on { color: var(--brand); }
+.svc-car { font-size: .75em; opacity: .7; margin-left: 2px; }
+.svc-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; width: 300px; padding: 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 20px 50px -20px rgba(15, 23, 42, .35); animation: svcIn .15s ease; }
+@keyframes svcIn { from { opacity: 0; transform: translateY(-4px); } }
+.tb-nav .svc-it { white-space: normal; font-weight: 400; font-size: inherit; display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; color: var(--text); }
+.tb-nav .svc-it:hover { background: var(--panel2); }
+.tb-nav .svc-it b { display: block; font-size: .92rem; }
+.tb-nav .svc-it small { color: var(--muted); font-size: .78rem; }
+.svc-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--brand-soft); font-size: 1.05rem; }
+.ub-dsub { margin: 10px 12px 2px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* qidiruv tugmasi menyu bilan siqilganda "Ctrl K" ikki qatorga tushmasin */
+.kbd { flex-wrap: nowrap; }
+@media (min-width: 1101px) and (max-width: 1440px) {
+  .ub-top .searchbtn { flex: none; }
+  .ub-top .searchbtn > span { display: none; }
+}

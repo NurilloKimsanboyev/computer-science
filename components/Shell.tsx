@@ -18,6 +18,7 @@ import { LEARN_PATH, pathPos } from "@/lib/learnPath";
 import LessonDone from "./LessonDone";
 import LessonExtras from "./LessonExtras";
 import { Logo } from "./Logo";
+import ServicesMenu, { SERVICES } from "./ServicesMenu";
 import { inScope, isLocked, refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 
 /** Dashboardda yaratilgan yo'nalishlar (menyu va qidiruv uchun) */
@@ -143,8 +144,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     { href: "/yonalish", t: "Yo'nalishlar", on: path.startsWith("/yonalish") && !course },
     { href: "/#amaliyot", t: "Amaliyot", on: false },
     { href: "/courses", t: "Kurslar", on: path.startsWith("/courses") },
-    { href: "/speaking", t: "🎤 Speaking", on: path.startsWith("/speaking") },
-    { href: "/subscribe", t: "Obuna", on: path.startsWith("/subscribe") },
+    { href: "/si", t: "SI kursi", on: path === "/si" || path.startsWith("/si/") },
+    { href: "/speaking", t: "Speaking", on: path.startsWith("/speaking") },
   ];
 
   const courseNav = course && (
@@ -188,6 +189,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           {topLinks.map((x) => (
             <Link key={x.href} href={x.href} className={x.on ? "on" : undefined} aria-current={x.on ? "page" : undefined}>{x.t}</Link>
           ))}
+          <ServicesMenu />
         </nav>
         <button className="searchbtn" onClick={() => setPal(true)} aria-label="Qidirish (Ctrl + K)" aria-haspopup="dialog">
           🔍 <span style={{ flex: 1, textAlign: "left" }}>Dars yoki atama qidirish…</span>
@@ -208,6 +210,8 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="ub-drawer-in">
           <nav className="ub-dnav" aria-label="Asosiy menyu">
             {topLinks.map((x) => <Link key={x.href} href={x.href} className={x.on ? "on" : undefined}>{x.t}</Link>)}
+            <div className="ub-dsub">Xizmatlar</div>
+            {SERVICES.map((x) => <Link key={x.href} href={x.href} className={path === x.href ? "on" : undefined}>{x.icon} {x.t}</Link>)}
           </nav>
           {courseNav}
         </div>

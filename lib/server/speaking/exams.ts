@@ -25,12 +25,17 @@ export type Viewer =
   | { kind: "staff"; id: string; name: string }
   | { kind: "student"; id: string; name: string; tier: TierId; limit: number; tgId: string | null; row: StudentRow };
 
-/** Kim kirgan: o'quvchi (rejimi va kunlik limiti bilan) yoki ustoz/administrator */
-export async function viewer(): Promise<Viewer | null> {
+/**
+ * Kim kirgan: o'quvchi (rejimi va kunlik limiti bilan) yoki ustoz/administrator.
+ * prefer="student" — imtihon boshlashda: shu brauzerda ustoz paneli ham ochiq bo'lsa ham o'quvchi limiti amal qiladi.
+ * prefer="staff" — natijalarni ko'rish/boshqarish sahifalarida.
+ */
+export async function viewer(prefer: "student" | "staff" = "staff"): Promise<Viewer | null> {
   const staff = await getStaff();
-  if (staff) return { kind: "staff", id: String(staff.id ?? "owner"), name: String(staff.name ?? "Administrator") };
+  const asStaff = staff ? ({ kind: "staff", id: String(staff.id ?? "owner"), name: String(staff.name ?? "Administrator") } as const) : null;
+  if (asStaff && prefer === "staff") return asStaff;
   const s = await getStudent();
-  if (!s) return null;
+  if (!s) return asStaff;
   if (!s.approved) throw new HttpError(403, s.plan === "self" ? "Kirishingiz to'xtatilgan. Administratorga murojaat qiling." : "Hisobingizni ustoz hali tasdiqlamagan.");
   const st = await getSettings();
   const tier = await tierFor(s);

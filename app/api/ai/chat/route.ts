@@ -18,9 +18,10 @@ type Who = { kind: "admin" } | { kind: "student"; id: string; tier: TierId; lim:
 
 async function who(): Promise<Who | string> {
   const st = await getSettings();
-  if (await getStaff()) return { kind: "admin" };
+  // O'quvchi hisobi bilan kirilgan bo'lsa — DOIM o'quvchi limiti (shu brauzerda ustoz paneli ham ochiq bo'lsa ham).
+  // Limitsiz "ustoz rejimi" faqat o'quvchi sifatida kirmagan ustoz/administrator uchun.
   const s = await getStudent();
-  if (!s) return "AI ustozdan foydalanish uchun tizimga kiring.";
+  if (!s) return (await getStaff()) ? { kind: "admin" } : "AI ustozdan foydalanish uchun tizimga kiring.";
   if (s.plan === "self" && !st.self_enabled) return "Mustaqil o'qish hozircha yopiq.";
   if (!s.approved) return s.plan === "self" ? "Kirishingiz to'xtatilgan." : "Hisobingizni ustoz hali tasdiqlamagan.";
   const tier = await tierFor(s);
@@ -29,6 +30,23 @@ async function who(): Promise<Who | string> {
 
 const upgradeHint = (tier: TierId, t: Record<TierId, Tier>) =>
   tier === "free" ? ` Obuna bo'lsangiz kuniga ${t.sub.msgs} ta savol berishingiz mumkin.` : tier === "sub" ? ` Maxsus kurs o'quvchilariga kuniga ${t.pro.msgs} ta savol.` : "";
+
+/**
+ * Bitta o'quvchining so'rovlari ketma-ket bajariladi: bir vaqtda ikkita savol yuborilsa,
+ * ikkalasi ham "4 ta ishlatilgan" deb o'qib limitdan oshib ketmasin (poyga holati).
+ */
+const inflight = new Set<string>();
+
+/** Anthropic'ga so'rov; hisob/kalit xatosida 10 daqiqa qayta urinilmaydi */
+async function runClaude(system: string, msgs: { role: "user" | "assistant"; content: string }[], reply: number) {
+  try {
+    return await askClaude(system, msgs, reply);
+  } catch (e: any) {
+    const status = Number(e?.status) || 0;
+    if (isAccountError(status, String(e?.message ?? ""))) markDown(String(e?.message ?? ""));
+    throw e;
+  }
+}
 
 /** Bugungi holat: rejim, qolgan savollar va token byudjeti */
 export async function GET() {
@@ -91,19 +109,9 @@ export async function POST(req: Request) {
     const g = await globalUsage();
     if (g.tok + estIn + reply > st.ai_global) return fail("Bugun AI ustozning umumiy limiti tugadi. Ertaga qayta ochiladi.", 429);
 
-    const run = async () => {
-      try {
-        return await askClaude(system, msgs, reply);
-      } catch (e: any) {
-        const status = Number(e?.status) || 0;
-        if (isAccountError(status, String(e?.message ?? ""))) markDown(String(e?.message ?? ""));
-        throw e;
-      }
-    };
-
     if (w.kind === "admin") {
       try {
-        const r = await run();
+        const r = await runClaude(system, msgs, reply);
         await addGlobal(r.inTok + r.outTok, "chat");
         return ok({ reply: r.text, left: null });
       } catch (e: any) {
@@ -113,6 +121,23 @@ export async function POST(req: Request) {
     }
 
     if (!throttle("ai:" + w.id, 6, 60_000)) return fail("Biroz sekinroq: bir daqiqada ko'pi bilan 6 ta savol.", 429);
+    if (inflight.has(w.id)) return fail("Oldingi savolingizga javob tayyorlanmoqda — biroz kuting.", 429);
+    inflight.add(w.id);
+    try {
+      return await askStudent(w, st, system, msgs, reply, estIn);
+    } finally {
+      inflight.delete(w.id);
+    }
+  } catch (e) {
+    return serverError(e);
+  }
+}
+
+async function askStudent(
+  w: Extract<Who, { kind: "student" }>, st: Awaited<ReturnType<typeof getSettings>>,
+  system: string, msgs: { role: "user" | "assistant"; content: string }[], reply: number, estIn: number,
+) {
+  try {
     const store = getStore();
     const day = tashkentDay();
     const u = await store.get("ai_usage", { student_id: w.id, day });
@@ -132,13 +157,15 @@ export async function POST(req: Request) {
     // Avval hisoblaymiz (bir vaqtda ko'p so'rov yuborib limitdan oshib ketmaslik uchun)
     const row = await store.upsert("ai_usage", { student_id: w.id, day, count: used + 1, in_tok: u?.in_tok ?? 0, out_tok: u?.out_tok ?? 0 }, ["student_id", "day"]);
     try {
-      const r = await run();
+      const r = await runClaude(system, msgs, reply);
       await store.update("ai_usage", { student_id: w.id, day }, { in_tok: (row.in_tok ?? 0) + r.inTok, out_tok: (row.out_tok ?? 0) + r.outTok });
       await addGlobal(r.inTok + r.outTok, "chat");
       const text = r.cut ? r.text + "\n\n_(Javob qisqartirildi. Davomini so'rasangiz, yozib beraman.)_" : r.text;
       return ok({ reply: text, left: Math.max(0, w.lim.msgs - used - 1), tokLeft: Math.max(0, w.lim.tokens - usedTok - r.inTok - r.outTok) });
     } catch (e: any) {
-      await store.update("ai_usage", { student_id: w.id, day }, { count: used }); // muvaffaqiyatsiz savol hisoblanmaydi
+      // muvaffaqiyatsiz savol hisoblanmaydi: joriy qiymatdan 1 ta ayiriladi (boshqa savollar hisobi yo'qolmasin)
+      const now = await store.get("ai_usage", { student_id: w.id, day }).catch(() => null);
+      await store.update("ai_usage", { student_id: w.id, day }, { count: Math.max(0, (now?.count ?? used + 1) - 1) });
       console.error("AI xatosi:", e?.status, e?.message);
       if (aiDown()) return fail("AI ustoz vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko'ring.", 503);
       return fail("AI ustoz hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring.", 502);

@@ -9,7 +9,7 @@ export const metadata = { title: "Multilevel (CEFR) Speaking — onlayn imtihon"
 export default async function Page({ searchParams }: { searchParams: Promise<{ demo?: string }> }) {
   // faqat lokal: tizimga kirmasdan sozlash ekranini ko'rish
   if ((await searchParams).demo && process.env.NODE_ENV !== "production") return <ExamApp viewer={{ name: "Demo", admin: false }} today={{ used: 0, limit: 1, tierLabel: "Bepul" }} pastExams={[]} />;
-  const v = await viewer().catch(() => null);
+  const v = await viewer("student").catch(() => null);
   if (!v) redirect("/login?next=/speaking/multilevel&why=guest");
   const today = v.kind === "student" ? { used: await usedToday(v.id), limit: v.limit, tierLabel: TIER_LABEL[v.tier] } : { used: 0, limit: 0, tierLabel: "Ustoz" };
   const past = await listExams(v, 20);
