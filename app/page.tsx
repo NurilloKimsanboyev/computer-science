@@ -30,6 +30,7 @@ const perks = [
   "Asosiy darslar bepul",
   "O'qituvchi ko'magida jonli darslar",
   "⭐ Maxsus chuqurlashtirilgan kurslar",
+  "🤖 Sun'iy intellekt kursi — 0 dan",
   "Tushunmasangiz, AI ustoz yordam beradi",
   "3D simulyator va interaktiv mashqlar",
   "Telefonda ham, kompyuterda ham",

@@ -144,7 +144,6 @@ export default function Shell({ children }: { children: ReactNode }) {
     { href: "/yonalish", t: "Yo'nalishlar", on: path.startsWith("/yonalish") && !course },
     { href: "/#amaliyot", t: "Amaliyot", on: false },
     { href: "/courses", t: "Kurslar", on: path.startsWith("/courses") },
-    { href: "/si", t: "SI kursi", on: path === "/si" || path.startsWith("/si/") },
     { href: "/speaking", t: "Speaking", on: path.startsWith("/speaking") },
   ];
 

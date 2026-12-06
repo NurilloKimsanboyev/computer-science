@@ -46,6 +46,15 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Har birini qo'lda qo'shib o'tirmang. =SUM deb yozing, kataklarni belgilang — qolganini Excel o'zi qiladi.",
   },
   {
+    key: "si", href: "/si", label: "SI kursi", color: "#6366F1",
+    pill: "🤖 Sun'iy intellekt · 0 dan", time: "18 dars",
+    title: "Sun'iy intellektni noldan o'rganing",
+    sub: "Maktab o'quvchilari uchun: infografika, tajribalar va gapiruvchi SI ustoz",
+    media: "Kurs sizning sur'atingizga moslashadi", progress: 38,
+    widget: { kind: "list", items: ["Gapiruvchi SI ustoz", "Test va qayta o'rganish", "XP va reytinglar"], foot: "Birinchi darslar bepul" },
+    ai: "Sun'iy intellekt sehr emas — u misollardan o'rganadi. Birinchi darsda buni o'zingiz sinab ko'rasiz!",
+  },
+  {
     key: "pro", href: "/yonalish#bosqich-3", label: "Kasbiy daraja", color: "#2563EB",
     pill: "Kasbiy daraja · Python", time: "15 daqiqa",
     title: "Birinchi dasturingizni yozing",
