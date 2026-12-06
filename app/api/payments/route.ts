@@ -6,6 +6,27 @@ import { accessIndex } from "@/lib/server/tracks";
 import { notifyNewPayment } from "@/lib/server/notify";
 import { isPaid } from "@/lib/plans";
 
+/** Bir kunda (Toshkent vaqti) nechta to'lov xabari yuborish mumkin */
+const DAILY_LIMIT = 2;
+/** Shuncha marta rad etilgandan keyin to'lov faqat Telegram orqali kelishiladi */
+const REJECT_LIMIT = 3;
+/** Shuncha kundan beri tasdiqlanmagan to'lov "kechikkan" hisoblanadi */
+const STALE_DAYS = 3;
+const tashDay = (t: number | string) => new Date((typeof t === "string" ? Date.parse(t) : t) + 5 * 3600_000).toISOString().slice(0, 10);
+
+function payState(rows: Record<string, any>[]) {
+  const rejected = rows.filter((r) => r.status === "rejected").length;
+  const today = tashDay(Date.now());
+  const sentToday = rows.filter((r) => r.created_at && tashDay(String(r.created_at)) === today).length;
+  const stale = rows.some((r) => r.status === "pending" && Date.now() - Date.parse(String(r.created_at)) > STALE_DAYS * 86_400_000);
+  return { rejected, blocked: rejected >= REJECT_LIMIT, stale, todayLeft: Math.max(0, DAILY_LIMIT - sentToday) };
+}
+/** Telegram manzili faqat kerak bo'lganda beriladi: 3 marta rad etilgan yoki 3 kundan beri tasdiqlanmagan */
+const tgLink = (contact: string) => {
+  const h = contact.trim().replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
+  return /^[A-Za-z0-9_]{4,}$/.test(h) ? { handle: "@" + h, url: `https://t.me/${h}` } : null;
+};
+
 const pub = (p: Record<string, any>, titles: Map<string, string>) => ({
   id: p.id,
   kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : "sub",
@@ -27,13 +48,18 @@ export async function GET() {
     const [rows, idx] = await Promise.all([getStore().list("payments", { eq: { student_id: s.id }, order: "created_at", asc: false }), accessIndex()]);
     const titles = new Map(idx.paid.map((t) => [t.id, t.title]));
     const pro = isPaid((s as any).pro_until);
-    const st = pro ? await getSettings() : null;
+    const st = await getSettings();
+    const state = payState(rows);
     return ok({
+      blocked: state.blocked,
+      stale: state.stale,
+      today_left: state.todayLeft,
+      contact: state.blocked || state.stale ? tgLink(st.contact) : null,
       items: rows.map((r) => pub(r, titles)),
       paid_until: s.paid_until ?? null,
       pro_until: (s as any).pro_until ?? null,
       // jonli dars havolasi faqat faol Maxsus obunachiga
-      live: pro && st ? { link: st.pro_live_link, schedule: st.pro_schedule } : null,
+      live: pro ? { link: st.pro_live_link, schedule: st.pro_schedule } : null,
     });
   } catch (e) {
     return serverError(e);
@@ -55,8 +81,11 @@ export async function POST(req: Request) {
     const note = String(b?.note ?? "").trim().slice(0, 500);
     if (note.length < 4) return fail("To'lov haqida yozing: qaysi kartadan (oxirgi 4 raqam), qachon, qancha.");
     const store = getStore();
-    const pending = await store.list("payments", { eq: { student_id: s.id, status: "pending" } });
-    if (pending.length >= 2) return fail("Oldingi xabaringiz hali ko'rib chiqilmoqda. Biroz kuting.", 409);
+    const mine = await store.list("payments", { eq: { student_id: s.id } });
+    const state = payState(mine);
+    if (state.blocked) return fail("To'lovingiz 3 marta tasdiqlanmagan. Keyingi to'lov faqat administrator bilan Telegram orqali kelishiladi.", 403);
+    if (state.todayLeft <= 0) return fail(`Bir kunda ko'pi bilan ${DAILY_LIMIT} marta to'lov xabari yuborish mumkin. Ertaga qayta urinib ko'ring.`, 429);
+    if (mine.filter((r) => r.status === "pending").length >= 2) return fail("Oldingi xabaringiz hali ko'rib chiqilmoqda. Biroz kuting.", 409);
     const st = await getSettings();
     const idx = await accessIndex();
     const titles = new Map(idx.paid.map((t) => [t.id, t.title]));

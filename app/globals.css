@@ -3335,3 +3335,5 @@ html[data-theme="dark"] .uh-cta .uh-cta-pro { background: rgba(139, 92, 246, .1)
 .plans.has-pro .plan-price { font-size: 1.75rem; }
 .plan-price small { white-space: nowrap; }
 .plans.has-pro .plan .row .btn { flex: 1 1 auto; justify-content: center; }
+.msg.warn { background: color-mix(in srgb, #f59e0b 16%, transparent); border: 1px solid #f59e0b; margin-bottom: 12px; }
+.pay-blocked { border: 1px solid color-mix(in srgb, #0ea5e9 45%, var(--line)); }

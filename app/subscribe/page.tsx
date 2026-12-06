@@ -10,7 +10,7 @@ import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 import { fmtDate } from "@/lib/format";
 import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/plans";
 
-type Pub = { price: number; card: string; holder: string; contact: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string };
+type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string };
 type Pay = { id: string; kind: "sub" | "track" | "pro"; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
 type Tr = { slug: string; title: string; emoji: string; href: string; access: "open" | "paid"; price: number; lessons: number };
 
@@ -33,6 +33,7 @@ function Subscribe() {
   const [paidUntil, setPaidUntil] = useState<string | null>(null);
   const [proUntil, setProUntil] = useState<string | null>(null);
   const [live, setLive] = useState<{ link: string; schedule: string } | null>(null);
+  const [pst, setPst] = useState<{ blocked: boolean; stale: boolean; todayLeft: number; contact: { handle: string; url: string } | null }>({ blocked: false, stale: false, todayLeft: 2, contact: null });
   const [choice, setChoice] = useState<Choice>({ kind: "sub", months: 1 });
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -43,7 +44,7 @@ function Subscribe() {
     const [a, t, b] = await Promise.all([
       api<Pub>("/api/settings"),
       api<{ items: Tr[] }>("/api/tracks"),
-      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; live?: { link: string; schedule: string } | null }>("/api/payments"),
+      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; live?: { link: string; schedule: string } | null; blocked?: boolean; stale?: boolean; today_left?: number; contact?: { handle: string; url: string } | null }>("/api/payments"),
     ]);
     if (a.ok) setCfg(a.data);
     if (t.ok) setPaid(t.data.items.filter((x) => x.access === "paid"));
@@ -52,6 +53,7 @@ function Subscribe() {
       setPaidUntil(b.data.paid_until);
       setProUntil(b.data.pro_until ?? null);
       setLive(b.data.live ?? null);
+      setPst({ blocked: !!b.data.blocked, stale: !!b.data.stale, todayLeft: b.data.today_left ?? 2, contact: b.data.contact ?? null });
     }
   }, []);
   useEffect(() => {
@@ -213,7 +215,7 @@ function Subscribe() {
           <ol className="bullets">
             <li>Yuqorida obuna muddatini yoki kursni tanlang va summani kartaga Click, Payme yoki bank ilovasi orqali o&apos;tkazing.</li>
             <li>Pastdagi formada to&apos;lov haqida yozing (qaysi kartadan, qachon).</li>
-            <li>To&apos;lov tekshirilgach kurs avtomatik ochiladi. Chekni {cfg.contact || "administratorga"} ga yuborsangiz tezroq tasdiqlanadi.</li>
+            <li>To&apos;lov tekshirilgach (odatda bir necha soat ichida) kurs avtomatik ochiladi.</li>
           </ol>
 
           {cfg.card ? (
@@ -228,9 +230,24 @@ function Subscribe() {
               {cfg.holder && <div className="small">Egasi: {cfg.holder}</div>}
             </div>
           ) : (
-            <div className="msg">To&apos;lov ma&apos;lumotlari hali kiritilmagan. {cfg.contact} ga yozing.</div>
+            <div className="msg">To&apos;lov ma&apos;lumotlari hali kiritilmagan. Birozdan keyin qayta kiring.</div>
           )}
 
+          {pst.stale && !pst.blocked && (
+            <div className="msg warn">
+              ⏳ To&apos;lovingiz 3 kundan beri tasdiqlanmadi. Iltimos, administratorga Telegram orqali yozing
+              {pst.contact ? <>: <a href={pst.contact.url} target="_blank" rel="noreferrer"><b>{pst.contact.handle}</b></a></> : "."}
+            </div>
+          )}
+          {pst.blocked ? (
+            <div className="panel pay-blocked">
+              <h3 style={{ marginTop: 0 }}>💬 To&apos;lov faqat Telegram orqali</h3>
+              <p>To&apos;lovingiz 3 marta tasdiqlanmagani uchun keyingi to&apos;lovni administrator bilan Telegram orqali kelishib olishingiz kerak.</p>
+              {pst.contact && <a className="btn pri" href={pst.contact.url} target="_blank" rel="noreferrer">✈️ {pst.contact.handle} ga yozish</a>}
+            </div>
+          ) : pst.todayLeft <= 0 ? (
+            <div className="msg">Bugun to&apos;lov xabarini yuborish limiti tugadi. Ertaga qayta urinib ko&apos;ring.</div>
+          ) : (
           <form className="panel" onSubmit={submit}>
             <h3 style={{ marginTop: 0 }}>To&apos;lov qildim: {label}</h3>
             <div className="field">
@@ -243,6 +260,7 @@ function Subscribe() {
               {busy ? "Yuborilmoqda…" : `Yuborish (${fmtSum(amount)})`}
             </button>
           </form>
+          )}
 
           {pays.length > 0 && (
             <>
