@@ -34,7 +34,7 @@ export default function ServicesMenu() {
   return (
     <div className="svc" ref={box}>
       <button type="button" className={`svc-btn${servicesActive(path) ? " on" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        Xizmatlar <span className="svc-car" aria-hidden>▾</span>
+        Xizmatlar <svg className="svc-car" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && (
         <div className="svc-pop" role="menu">

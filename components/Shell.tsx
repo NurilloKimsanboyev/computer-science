@@ -179,7 +179,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <a href="#main" className="skip-link">Asosiy mazmunga o&apos;tish</a>
       <header className="topbar ub-top">
         <button className="iconbtn menubtn" onClick={menuClick} aria-label="Menyu" title={course ? "Kurs darslari" : "Menyu"} aria-expanded={menu}>
-          ☰
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         </button>
         <Link href="/" className="tb-logo" aria-label={`${BRAND.name} — bosh sahifa`}>
           <Logo size={32} />

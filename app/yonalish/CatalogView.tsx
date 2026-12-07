@@ -3,7 +3,7 @@ import Link from "next/link";
 import { trackText } from "@/lib/trackDesc";
 import SectionCard from "@/components/SectionCard";
 import { iconFor } from "@/lib/trackIcons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { matches, norm } from "@/lib/translit";
 import { LEVELS } from "@/lib/trackKeys";
 
@@ -15,6 +15,11 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
   const [cat, setCat] = useState("");
   const [level, setLevel] = useState("");
   const [openOnly, setOpenOnly] = useState(false);
+  // bosh sahifadagi maqsad kartasidan kelinganda: /yonalish?cat=Toifa
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("cat");
+    if (c && cats.includes(c)) setCat(c);
+  }, [cats]);
 
   const res = useMemo(() => {
     const out: { t: T; hits: L[] }[] = [];
@@ -38,9 +43,12 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
 
   return (
     <div>
-      <div className="tbar" style={{ marginBottom: 8 }}>
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 Qidirish: Python, Excel, xavfsizlik, маркетинг…" style={{ flex: 1, minWidth: 260, fontSize: "1rem" }} />
-        <select value={level} onChange={(e) => setLevel(e.target.value)}>
+      <div className="tbar cat-bar">
+        <label className="cat-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish: Python, Excel, xavfsizlik, маркетинг…" aria-label="Yo'nalishlarni qidirish" />
+        </label>
+        <select value={level} onChange={(e) => setLevel(e.target.value)} data-translit>
           <option value="">Har qanday daraja</option>
           {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
@@ -68,8 +76,8 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
                   icon={iconFor({ slug: t.kind === "builtin" ? t.slug : undefined, href: link(t), title: t.title, category: t.category })}
                   title={t.title}
                   text={trackText(t)}
-                  meta={<span key="meta">📚 {t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
-                  badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "⭐ Obuna bilan" : "Bepul"}</span>}
+                  meta={<span key="meta">{t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
+                  badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "Obuna bilan" : "Bepul"}</span>}
                 />
                 {hits.length > 0 && (
                   <div className="sc-hits">

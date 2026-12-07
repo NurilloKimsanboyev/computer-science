@@ -97,7 +97,7 @@ export default function Race() {
     <div>
       {phase === "menu" && (
         <div className="panel" style={{ textAlign: "center" }}>
-          <h2 style={{ marginTop: 0 }}>🏁 Typing poygasi</h2>
+          <h2 style={{ marginTop: 0 }}>Typing poygasi</h2>
           <p style={{ color: "var(--muted)" }}>Matnni qancha tez yozsangiz, mashinangiz shuncha oldinga yuradi. Botlardan oldin marraga yeting!</p>
           <div className="chips" style={{ justifyContent: "center" }}>
             {(Object.keys(DIFF) as D[]).map((d) => (

@@ -12,7 +12,7 @@ export default function SpeakingHub() {
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Speaking</div>
       <header className="top">
         <div className="brand">
-          <h1>🎤 Speaking imtihoni</h1>
+          <h1>Speaking imtihoni</h1>
           <span>Haqiqiy imtihon formatida mashq qiling — AI javoblaringizni baholaydi va qanday gapirsangiz yuqori ball olishingizni ko‘rsatadi.</span>
         </div>
       </header>

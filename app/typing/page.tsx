@@ -23,14 +23,14 @@ export default async function TypingHome() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Typing</div>
-      <h1>🚀 Typing — 0 dan Pro gacha</h1>
+      <h1>Typing — 0 dan Pro gacha</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
         O'n barmoqli ko'r-ko'rona yozish usulini bosqichma-bosqich o'rganing: bosh qatordan boshlab raqamlar, belgilar va jumlalargacha. Oxirida tezlikni sinab ko'ring va 5 xil o'yinda mahoratni oshiring.
       </p>
       <div className="row" style={{ margin: "14px 0" }}>
-        <Link className="btn pri" href="/typing/learn">📚 Darslarni boshlash</Link>
-        <Link className="btn" href="/typing/test">⏱️ Tezlik testi</Link>
-        <Link className="btn" href="/typing/games">🎮 O'yinlar</Link>
+        <Link className="btn pri" href="/typing/learn">Darslarni boshlash</Link>
+        <Link className="btn" href="/typing/test">Tezlik testi</Link>
+        <Link className="btn" href="/typing/games">O'yinlar</Link>
       </div>
       <Link href="/typing/games" className="promo-games">
         <span className="pg-art" aria-hidden><i>A</i><i>J</i><i>F</i></span>

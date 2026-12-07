@@ -7,23 +7,41 @@ import { toCyr, toNew } from "@/lib/translit";
  * Kod, kod maydonlari, kiritish maydonlari va havolalar o'zgarmaydi.
  */
 // tahrirlanadigan joylar (kiritish maydonlari, contenteditable) hech qachon o'zgartirilmaydi — saqlanadigan matn buzilmasin
-const SKIP = "script,style,code,pre,kbd,textarea,input,select,option,iframe,svg,.code,.pg,[contenteditable],[data-no-translit],[data-no-tr]";
+const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,svg,.code,.pg,.hs-w,.hs-keys,[contenteditable],[data-no-translit],[data-no-tr]";
 const orig = new WeakMap<Text, string>();
 const written = new WeakMap<Text, string>();
 const touched = new Set<Text>();
 let obs: MutationObserver | null = null;
 let titleOrig = "";
+let titleDone = "";
+let titleObs: MutationObserver | null = null;
 // joriy o'giruvchi: kirill yoki yangi lotin alifbosi
 let conv: (s: string) => string = toCyr;
+
+/** Kod ko'rinishidagi matn (ism = "Ali", print(x), type()) — o'zgaruvchi nomlari buzilmasin */
+const codeLike = (v: string) =>
+  /(^|[\s(])[A-Za-z_][A-Za-z0-9_]*\s*(==|=|\+=|-=)\s*\S/.test(v) || /^\s*["'][^"']*["']\s*$/.test(v);
+
+/** Matn ichidagi funksiya chaqiruvlari (open(), read(), print("…")) o'zgarmaydi, qolgan so'zlar o'giriladi */
+const CALL = /\b[A-Za-z_][A-Za-z0-9_.]*\([^()]*\)/g;
+function convKeepCode(v: string): string {
+  const keep: string[] = [];
+  const masked = v.replace(CALL, (m) => `\u0000${keep.push(m) - 1}\u0000`);
+  if (!keep.length) return conv(v);
+  return conv(masked).replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
+}
 
 function convert(node: Text) {
   const p = node.parentElement;
   if (!p || p.closest(SKIP)) return;
+  // ro'yxat (select) bandlari faqat qiymati alohida berilgan joyda o'giriladi (data-translit)
+  if (p.closest("select") && !p.closest("select[data-translit]")) return;
   const v = node.nodeValue ?? "";
   if (written.get(node) === v) return; // o'zimiz yozgan qiymat
   if (!/[A-Za-z]/.test(v)) return;
+  if (codeLike(v)) return;
   orig.set(node, v);
-  const c = conv(v);
+  const c = convKeepCode(v);
   written.set(node, c);
   touched.add(node);
   if (c !== v) node.nodeValue = c;
@@ -47,7 +65,8 @@ function scriptEnable(fn: (s: string) => string, lang: string) {
   conv = fn;
   walk(document.body);
   titleOrig = document.title;
-  document.title = conv(document.title);
+  titleDone = conv(document.title);
+  document.title = titleDone;
   obs = new MutationObserver((ms) => {
     for (const m of ms) {
       if (m.type === "characterData") convert(m.target as Text);
@@ -55,6 +74,17 @@ function scriptEnable(fn: (s: string) => string, lang: string) {
     }
   });
   obs.observe(document.body, { subtree: true, childList: true, characterData: true });
+  titleObs?.disconnect();
+  const t = document.head;
+  if (t) {
+    titleObs = new MutationObserver(() => {
+      if (document.title === titleDone) return;
+      titleOrig = document.title;
+      titleDone = conv(document.title);
+      document.title = titleDone;
+    });
+    titleObs.observe(t, { childList: true, characterData: true, subtree: true });
+  }
   document.documentElement.lang = lang;
 }
 
@@ -68,9 +98,14 @@ export const newDisable = () => scriptDisable();
 function scriptDisable() {
   obs?.disconnect();
   obs = null;
+  titleObs?.disconnect();
+  titleObs = null;
   for (const n of touched) {
     const o = orig.get(n);
     if (n.isConnected && o !== undefined && n.nodeValue === written.get(n)) n.nodeValue = o;
+    // keyingi rejim (masalan, yangi lotin → kirill) bu tugunni qaytadan o'girsin
+    written.delete(n);
+    orig.delete(n);
   }
   touched.clear();
   for (const el of document.querySelectorAll<HTMLInputElement>("[data-ph-lat]")) el.placeholder = el.dataset.phLat!;

@@ -198,8 +198,8 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
                 <span className="ld-pill">🎉 Tabriklaymiz</span>
                 <h2>{doneN === total ? "Barcha darslarni tugatdingiz!" : "Ochiq darslarning hammasini tugatdingiz"}</h2>
                 <div className="ld-cont-act">
-                  {doneN < total && <Link href="/subscribe" className="btn pri">⭐ Qolgan darslarni ochish</Link>}
-                  <Link href="/typing/games" className="btn">🎮 O&apos;yinlarda mashq qilish</Link>
+                  {doneN < total && <Link href="/subscribe" className="btn pri">Qolgan darslarni ochish</Link>}
+                  <Link href="/typing/games" className="btn">O&apos;yinlarda mashq qilish</Link>
                 </div>
               </div>
             </section>
@@ -219,7 +219,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
           {/* ---------- o'rganish yo'li ---------- */}
           <section className="ld-card">
             <div className="ld-sec-h">
-              <h3>🗺️ O&apos;rganish yo&apos;li</h3>
+              <h3>O&apos;rganish yo&apos;li</h3>
               <span className="ld-mut">Bo&apos;limlarni istalgan tartibda o&apos;qish mumkin</span>
             </div>
             <div className="ld-stages">
@@ -289,7 +289,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
 
           {/* ---------- daraja ---------- */}
           <section className="ld-card ld-level">
-            <div className="ld-sec-h"><h3>🏅 {level}-daraja</h3><span className="ld-mut">{xp} XP</span></div>
+            <div className="ld-sec-h"><h3>{level}-daraja</h3><span className="ld-mut">{xp} XP</span></div>
             <div className="ld-bar xp"><i style={{ width: `${((xp - lvFrom) / (lvTo - lvFrom)) * 100}%` }} /></div>
             <small className="ld-mut">Keyingi darajagacha {lvTo - xp} XP · eng uzun streak: {bestStreak} kun</small>
           </section>
@@ -303,7 +303,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
 
           {/* ---------- faollik xaritasi ---------- */}
           <section className="ld-card">
-            <div className="ld-sec-h"><h3>📅 Faollik</h3><span className="ld-mut">{activeDays} faol kun</span></div>
+            <div className="ld-sec-h"><h3>Faollik</h3><span className="ld-mut">{activeDays} faol kun</span></div>
             <div className="ld-heat" role="img" aria-label="Oxirgi 15 haftadagi faollik">
               {heat.map((col, w) => (
                 <span key={w} className="ld-hcol">
@@ -316,7 +316,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
 
           {/* ---------- yutuqlar ---------- */}
           <section className="ld-card">
-            <div className="ld-sec-h"><h3>🏆 Yutuqlar</h3><span className="ld-mut">{badgesOk} / {badges.length}</span></div>
+            <div className="ld-sec-h"><h3>Yutuqlar</h3><span className="ld-mut">{badgesOk} / {badges.length}</span></div>
             <div className="ld-badges">
               {badges.map((b) => (
                 <span key={b.t} className={"ld-badge" + (b.ok ? " ok" : "")} title={`${b.t} — ${b.d}`}>
@@ -332,7 +332,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
               {u.paid ? (
                 <><b>✅ Obuna faol</b><span className="ld-mut">{fmtDate(u.paid_until)} gacha</span><Link href="/subscribe" className="btn">Uzaytirish</Link></>
               ) : (
-                <><b>🔓 Bepul rejim</b><span className="ld-mut">Har bo&apos;limning dastlabki darslari ochiq. Hammasini ochish uchun obuna bo&apos;ling.</span><Link href="/subscribe" className="btn pri">⭐ Obuna bo&apos;lish</Link></>
+                <><b>🔓 Bepul rejim</b><span className="ld-mut">Har bo&apos;limning dastlabki darslari ochiq. Hammasini ochish uchun obuna bo&apos;ling.</span><Link href="/subscribe" className="btn pri">Obuna bo&apos;lish</Link></>
               )}
             </section>
           ) : (

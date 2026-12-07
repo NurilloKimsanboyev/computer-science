@@ -10,7 +10,7 @@ export default function Summary() {
   const rank = rankFor(bestWpm);
   return (
     <div className="panel">
-      <h3 style={{ marginTop: 0 }}>📈 Sizning typing natijangiz</h3>
+      <h3 style={{ marginTop: 0 }}>Sizning typing natijangiz</h3>
       <div className="tstats">
         <div><b>{bestWpm}</b><small>Eng yaxshi WPM</small></div>
         <div><b>{rank.emoji} {rank.name}</b><small>Daraja</small></div>

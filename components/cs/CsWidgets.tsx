@@ -56,7 +56,7 @@ export function BaseLab() {
         </details>
       )}
       <div className="cw-act">
-        <button type="button" className="btn pri" onClick={newGoal}>🎯 {goal === null ? "Mashqni boshlash" : "Yangi son"}</button>
+        <button type="button" className="btn pri" onClick={newGoal}>{goal === null ? "Mashqni boshlash" : "Yangi son"}</button>
         <button type="button" className="btn" onClick={() => setN(0)}>0 ga qaytarish</button>
         <button type="button" className="btn" onClick={() => setN(255)}>Hammasi 1 (255)</button>
       </div>

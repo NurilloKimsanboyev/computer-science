@@ -88,7 +88,7 @@ export default function Advisor({ items }: { items: T[] }) {
       {!ready && <p className="small">Barcha savollarga javob bering — tavsiya shu yerda chiqadi.</p>}
       {ready && (
         <div>
-          <h2>✨ Sizga mos yo&apos;nalishlar</h2>
+          <h2>Sizga mos yo&apos;nalishlar</h2>
           {lvl === 0 && <div className="msg">Avval <b>kompyuter savodxonligi</b>dan boshlashni tavsiya qilamiz: qolgan barcha yo&apos;nalishlar shunga tayanadi.</div>}
           {result.length === 0 && <p>Hozircha mos yo&apos;nalish topilmadi — <Link href="/yonalish">katalogni ko&apos;ring</Link>.</p>}
           {result.map(({ t }, i) => (

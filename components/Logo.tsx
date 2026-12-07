@@ -51,7 +51,7 @@ export function Logo({ size = 32, sub }: { size?: number; sub?: string }) {
     <span className="bh-logo" style={{ gap: Math.round(size * 0.3) }}>
       <LogoMark size={size} />
       <span className="bh-word" style={{ fontSize: fs }}>
-        <span>Uni<b>Bilim</b></span>
+        <span data-no-translit>Uni<b>Bilim</b></span>
         {sub ? <small>{sub}</small> : null}
       </span>
     </span>

@@ -8,7 +8,7 @@ export default function Page() {
     <div className="wrap">
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/speaking">Speaking</Link> / IELTS</div>
       <section className="card stack">
-        <h1 style={{ margin: 0 }}>🇬🇧 IELTS Speaking — tez orada</h1>
+        <h1 style={{ margin: 0 }}>IELTS Speaking — tez orada</h1>
         <p className="muted">IELTS formatidagi imtihon tayyorlanmoqda: Part 1 (intervyu, 4–5 daqiqa), Part 2 (cue card: 1 daqiqa tayyorlanish, 2 daqiqa nutq), Part 3 (muhokama).</p>
         <div className="stack" style={{ gap: 6 }}>
           <h3>Baholash mezonlari (har biri 0–9 band)</h3>

@@ -154,7 +154,7 @@ export default function CourseMap({ guest }: { guest: boolean }) {
       </div>
 
       <section className="si-badges">
-        <h2>🎖️ Nishonlar ({badges.filter((b) => b.ok).length}/{badges.length})</h2>
+        <h2>Nishonlar ({badges.filter((b) => b.ok).length}/{badges.length})</h2>
         <div className="si-bgrid">
           {badges.map((b) => (
             <div key={b.id} className={`si-badge${b.ok ? " ok" : ""}`} title={b.desc}>

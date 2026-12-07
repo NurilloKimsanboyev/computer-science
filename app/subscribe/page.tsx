@@ -107,7 +107,7 @@ function Subscribe() {
   return (
     <div style={{ maxWidth: 1080 }}>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
-      <h1>⭐ Obuna va maxsus kurslar</h1>
+      <h1>Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
         Asosiy darslar bepul va hammaga ochiq. ⭐ belgili maxsus kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi.
       </p>
@@ -241,9 +241,9 @@ function Subscribe() {
           )}
           {pst.blocked ? (
             <div className="panel pay-blocked">
-              <h3 style={{ marginTop: 0 }}>💬 To&apos;lov faqat Telegram orqali</h3>
+              <h3 style={{ marginTop: 0 }}>To&apos;lov faqat Telegram orqali</h3>
               <p>To&apos;lovingiz 3 marta tasdiqlanmagani uchun keyingi to&apos;lovni administrator bilan Telegram orqali kelishib olishingiz kerak.</p>
-              {pst.contact && <a className="btn pri" href={pst.contact.url} target="_blank" rel="noreferrer">✈️ {pst.contact.handle} ga yozish</a>}
+              {pst.contact && <a className="btn pri" href={pst.contact.url} target="_blank" rel="noreferrer">{pst.contact.handle} ga yozish</a>}
             </div>
           ) : pst.todayLeft <= 0 ? (
             <div className="msg">Bugun to&apos;lov xabarini yuborish limiti tugadi. Ertaga qayta urinib ko&apos;ring.</div>

@@ -7,7 +7,7 @@ export default function OfficeIndex() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Office</div>
-      <h1>📊 Microsoft Office qo'llanmalari</h1>
+      <h1>Microsoft Office qo'llanmalari</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Har bir dastur uchun: interaktiv lenta (ribbon) infografikasi, bosqichma-bosqich yo'riqnomalar va shortkeylar.
       </p>

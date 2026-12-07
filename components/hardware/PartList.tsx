@@ -64,12 +64,12 @@ export default function PartList({ items, emoji }: { items: Item[]; emoji: strin
                 </div>
 
                 <section className="pd-card">
-                  <h3>🧑‍🔬 Qayerdan paydo bo'lgan va kim o'ylab topgan?</h3>
+                  <h3>Qayerdan paydo bo'lgan va kim o'ylab topgan?</h3>
                   <p>{d.w}</p>
                 </section>
 
                 <section>
-                  <h3>🕰️ Rivojlanish xronologiyasi</h3>
+                  <h3>Rivojlanish xronologiyasi</h3>
                   <div className="pd-tl">
                     {d.t.map(([y, e], i) => (
                       <div key={i} className="pd-ev" style={{ animationDelay: `${i * 110}ms` }}>
@@ -84,13 +84,13 @@ export default function PartList({ items, emoji }: { items: Item[]; emoji: strin
                 <section className="pd-card pd-made">
                   <div className="pd-flags">{d.f}</div>
                   <div>
-                    <h3>🏭 Qayerda ishlab chiqariladi?</h3>
+                    <h3>Qayerda ishlab chiqariladi?</h3>
                     <p>{d.m}</p>
                   </div>
                 </section>
 
                 <section>
-                  <h3>🌍 Qayerda va qaysi sohalarda qo'llaniladi?</h3>
+                  <h3>Qayerda va qaysi sohalarda qo'llaniladi?</h3>
                   <div className="pd-uses">
                     {d.u.map((u, i) => {
                       const sp = u.indexOf(" ");
@@ -106,12 +106,12 @@ export default function PartList({ items, emoji }: { items: Item[]; emoji: strin
 
                 <section className="pd-nf">
                   <div className="pd-now">
-                    <h3>📍 Hozirgi holat</h3>
+                    <h3>Hozirgi holat</h3>
                     <p>{d.n}</p>
                   </div>
                   <div className="pd-arrow">➜</div>
                   <div className="pd-future">
-                    <h3>🚀 Kelajakdagi o'rni</h3>
+                    <h3>Kelajakdagi o'rni</h3>
                     <p>{d.x}</p>
                   </div>
                 </section>

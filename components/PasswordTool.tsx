@@ -38,7 +38,7 @@ export default function PasswordTool() {
 
   return (
     <div className="panel" style={{ marginTop: 16 }}>
-      <h3>🧪 Parol kuchini tekshirish (faqat namuna uchun)</h3>
+      <h3>Parol kuchini tekshirish (faqat namuna uchun)</h3>
       <div className="row" style={{ marginBottom: 12 }}>
         <input className="input" style={{ flex: 1 }} type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Namuna parol yozing…" autoComplete="off" />
         <button className="btn" onClick={() => setShow((s) => !s)}>{show ? "🙈 Yashirish" : "👁 Ko'rsatish"}</button>

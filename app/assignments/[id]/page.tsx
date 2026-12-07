@@ -78,7 +78,7 @@ export default function AssignmentPage() {
   return (
     <div style={{ maxWidth: 820 }}>
       <div className="crumbs"><Link href="/assignments">Topshiriqlar</Link> / {a.title}</div>
-      <h1>✍️ {a.title}</h1>
+      <h1>{a.title}</h1>
       <p className="small">
         Yozma javob{a.due_at ? ` · muddat: ${fmtDate(a.due_at)}${a.config.hard_deadline ? " (qat'iy: muddatdan keyin qabul qilinmaydi)" : ""}` : ""}
         {late && !sub && !expired ? " · muddat o'tgan, kech topshirilgani ustozga ko'rinadi" : ""}

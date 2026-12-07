@@ -27,8 +27,7 @@ export default function LearnPath({ items }: { items: Item[] }) {
                 <li key={t.slug}>
                   <Link href={t.href}>
                     <span className="lpath-step">{n}</span>
-                    <span className="lpath-em" aria-hidden>{t.emoji}</span>
-                    <span className="lpath-t">{t.title}<small>{count} dars{t.access === "paid" ? " · ⭐ obuna" : ""}</small></span>
+                    <span className="lpath-t">{t.title}<small>{count} dars{t.access === "paid" ? " · obuna bilan" : ""}</small></span>
                   </Link>
                 </li>
               );

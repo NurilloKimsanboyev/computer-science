@@ -8,7 +8,7 @@ export default function Lugat() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / AKT atamalari</div>
-      <h1 style={{ marginBottom: 4 }}>📖 AKT atamalari lug&apos;ati</h1>
+      <h1 style={{ marginBottom: 4 }}>AKT atamalari lug&apos;ati</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760, marginTop: 0 }}>
         Darslarda ishlatiladigan asosiy atamalarning o&apos;zbekcha, inglizcha va ruscha muqobillari. Manba:{" "}
         <a href={GLOSSARY_SOURCE.url} target="_blank" rel="noreferrer">&quot;{GLOSSARY_SOURCE.title}&quot;</a> ({GLOSSARY_SOURCE.publisher}, {GLOSSARY_SOURCE.year}).

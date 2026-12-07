@@ -8,7 +8,7 @@ export default function ProgrammingIndex() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Dasturlash asoslari</div>
-      <h1>👨‍💻 Dasturlash asoslari</h1>
+      <h1>Dasturlash asoslari</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
         Algoritmdan boshlab JavaScript, HTML va CSS gacha. Har bir darsda kod maydoni bor: hech narsa o'rnatmasdan, shu yerning o'zida
         kod yozib, natijani darhol ko'rasiz.

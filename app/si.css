@@ -376,3 +376,14 @@
 .si .btn.ghost { background: transparent; }
 .si-steps { top: var(--si-top, 104px); }
 .si-map .btn.primary { background: var(--brand); border-color: var(--brand); }
+
+/* Tabiiyroq ko'rinish: gradientlar va katta soyalar kamaytirildi */
+.si-hero { background: var(--panel); box-shadow: none; border-radius: 16px; }
+.si-hero-r { border-radius: 12px; }
+.si-mod { background: var(--panel); border-radius: 14px; }
+.si-mod-ic { background: var(--panel2); }
+.si-ig { background: var(--panel); box-shadow: none; border-color: var(--line); border-radius: 14px; }
+.si-quiz, .si-tutor { box-shadow: none; }
+.si-tutor { background: var(--panel); }
+.si-board, .si-how, .si-score, .si-fey, .si-widget { border-radius: 12px; }
+.si-li.open .si-node { animation: none; }

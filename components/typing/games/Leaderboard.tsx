@@ -28,7 +28,7 @@ export default function Leaderboard({ game, refresh = 0 }: { game: string; refre
   return (
     <section className="lb" aria-labelledby={`lb-${game}`}>
       <div className="lb-head">
-        <h2 id={`lb-${game}`}>🏆 Reyting</h2>
+        <h2 id={`lb-${game}`}>Reyting</h2>
         <div className="arc-seg" role="tablist" aria-label="Davr">
           <button type="button" role="tab" aria-selected={period === "day"} className={period === "day" ? "on" : ""} onClick={() => setPeriod("day")}>Bugun</button>
           <button type="button" role="tab" aria-selected={period === "week"} className={period === "week" ? "on" : ""} onClick={() => setPeriod("week")}>Shu hafta</button>

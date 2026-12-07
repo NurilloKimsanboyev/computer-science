@@ -35,7 +35,7 @@ export default function LessonExtras() {
     <div className="extras">
       {videos.length > 0 && (
         <>
-          <h2>🎬 Video darslar</h2>
+          <h2>Video darslar</h2>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
             {videos.map((v) => (
               <div key={v.id} className="item">
@@ -52,7 +52,7 @@ export default function LessonExtras() {
       )}
       {rest.length > 0 && (
         <>
-          <h2>📌 Ustoz qo'shimchalari</h2>
+          <h2>Ustoz qo'shimchalari</h2>
           {rest.map((i) => (
             <div key={i.id} className="note item">
               <b>{i.kind === "link" ? "🔗 " : "📝 "}{i.kind === "link" ? <a href={i.url} target="_blank" rel="noreferrer noopener">{i.title || i.url}</a> : i.title || "Izoh"}</b>

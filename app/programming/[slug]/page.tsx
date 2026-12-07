@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     <LessonPage lesson={l} list={progLessons} base="/programming" baseLabel="Dasturlash asoslari" quizId="programming" visual={null}>
       <Playground mode={l.mode} starter={l.starter} storeKey={l.slug} />
       <div className="panel task">
-        <h3 style={{ marginTop: 0 }}>✍️ Mustaqil mashq</h3>
+        <h3 style={{ marginTop: 0 }}>Mustaqil mashq</h3>
         <p style={{ margin: 0 }}>{l.task}</p>
         <p className="small" style={{ margin: "8px 0 0" }}>Kodingiz shu brauzerda avtomatik saqlanadi. Ustoz topshiriq bersa, javobni &quot;Topshiriqlar&quot; bo&apos;limiga yozing.</p>
       </div>

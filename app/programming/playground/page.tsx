@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/programming">Dasturlash asoslari</Link> / Kod maydoni</div>
-      <h1>🧪 Erkin kod maydoni</h1>
+      <h1>Erkin kod maydoni</h1>
       <p style={{ color: "var(--muted)" }}>Kod shu brauzerda saqlanib qoladi. Natija xavfsiz, alohida oynachada ishlaydi.</p>
       <Free />
     </div>

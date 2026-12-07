@@ -512,7 +512,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     <div className="wrap">
       <header className="top">
         <div className="brand">
-          <h1>🎤 Multilevel Speaking imtihoni</h1>
+          <h1>Multilevel Speaking imtihoni</h1>
           <span>CEFR Multilevel (O‘zbekiston) · rasmiy formatdagi sinov imtihoni · AI baholash va namunaviy javoblar</span>
         </div>
         <div className="row">

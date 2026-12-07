@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/ai">AI va prompt engineering</Link> / Prompt laboratoriyasi</div>
-      <h1>🧪 Erkin prompt laboratoriyasi</h1>
+      <h1>Erkin prompt laboratoriyasi</h1>
       <p style={{ color: "var(--muted)" }}>
         Promptni yozing → <b>▶ AI ga yuborish</b> bilan natijani ko'ring → <b>🧐 Promptimni baholash</b> bilan 5 qism (rol, vazifa, kontekst,
         format, cheklov) bo'yicha baho va yaxshilangan variantni oling.

@@ -67,7 +67,7 @@ export default function Quiz({ id }: { id: string }) {
         )}
         <div className="ctrls" style={{ justifyContent: "center" }}>
           <button className="btn pri" onClick={restart}>↺ Qayta urinish</button>
-          <Link className="btn" href={quiz.href}>📖 Darsga qaytish</Link>
+          <Link className="btn" href={quiz.href}>Darsga qaytish</Link>
         </div>
         <div className="chips" style={{ justifyContent: "center", marginTop: 16 }}>
           {other.map((o) => (

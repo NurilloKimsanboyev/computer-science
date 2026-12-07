@@ -11,7 +11,7 @@ export default function Courses() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kurslar</div>
-      <h1>📄 Kurslar va o'quv rejalar</h1>
+      <h1>Kurslar va o'quv rejalar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
         Har bir kurs 24 soatlik (16 dars) yoki 36 soatlik (24 dars) variantda. Bir dars — 90 daqiqa, online (Zoom / Google Meet / Telegram).
         Har darsdan keyin mavzular platformada mustahkamlash uchun ochiladi: interaktiv darslar, mashqlar, quizlar va AI ustoz.

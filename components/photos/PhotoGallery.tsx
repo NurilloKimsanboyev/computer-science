@@ -6,7 +6,7 @@ export default function PhotoGallery({ slug }: { slug: string }) {
   if (!ids) return null;
   return (
     <div>
-      <h2>📷 Real fotosuratlar</h2>
+      <h2>Real fotosuratlar</h2>
       <div className="pgal">
         {ids.map((id) => (
           <figure key={id}>

@@ -133,7 +133,7 @@ export default function LessonPlayer({ lesson }: { lesson: SiLesson }) {
 
       {phase === "terms" && (
         <>
-          <h2>🔤 Asosiy atamalar</h2>
+          <h2>Asosiy atamalar</h2>
           <p className="si-mute">Kartani bosib, ta'rifni avval o'zingiz eslashga harakat qiling — bu <b>faol eslash</b> (retrieval practice) xotirani mustahkamlaydi.</p>
           <div className="si-terms">{lesson.terms.map((t) => <TermCard key={t.term} term={t.term} def={t.def} />)}</div>
           <div className="si-cta">
@@ -165,7 +165,7 @@ export default function LessonPlayer({ lesson }: { lesson: SiLesson }) {
             <>
               <p>Zo'r! Mavzuni o'zlashtirdingiz. {(st.first ?? pct) >= MASTER && (st.attempts ?? 1) <= 1 ? "Birinchi urinishda — ⚡ tezkor o'zlashtirish bonusi!" : "Qiyinchilikni yengdingiz — 💪 qat'iyat bonusi!"}</p>
               <section className="si-fey">
-                <h3>🗣️ Feynman mashqi</h3>
+                <h3>Feynman mashqi</h3>
                 <p className="si-mute">Mavzuni 6-sinfdagi ukangizga tushuntirayotgandek 2–3 gap bilan o'z so'zlaringizda yozing. O'zingiz tushuntira olsangiz — haqiqatan tushungansiz.</p>
                 <textarea value={fey} onChange={(e) => setFey(e.target.value)} maxLength={600} rows={3} placeholder="Masalan: Sun'iy intellekt — bu…" />
                 <button className="btn" disabled={fey.trim().length < 40} onClick={() => patchLesson(lesson.id, (s) => ({ ...s, feynman: fey.trim() }))}>
@@ -204,7 +204,7 @@ export default function LessonPlayer({ lesson }: { lesson: SiLesson }) {
         <>
           <div className="si-note">🔁 <b>Boshqacha tushuntiramiz.</b> Diqqat bilan o'qing — keyin sizga <b>yangi</b> savollar va oldin xato qilgan savollaringiz beriladi.</div>
           <SiBlocks blocks={lesson.remedial} focus={focus} />
-          <h3>🔤 Atamalarni yana bir bor eslang</h3>
+          <h3>Atamalarni yana bir bor eslang</h3>
           <div className="si-terms">{lesson.terms.map((t) => <TermCard key={t.term} term={t.term} def={t.def} />)}</div>
           <div className="si-cta">
             <button className="btn primary big" onClick={() => { patchLesson(lesson.id, (s) => ({ ...s, remedial: true })); startQuiz(round + 1); }}>📝 Qayta tekshirish</button>
@@ -214,7 +214,7 @@ export default function LessonPlayer({ lesson }: { lesson: SiLesson }) {
 
       {phase === "challenge" && (
         <>
-          <h2>🚀 {lesson.challenge.title}</h2>
+          <h2>{lesson.challenge.title}</h2>
           <div className="si-box si-box-example"><Markdownish text={lesson.challenge.md} /></div>
           <p className="si-mute">Topshiriqni bajaring, keyin quyidagi qiyinroq savollarga javob bering. Hammasi to'g'ri bo'lsa — sinov bajarilgan hisoblanadi.</p>
           <SiQuiz

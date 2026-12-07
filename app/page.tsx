@@ -5,8 +5,12 @@ import StageCarousel, { type CarItem } from "@/components/home/StageCarousel";
 import HeroShowcase, { type Special } from "@/components/home/HeroShowcase";
 import { TgMark } from "@/components/TelegramCard";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
-import { everyShortcut } from "@/lib/shortcuts";
 import { trackText } from "@/lib/trackDesc";
+import { goalCards } from "@/lib/server/goals";
+import { GOALS } from "@/lib/goals";
+import GoalPicker from "@/components/home/GoalPicker";
+import Faq from "@/components/home/Faq";
+import Welcome from "@/components/home/Welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -43,10 +47,12 @@ const tryIt = [
   { href: "/ai/lab", ic: I.spark, c: "#8B5CF6", t: "Prompt laboratoriyasi", d: "AI'ga qanday so'rasangiz, shunday javob olasiz. Shuni mashq qilamiz." },
 ];
 
+/** "Qanday o'qiysiz?" — har qanday yo'nalishda bir xil o'qish tartibi */
 const steps = [
-  { t: "Bepul boshlang", d: "Ro'yxatdan o'tmasdan istalgan darsni oching. Yoqsa, davom etasiz." },
-  { t: "Hisob oching", d: "Qayerda to'xtaganingiz eslab qolinadi: telefonda boshlab, kompyuterda davom ettirasiz." },
-  { t: "Chuqurroq o'rganing", d: "Ko'proq amaliyot kerak bo'lsa, ⭐ maxsus kurslarni obuna bilan yoki alohida sotib olib ochasiz." },
+  { t: "Maqsad tanlaysiz", d: "Nimani o'rganmoqchi ekaningizni tanlaysiz — qaysi kursdan boshlashni ko'rsatamiz." },
+  { t: "Qisqa darsni o'qiysiz", d: "Har dars 10–15 daqiqa: oddiy tushuntirish, infografika va misollar o'z tilingizda." },
+  { t: "Mashq va test qilasiz", d: "Bilimni shu yerning o'zida sinaysiz. Tushunmasangiz, AI ustoz tushuntirib beradi." },
+  { t: "Natijangiz saqlanadi", d: "Bepul hisob ochsangiz, qayerda to'xtaganingiz eslab qolinadi — telefonda boshlab, kompyuterda davom etasiz." },
 ];
 
 const faq = [
@@ -69,6 +75,9 @@ export default async function Home() {
   const lessonsTotal = tracks.reduce((n, t) => n + t.lessons.length, 0);
   const paid = tracks.find((t) => t.access === "paid" && t.lessons.length > 0);
   const special: Special = paid ? { title: paid.title, count: paid.lessons.length, summary: short(trackText(paid) ?? "", 60) } : null;
+  const goals = goalCards(tracks);
+  const named = GOALS.filter((g) => goals.some((c) => c.id === g.id)).map((g) => g.short);
+  const fields = named.length > 1 ? `${named.slice(0, -1).join(", ")} va ${named[named.length - 1]}` : named[0] ?? "kompyuter va IT";
   const car: CarItem[] = tracks.map((t) => ({ slug: t.slug, title: t.title, emoji: t.emoji, href: t.href, access: t.access, count: t.lessons.length, summary: short(trackText(t) ?? "") }));
 
   return (
@@ -77,9 +86,9 @@ export default async function Home() {
       <section className="uh-hero">
         <div className="uh-hero-l">
           <h1>Ko&apos;rib tushuning,<br /><span>sinab o&apos;rganing.</span></h1>
-          <p className="uh-lead">Kompyuterni endi o&apos;rganayotgan bo&apos;lsangiz ham, birinchi dasturingizni yozmoqchi bo&apos;lsangiz ham — shu yerda o&apos;z tilingizda, qadamma-qadam o&apos;rganasiz.</p>
+          <p className="uh-lead">UniBilim — o&apos;zbek tilidagi onlayn o&apos;quv platformasi: {fields}. Noldan boshlab, qadamma-qadam — amaliyot va AI ustoz yordamida.</p>
           <div className="uh-cta">
-            <Link href="/yonalish" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
+            <Link href="#maqsad" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
             <Link href="/subscribe" className="btn big uh-cta-sub" title="Obuna: barcha darslar ochiq, AI ustozga ko'proq savol">⚡ Samarali</Link>
             <Link href="/subscribe#maxsus" className="btn big uh-cta-pro" title="Chuqurlashtirilgan maxsus kurslar">💎 Maxsus chuqurlashtirilgan</Link>
           </div>
@@ -99,9 +108,12 @@ export default async function Home() {
       <section className="uh-stats">
         <div><b>{tracks.length || 15}</b><span>yo&apos;nalish</span></div>
         <div><b>{lessonsTotal || "100+"}</b><span>dars</span></div>
-        <div><b>{everyShortcut.length}+</b><span>shortkey</span></div>
-        <div><b>3D</b><span>simulyator</span></div>
+        <div><b>{goals.length}</b><span>soha</span></div>
+        <div><b>24/7</b><span>AI ustoz</span></div>
       </section>
+
+      {/* ============ NIMANI O'RGANMOQCHISIZ — MAQSAD BO'YICHA YO'L ============ */}
+      <GoalPicker goals={goals} />
 
       {/* ============ QAYERDAN BOSHLAYSIZ — 3D KARUSEL ============ */}
       {car.length > 0 && (
@@ -136,7 +148,9 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ============ 3 QADAM ============ */}
+      {/* ============ QANDAY O'QIYSIZ ============ */}
+      <section className="uh-sec uh-how">
+        <div className="uh-head"><div><h2>Qanday o&apos;qiysiz?</h2><p>Qaysi yo&apos;nalishni tanlamang, o&apos;qish tartibi bir xil va oddiy</p></div></div>
       <section className="uh-steps">
         {steps.map((s, i) => (
           <div key={s.t} className="uh-step">
@@ -145,6 +159,7 @@ export default async function Home() {
             <span className="uh-mut">{s.d}</span>
           </div>
         ))}
+      </section>
       </section>
 
       {/* ============ SAVOLLAR ============ */}
@@ -158,21 +173,14 @@ export default async function Home() {
             <a href={BRAND.telegram} target="_blank" rel="noopener noreferrer" className="uh-tg-btn"><TgMark /> Kanalga qo&apos;shilish</a>
           </div>
         </div>
-        <div className="uh-acc">
-          {faq.map((f, i) => (
-            <details key={f.q} open={i === 1}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <Faq items={faq} initial={1} />
       </section>
 
       {/* ============ CTA ============ */}
       <section className="uh-final">
         <div>
           <h2>Birinchi darsni bugun oching</h2>
-          <p>Kuniga 15 daqiqa ham yetarli. 7 yoshda ham, 70 yoshda ham kech emas.</p>
+          <p>Kuniga 15 daqiqa ham yetarli. Yoshingiz qanday bo'lmasin — boshlash uchun hech qachon kech emas.</p>
         </div>
         <Link href="/yonalish" className="uh-final-btn">Bepul boshlash →</Link>
       </section>
@@ -203,6 +211,7 @@ export default async function Home() {
         </div>
         <p className="uh-copy">© {new Date().getFullYear()} {BRAND.name}</p>
       </footer>
+      <Welcome goals={goals} />
     </div>
   );
 }

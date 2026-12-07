@@ -140,6 +140,26 @@ export default function HeroShowcase({ special }: { special: Special }) {
 
   const pick = (n: number) => { if (n !== i) goScene(n); };
 
+  // faol daraja tugmasi har doim ko'rinib tursin: qator o'zi shu tugmaga suriladi (sahifa emas — faqat qator)
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
+  const measure = () => {
+    const el = tabsRef.current;
+    if (el) setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    const el = tabsRef.current;
+    const tab = el?.children[i] as HTMLElement | undefined;
+    if (el && tab) el.scrollTo({ left: Math.max(0, tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2), behavior: reduced.current ? "auto" : "smooth" });
+    const t = setTimeout(measure, 400);
+    return () => clearTimeout(t);
+  }, [i]);
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
   const title = s.title.slice(0, k);
   const wk = Math.max(0, k - T1); // vidjet uchun
   const ak = Math.max(0, k - T3);
@@ -160,7 +180,7 @@ export default function HeroShowcase({ special }: { special: Special }) {
       onMouseEnter={() => (hold.current = true)}
       onMouseLeave={() => (hold.current = false)}
     >
-      <div className="hs-tabs" role="tablist" aria-label="Darajalar namunasi">
+      <div ref={tabsRef} onScroll={measure} className={"hs-tabs" + (edge.l ? " fade-l" : "") + (edge.r ? " fade-r" : "")} role="tablist" aria-label="Darajalar namunasi">
         {list.map((x, n) => (
           <button key={x.key} type="button" role="tab" aria-selected={n === i} className={"hs-tab" + (n === i ? " on" : "")} style={{ ["--tc" as string]: x.color }} onClick={() => pick(n)}>
             {x.label}

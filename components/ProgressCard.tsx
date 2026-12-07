@@ -17,7 +17,7 @@ export default function ProgressCard() {
     <div className="panel">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <div>
-          <h3 style={{ margin: 0 }}>📈 Sizning progressingiz</h3>
+          <h3 style={{ margin: 0 }}>Sizning progressingiz</h3>
           <span style={{ color: "var(--muted)", fontSize: ".9rem" }}>
             {done} / {total} dars ko'rildi · {quizDone} / {quizzes.length} quiz topshirildi
           </span>

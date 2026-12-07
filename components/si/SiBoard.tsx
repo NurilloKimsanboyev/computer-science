@@ -38,7 +38,7 @@ export default function SiBoard({ guest }: { guest: boolean }) {
   const gap = d?.me?.ahead ? Math.max(1, val(k, d.me.ahead) - val(k, d.me.row) + (k === "active" ? 0 : 1)) : 0;
   return (
     <section className="si-board">
-      <h2>🏅 Reytinglar</h2>
+      <h2>Reytinglar</h2>
       <div className="si-tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.k} role="tab" aria-selected={k === t.k} className={k === t.k ? "on" : ""} onClick={() => setK(t.k)}>{t.t}</button>

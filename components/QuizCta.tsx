@@ -7,7 +7,7 @@ export default function QuizCta({ id, extra }: { id: string; extra?: { href: str
   return (
     <div className="panel" style={{ marginTop: 40, display: "flex", gap: 16, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
       <div>
-        <h3 style={{ margin: 0 }}>🎯 Bilimingizni sinang</h3>
+        <h3 style={{ margin: 0 }}>Bilimingizni sinang</h3>
         <span style={{ color: "var(--muted)" }}>
           «{q.title}» bo'yicha {q.questions.length} ta savollik quiz
         </span>

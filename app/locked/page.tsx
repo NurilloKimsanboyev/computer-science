@@ -53,9 +53,9 @@ function Locked() {
         <p>Bu dars yo&apos;q yoki hali e&apos;lon qilinmagan bo&apos;lishi mumkin. Maxsus kurslar obuna bilan ochiladi.</p>
       )}
       <div className="row" style={{ justifyContent: "center" }}>
-        <Link href={`/subscribe${track ? `?track=${track.slug}` : ""}`} className="btn pri">⭐ Obuna / sotib olish</Link>
-        {me === null && <Link href="/login" className="btn">🔑 Kirish</Link>}
-        <Link href="/yonalish" className="btn">🧭 Bepul darslar</Link>
+        <Link href={`/subscribe${track ? `?track=${track.slug}` : ""}`} className="btn pri">Obuna / sotib olish</Link>
+        {me === null && <Link href="/login" className="btn">Kirish</Link>}
+        <Link href="/yonalish" className="btn">Bepul darslar</Link>
       </div>
     </div>
   );

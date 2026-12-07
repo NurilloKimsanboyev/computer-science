@@ -27,14 +27,12 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
   if (me === undefined) return <span style={{ width: 40 }} />;
   if (!me && u?.who === "admin")
     return (
-      <Link href="/dashboard" className="btn pri acct-login">
-        🛠️ <span className="acct-label">Ustoz paneli</span>
+      <Link href="/dashboard" className="btn pri acct-login" aria-label="Ustoz paneli"><svg className="acct-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" /></svg><span className="acct-label">Ustoz paneli</span>
       </Link>
     );
   if (!me)
     return (
-      <Link href="/login" className="btn pri acct-login">
-        🔑 <span className="acct-label">Kirish</span>
+      <Link href="/login" className="btn pri acct-login" aria-label="Kirish"><svg className="acct-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg><span className="acct-label">Kirish</span>
       </Link>
     );
 
@@ -42,8 +40,9 @@ export default function AccountMenu({ me, u }: { me: Me | null | undefined; u: U
   const first = me.name.split(" ")[0];
   return (
     <div className="acct" ref={box}>
-      <button className="btn acct-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        👤 <span className="acct-label">{first}</span> ▾
+      <button className="btn acct-btn" aria-label={`Hisob: ${me.name}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <svg className="acct-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        <span className="acct-label">{first}</span> <span className="acct-car" aria-hidden>▾</span>
       </button>
       {open && (
         <div className="acct-menu">

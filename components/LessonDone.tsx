@@ -68,8 +68,8 @@ export default function LessonDone() {
             <div className="small">{next ? (nextOpen ? "Keyingi dars ochildi." : "Keyingi dars obuna bilan ochiladi.") : "Butun bo'limni tugatdingiz. Barakalla!"}</div>
           </div>
           {next && nextOpen && <Link href={next.href} className="btn pri">{next.title} →</Link>}
-          {next && !nextOpen && <Link href="/subscribe" className="btn pri">💳 Obuna bo'lish</Link>}
-          {!next && <Link href="/learn" className="btn pri">🗺️ Mening yo'lim</Link>}
+          {next && !nextOpen && <Link href="/subscribe" className="btn pri">Obuna bo'lish</Link>}
+          {!next && <Link href="/learn" className="btn pri">Mening yo'lim</Link>}
         </>
       ) : (
         <>

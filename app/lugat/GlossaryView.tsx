@@ -19,9 +19,12 @@ export default function GlossaryView({ items, groups }: { items: Term[]; groups:
   );
   return (
     <div>
-      <div className="row" style={{ gap: 8, margin: "14px 0" }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish: jild, folder, папка…" style={{ flex: 1, minWidth: 220 }} />
-        <select value={g} onChange={(e) => setG(e.target.value)}>
+      <div className="tbar cat-bar" style={{ margin: "14px 0" }}>
+        <label className="cat-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish: jild, folder, папка…" aria-label="Atamalarni qidirish" />
+        </label>
+        <select value={g} onChange={(e) => setG(e.target.value)} data-translit>
           <option value="">Barcha bo&apos;limlar</option>
           {groups.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>

@@ -33,7 +33,7 @@ export default function AssignmentsPage() {
   if (me === null)
     return (
       <div className="panel" style={{ maxWidth: 520 }}>
-        <h2>📝 Topshiriqlar</h2>
+        <h2>Topshiriqlar</h2>
         <p>Topshiriqlarni ko'rish uchun avval tizimga kiring.</p>
         <Link href="/login" className="btn pri">Kirish / Ro'yxatdan o'tish</Link>
       </div>
@@ -41,7 +41,7 @@ export default function AssignmentsPage() {
   if (!me.approved)
     return (
       <div className="panel" style={{ maxWidth: 560 }}>
-        <h2>⏳ Tasdiqlash kutilmoqda</h2>
+        <h2>Tasdiqlash kutilmoqda</h2>
         <p>
           <b>{me.name}</b>, ro'yxatdan o'tdingiz. Ustoz hisobingizni tasdiqlagach topshiriqlar shu yerda ko'rinadi. Ustozga yozib, ismingiz ({me.name}) va raqamingiz bilan
           tasdiqlashni so'rashingiz mumkin.
@@ -55,7 +55,7 @@ export default function AssignmentsPage() {
 
   return (
     <div>
-      <h1>📝 Topshiriqlar</h1>
+      <h1>Topshiriqlar</h1>
       <p style={{ color: "var(--muted)" }}>
         {me.name} · {me.group?.name ?? "Guruhsiz"}
         {items && items.length > 0 && ` · ${sent} / ${items.length} topshirildi · ${graded} ta baholandi`}

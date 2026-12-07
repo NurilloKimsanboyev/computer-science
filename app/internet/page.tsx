@@ -8,7 +8,7 @@ export default function InternetIndex() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Internet</div>
-      <h1>🌐 Internet asoslari</h1>
+      <h1>Internet asoslari</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Internet qanday ishlashi, brauzer, elektron pochta, Wi-Fi va bulutli xizmatlar — animatsiyali infografikalar bilan.
       </p>

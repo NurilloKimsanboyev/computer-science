@@ -14,7 +14,7 @@ export default async function ShortcutsPage() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Shortkeylar</div>
-      <h1>⌨️ Tezkor tugmalar (shortkeylar)</h1>
+      <h1>Tezkor tugmalar (shortkeylar)</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Sichqonchasiz ishlash — tezlikning asosi. Har bir kombinatsiya izohi bilan berilgan. Kartani bosing — tugmalar qaysi tartibda bosilishini ko'rasiz. «Klaviaturada sinab ko'rish» rejimida haqiqiy klaviaturada bosib, o'zingizni tekshiring.
       </p>

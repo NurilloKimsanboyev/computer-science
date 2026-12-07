@@ -137,7 +137,7 @@ export default function TraceView({ code, data, onClose }: { code: string; data:
         <b>👣 Qadamba-qadam</b>
         <span className="small">Sariq ➜ — navbatdagi qator, yashil — hozirgina bajarilgan qator</span>
         <span style={{ flex: 1 }} />
-        <button type="button" className="btn" onClick={onClose}>✕ Yopish</button>
+        <button type="button" className="btn" onClick={onClose}>Yopish</button>
       </div>
 
       <div className="tr-grid">

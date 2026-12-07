@@ -13,7 +13,7 @@ export default function HardwareIndex() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kompyuter qismlari</div>
-      <h1>🖥️ Kompyuter qanday tuzilgan?</h1>
+      <h1>Kompyuter qanday tuzilgan?</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Kompyuter bir-biri bilan ishlaydigan qismlardan iborat. Quyidagi sxemada ma'lumot qanday oqishini ko'ring, so'ng har bir qismni alohida o'rganing.
       </p>
@@ -23,7 +23,7 @@ export default function HardwareIndex() {
       <h2>Sxema: ma&apos;lumot va quvvat qanday oqadi</h2>
       <Reveal><DataFlow /></Reveal>
 
-      <h2>🔍 Kompyuter ichida — real rasmlarda</h2>
+      <h2>Kompyuter ichida — real rasmlarda</h2>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Haqiqiy kompyuter fotosuratida raqamli nuqtalar ustiga olib boring: qism nomi, vazifasi va asosiy xususiyatlari chiqadi. Boshqa yorliqlarda — qismlarga ajratilgan ko'rinish va orqa paneldagi portlar.
       </p>

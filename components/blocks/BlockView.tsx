@@ -87,7 +87,7 @@ export default function BlockView({ blocks, storeKey }: { blocks: (Block | Widge
           case "task":
             return (
               <div key={i} className="panel task">
-                <h3 style={{ marginTop: 0 }}>✍️ Mustaqil mashq</h3>
+                <h3 style={{ marginTop: 0 }}>Mustaqil mashq</h3>
                 <Markdownish text={b.md} />
               </div>
             );

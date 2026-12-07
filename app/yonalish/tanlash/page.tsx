@@ -10,7 +10,7 @@ export default async function Page() {
   return (
     <div>
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / Tanlash</div>
-      <h1>🤔 Menga qaysi yo&apos;nalish mos?</h1>
+      <h1>Menga qaysi yo&apos;nalish mos?</h1>
       <p style={{ color: "var(--muted)" }}>4 ta oddiy savol. Javoblaringizga qarab, nimadan boshlash kerakligini aytib beramiz.</p>
       <Advisor items={items} />
     </div>
