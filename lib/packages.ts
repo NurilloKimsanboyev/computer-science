@@ -37,7 +37,8 @@ export const packages: Package[] = [
       "Kompyuter qismlari va ularning vazifasini tushunadi",
       "Windows, fayl va jildlar bilan erkin ishlaydi, shortkeylardan foydalanadi",
       "Word'da hujjat, Excel'da formulali jadval, PowerPoint'da taqdimot tayyorlaydi",
-      "Internet, elektron pochta va bulutdan xavfsiz foydalanadi; ko'r-ko'rona yozishni boshlaydi",
+      "Internet, elektron pochta va bulutdan xavfsiz foydalanadi",
+      "Klaviaturaga qaramasdan va tezroq yozishni o'rganadi",
     ],
     plans: {
       24: [
