@@ -97,7 +97,7 @@ export type PayInfo = { id: string; kind: string; months: number; amount: number
 export type WhoInfo = { name: string; phone: string; tg_username?: string | null };
 
 export const payLabel = (p: { kind: string; months: number }, trackTitle?: string | null) =>
-  p.kind === "track" ? `⭐ Kurs: ${trackTitle ?? "—"}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : `⚡ Obuna · ${p.months} oy`;
+  p.kind === "track" ? `⭐ Kurs: ${trackTitle ?? "—"}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : /^speak\d+$/.test(p.kind) ? `🎤 Speaking · kuniga ${p.kind.slice(5)} ta · ${p.months} oy` : `⚡ Obuna · ${p.months} oy`;
 
 async function sendAll(list: string[], via: "admin" | "acct", text: string, withButton: boolean) {
   const origin = siteOrigin();

@@ -3617,3 +3617,18 @@ a.card:hover .emoji { animation: none; }
 .st-tip { bottom: auto; top: 0; }
 .st-col.edge-l .st-tip { left: 0; transform: none; }
 .st-col.edge-r .st-tip { left: auto; right: 0; transform: none; }
+
+/* Obuna: Speaking simulyatori tariflari */
+.spk-plans { margin: 28px 0 8px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.spk-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.spk-head h2 { margin: 0 0 4px; }
+.spk-head p { margin: 0; max-width: 640px; }
+.spk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.spk-plan { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+.spk-plan:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); }
+.spk-plan.on { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 6%, var(--panel)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 15%, transparent); }
+.spk-plan .plan-badge { position: absolute; top: -10px; right: 12px; }
+.spk-n { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.spk-l { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
+.spk-p { font-weight: 700; font-size: 1.05rem; }
+.spk-p small { font-weight: 400; color: var(--muted); }

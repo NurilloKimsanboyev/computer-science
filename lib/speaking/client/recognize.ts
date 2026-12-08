@@ -16,6 +16,61 @@ const Ctor = (): (new () => SR) | null => {
 
 export const asrSupported = () => !!Ctor();
 
+/**
+ * Ilovalar ichidagi brauzerlar (Telegram, Instagram, Facebook…): ularda nutqni matnga o'girish ishlamaydi,
+ * hatto SpeechRecognition obyekti mavjud bo'lsa ham.
+ */
+export function inAppBrowser(): { app: string; android: boolean; ios: boolean } | null {
+  if (typeof window === "undefined") return null;
+  const ua = navigator.userAgent || "";
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const w = window as unknown as Record<string, unknown>;
+  let app = "";
+  if ("TelegramWebviewProxy" in w || "TelegramWebviewProxyProto" in w || /Telegram/i.test(ua)) app = "Telegram";
+  else if (/Instagram/i.test(ua)) app = "Instagram";
+  else if (/FBAN|FBAV|FB_IAB/i.test(ua)) app = "Facebook";
+  else if (/Line\//i.test(ua)) app = "Line";
+  else if (android && /; wv\)/.test(ua)) app = "ilova";
+  else if (ios && !/Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua)) app = "ilova";
+  return app ? { app, android, ios } : null;
+}
+
+/**
+ * Nutqni tanib olish haqiqatda ishlayaptimi — qisqa sinov (imtihon boshlanishidan oldin, urinish sarflanmasidan).
+ * "ok" — ishga tushdi; "no" — brauzer rad etdi; "unknown" — aniq emas (davom etamiz).
+ */
+export function probeAsr(lang = "en-GB", ms = 1600): Promise<"ok" | "no" | "unknown"> {
+  const C = Ctor();
+  if (!C) return Promise.resolve("no");
+  return new Promise((res) => {
+    let done = false;
+    const finish = (v: "ok" | "no" | "unknown") => {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      try { sr.abort(); } catch { /* */ }
+      res(v);
+    };
+    const sr = new C() as SR & { onstart?: (() => void) | null; onaudiostart?: (() => void) | null };
+    sr.lang = lang;
+    sr.continuous = true;
+    sr.interimResults = true;
+    let started = false;
+    sr.onstart = () => { started = true; };
+    sr.onaudiostart = () => { started = true; };
+    sr.onerror = (e: any) => {
+      const c = String(e?.error || "");
+      // "no-speech" / "aborted" — xizmat ishlayapti, shunchaki gapirilmadi
+      finish(c === "no-speech" || c === "aborted" ? "ok" : "no");
+    };
+    sr.onresult = () => finish("ok");
+    sr.onend = () => finish(started ? "ok" : "no");
+    const t = setTimeout(() => finish(started ? "ok" : "unknown"), ms);
+    try { sr.start(); } catch { finish("no"); }
+  });
+}
+
 export type AsrResult = { text: string; confidence: number; words: number };
 
 export class Recognizer {

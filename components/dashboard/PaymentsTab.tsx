@@ -69,7 +69,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
                 <tr key={p.id}>
                   <td>{fmtDate(p.created_at)}</td>
                   <td><b>{s?.name ?? "o'chirilgan"}</b><div className="small">{s ? formatPhone(s.phone) : ""}{s?.paid_until ? ` · hozir: ${fmtDate(s.paid_until)} gacha` : ""}</div></td>
-                  <td>{p.kind === "track" ? `⭐ ${trackTitle(p.track_id)}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : `Obuna · ${p.months} oy`}<div className="small">{fmtSum(p.amount)}</div></td>
+                  <td>{p.kind === "track" ? `⭐ ${trackTitle(p.track_id)}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : /^speak\d+$/.test(p.kind ?? "") ? `🎤 Speaking · kuniga ${p.kind!.slice(5)} ta · ${p.months} oy` : `Obuna · ${p.months} oy`}<div className="small">{fmtSum(p.amount)}</div></td>
                   <td style={{ maxWidth: 280, whiteSpace: "pre-wrap" }}>{p.note}</td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {p.status === "pending" ? (

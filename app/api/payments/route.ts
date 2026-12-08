@@ -4,7 +4,7 @@ import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
 import { accessIndex } from "@/lib/server/tracks";
 import { notifyNewPayment } from "@/lib/server/notify";
-import { isPaid } from "@/lib/plans";
+import { isPaid, speakDailyOf, speakKind } from "@/lib/plans";
 
 /** Bir kunda (Toshkent vaqti) nechta to'lov xabari yuborish mumkin */
 const DAILY_LIMIT = 2;
@@ -29,7 +29,8 @@ const tgLink = (contact: string) => {
 
 const pub = (p: Record<string, any>, titles: Map<string, string>) => ({
   id: p.id,
-  kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : "sub",
+  kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : speakDailyOf(p.kind) ? "speak" : "sub",
+  daily: speakDailyOf(p.kind) || null,
   track_id: p.track_id ?? null,
   track_title: p.track_id ? titles.get(String(p.track_id)) ?? "Kurs" : null,
   months: p.months,
@@ -58,6 +59,8 @@ export async function GET() {
       items: rows.map((r) => pub(r, titles)),
       paid_until: s.paid_until ?? null,
       pro_until: (s as any).pro_until ?? null,
+      speak_until: (s as any).speak_until ?? null,
+      speak_daily: (s as any).speak_daily ?? null,
       // jonli dars havolasi faqat faol Maxsus obunachiga
       live: pro ? { link: st.pro_live_link, schedule: st.pro_schedule } : null,
     });
@@ -104,6 +107,15 @@ export async function POST(req: Request) {
       if (![1, 3, 6].includes(months)) return fail("Muddatni tanlang.");
       if (!st.pro_enabled || st.pro_price <= 0) return fail("Maxsus tarif hozircha sotuvda emas.");
       const row = await store.insert("payments", { student_id: s.id, kind: "pro", track_id: null, months, amount: st.pro_price * months, note, status: "pending", admin_note: "", decided_at: null });
+      await notifyNewPayment(row as any, s as any);
+      return ok({ payment: pub(row, titles) });
+    }
+    if (b?.kind === "speak") {
+      const months = Math.round(Number(b?.months));
+      if (![1, 3].includes(months)) return fail("Muddatni tanlang.");
+      const plan = st.speak_plans.find((x) => x.daily === Math.round(Number(b?.daily)));
+      if (!st.speak_enabled || !plan) return fail("Bu Speaking tarifi hozircha sotuvda emas.");
+      const row = await store.insert("payments", { student_id: s.id, kind: speakKind(plan.daily), track_id: null, months, amount: plan.price * months, note, status: "pending", admin_note: "", decided_at: null });
       await notifyNewPayment(row as any, s as any);
       return ok({ payment: pub(row, titles) });
     }

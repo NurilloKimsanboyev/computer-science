@@ -10,7 +10,7 @@ export async function GET() {
     const v = await viewer();
     if (!v) throw new HttpError(401, "Tizimga kiring.");
     const exams = await listExams(v, 50);
-    const today = v.kind === "student" ? { used: await usedToday(v.id), limit: v.limit, tier: v.tier, tierLabel: TIER_LABEL[v.tier] } : { used: 0, limit: 0, tier: "staff", tierLabel: "Ustoz" };
+    const today = v.kind === "student" ? { used: await usedToday(v.id), limit: v.limit, tier: v.tier, tierLabel: v.speakPlan ? `Speaking · kuniga ${v.speakPlan}` : TIER_LABEL[v.tier] } : { used: 0, limit: 0, tier: "staff", tierLabel: "Ustoz" };
     return json({ exams, today, staff: v.kind === "staff" });
   } catch (e) {
     return handle(e);

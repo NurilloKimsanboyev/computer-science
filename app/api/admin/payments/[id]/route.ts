@@ -1,5 +1,5 @@
 import { getStore } from "@/lib/server/store";
-import { extend } from "@/lib/plans";
+import { extend, speakDailyOf } from "@/lib/plans";
 import { ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { notifyDecision } from "@/lib/server/notify";
 
@@ -30,6 +30,15 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         return ok({ payment: row });
       }
       const days = 30 * Number(p.months || 1);
+      // Speaking simulyatori obunasi: faqat speak_until va kunlik limit
+      const daily = speakDailyOf(p.kind);
+      if (daily) {
+        const speak_until = extend(s.speak_until as string | null, days);
+        await store.update("students", { id: s.id }, { speak_until, speak_daily: daily });
+        const [row] = await store.update("payments", { id }, { status: "approved", admin_note: note, decided_at: now });
+        await notifyDecision(row as any, s as any, null, speak_until);
+        return ok({ payment: row, speak_until });
+      }
       const paid_until = extend(s.paid_until, days);
       // Maxsus tarif: oddiy obuna imkoniyatlari + Maxsus (pro_until) muddati
       const patch: Record<string, string> = { paid_until };

@@ -74,16 +74,31 @@ function Assessment({ a }: { a: AnswerAssessment }) {
   return (
     <>
       {a.transcript && <blockquote className="transcript" data-no-translit>{a.transcript}</blockquote>}
+      {a.metrics && (
+        <div className="metrics" data-no-translit>
+          <span><b>{a.metrics.words}</b> so‘z</span>
+          <span><b>{a.metrics.seconds}</b> s</span>
+          <span><b>{a.metrics.wpm}</b> so‘z/daq.</span>
+          <span>hajm <b>{Math.round(a.metrics.coverage * 100)}%</b></span>
+          <span>bog‘lovchilar <b>{a.metrics.linkers}</b></span>
+          <span>murakkab tuzilmalar <b>{a.metrics.complex}</b></span>
+        </div>
+      )}
       {Object.keys(a.scores).length > 0 && (
-        <div className="crit">
-          {Object.entries(a.scores).map(([k, v]) => (
-            <div key={k}>
-              <span>{CRITERIA[k as CriterionKey]?.name ?? k}</span>
-              <b>{v} / 5</b>
+        <div className="crit-list">
+          {(Object.keys(CRITERIA) as CriterionKey[]).filter((k) => a.scores[k] !== undefined).map((k) => (
+            <div key={k} className="crit-row">
+              <div className="crit-h">
+                <span>{CRITERIA[k].name}</span>
+                <b>{a.scores[k]} / 5</b>
+              </div>
+              <div className="crit-bar"><i style={{ width: `${((a.scores[k] ?? 0) / 5) * 100}%` }} /></div>
+              {a.reasons?.[k] && <p className="crit-why">{a.reasons[k]}</p>}
             </div>
           ))}
         </div>
       )}
+      {a.caps?.length ? <p className="note">ℹ️ {a.caps.join(" ")}</p> : null}
       {a.comment && (
         <p>
           {a.level && <span className="lvl-tag">{a.level}</span>} {a.comment}

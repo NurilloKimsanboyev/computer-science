@@ -19,6 +19,21 @@ export type Settings = {
   pro_price: number; // Maxsus tarif: bir oy narxi, so'm
   pro_schedule: string; // jonli darslar jadvali (hammaga ko'rinadi)
   pro_live_link: string; // jonli dars havolasi (Telegram guruh / Zoom) — faqat Maxsus obunachilarga
+  speak_enabled: boolean; // Speaking simulyatori alohida obunasi sotuvda
+  speak_plans: SpeakPlan[]; // kuniga nechta imtihon va 30 kunlik narx
+};
+
+/** Speaking simulyatorining alohida oylik obunasi: kuniga N ta imtihon (AI baholash bilan) */
+export type SpeakPlan = { daily: number; price: number };
+export const DEFAULT_SPEAK_PLANS: SpeakPlan[] = [
+  { daily: 3, price: 25000 },
+  { daily: 5, price: 35000 },
+  { daily: 9, price: 49000 },
+];
+export const speakKind = (daily: number) => `speak${daily}`;
+export const speakDailyOf = (kind: unknown) => {
+  const m = /^speak(\d{1,2})$/.exec(String(kind ?? ""));
+  return m ? Number(m[1]) : 0;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -39,6 +54,8 @@ export const DEFAULT_SETTINGS: Settings = {
   pro_price: 299000,
   pro_schedule: "", // faqat administrator o'zi yozsa ko'rinadi
   pro_live_link: "",
+  speak_enabled: true,
+  speak_plans: DEFAULT_SPEAK_PLANS,
 };
 
 export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
@@ -77,6 +94,17 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
     pro_live_link: (() => {
       const v = str(r.pro_live_link, base.pro_live_link ?? "", 300);
       return v === "" || /^https:\/\//.test(v) ? v : base.pro_live_link ?? "";
+    })(),
+    speak_enabled: typeof r.speak_enabled === "boolean" ? r.speak_enabled : base.speak_enabled ?? true,
+    speak_plans: (() => {
+      const raw = Array.isArray(r.speak_plans) ? r.speak_plans : base.speak_plans ?? DEFAULT_SPEAK_PLANS;
+      const seen = new Set<number>();
+      const out = raw
+        .map((x: any) => ({ daily: int(x?.daily, 0, 0, 50), price: int(x?.price, 0, 0, 100_000_000) }))
+        .filter((x: SpeakPlan) => x.daily > 0 && x.price > 0 && !seen.has(x.daily) && (seen.add(x.daily), true))
+        .sort((a: SpeakPlan, b: SpeakPlan) => a.daily - b.daily)
+        .slice(0, 6);
+      return out.length ? out : DEFAULT_SPEAK_PLANS;
     })(),
   };
 }

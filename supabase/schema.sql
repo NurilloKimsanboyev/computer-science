@@ -389,3 +389,7 @@ create table if not exists visits (
 create index if not exists visits_day on visits (day, first_at);
 create index if not exists visits_student on visits (student_id) where student_id is not null;
 alter table visits enable row level security;
+
+-- ============ v16: Speaking simulyatorining alohida oylik obunasi ============
+alter table students add column if not exists speak_until timestamptz;  -- obuna tugash vaqti
+alter table students add column if not exists speak_daily integer;      -- kuniga nechta imtihon (3 / 5 / 9)

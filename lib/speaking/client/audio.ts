@@ -31,6 +31,33 @@ export class Mic {
     this.mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
   }
 
+  /** Mikrofonni to'liq bo'shatadi (qo'ng'iroqdan keyin qayta ulash uchun) */
+  release() {
+    try {
+      if (this.rec && this.rec.state !== "inactive") this.rec.stop();
+    } catch {
+      /* e'tiborsiz */
+    }
+    this.rec = null;
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = null;
+    this.analyser = null;
+    this.dest = null;
+  }
+
+  /** Mikrofon uzilsa (qo'ng'iroq, quloqchin chiqarildi) chaqiriladi; obunani bekor qilish funksiyasini qaytaradi */
+  onLost(fn: () => void): () => void {
+    const tracks = this.stream?.getAudioTracks() ?? [];
+    tracks.forEach((t) => {
+      t.addEventListener("ended", fn);
+      t.addEventListener("mute", fn);
+    });
+    return () => tracks.forEach((t) => {
+      t.removeEventListener("ended", fn);
+      t.removeEventListener("mute", fn);
+    });
+  }
+
   /** 0..1 */
   level(buf: Uint8Array<ArrayBuffer>): number {
     if (!this.analyser) return 0;

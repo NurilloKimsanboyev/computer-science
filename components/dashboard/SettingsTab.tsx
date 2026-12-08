@@ -111,6 +111,24 @@ export default function SettingsTab({ data }: { data: Overview }) {
         </label>
       </div>
 
+      <h3 style={{ marginTop: 24 }}>🎤 Speaking simulyatori obunasi</h3>
+      <p className="small" style={{ marginTop: 0 }}>Faqat Speaking uchun alohida 30 kunlik obuna. Har tarif — kuniga nechta imtihon va narxi. Obuna/Maxsus limiti bilan solishtirilib, kattasi amal qiladi.</p>
+      <div className="row" style={{ alignItems: "flex-end", gap: 10 }}>
+        {(s.speak_plans ?? []).map((p, i) => (
+          <div key={i} className="field" style={{ width: 190 }}>
+            <label>{i + 1}-tarif: kuniga / narx</label>
+            <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+              <input type="number" min={1} max={50} style={{ width: 64, minWidth: 0 }} value={p.daily} onChange={(e) => set("speak_plans", s.speak_plans.map((x, j) => (j === i ? { ...x, daily: Number(e.target.value) } : x)))} />
+              <input type="number" min={0} style={{ minWidth: 0 }} value={p.price} onChange={(e) => set("speak_plans", s.speak_plans.map((x, j) => (j === i ? { ...x, price: Number(e.target.value) } : x)))} />
+            </div>
+            <span className="hint">{p.daily} ta · {fmtSum(p.price)}</span>
+          </div>
+        ))}
+        <label className="row" style={{ gap: 6, marginBottom: 26 }}>
+          <input type="checkbox" checked={s.speak_enabled} onChange={(e) => set("speak_enabled", e.target.checked)} /> Sotuvda
+        </label>
+      </div>
+
       <h3 style={{ marginTop: 24 }}>📣 To&apos;lov xabarlari (Telegram)</h3>
       <NotifyCard />
 

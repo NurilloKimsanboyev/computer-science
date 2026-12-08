@@ -9,6 +9,7 @@ import { gradeExam } from "./grade";
 import { deliverExam, speakingTgEnabled } from "./tg";
 import { deleteAudio } from "./files";
 import { TIER_LABEL, type TierId } from "@/lib/aiTiers";
+import { isPaid } from "@/lib/plans";
 import { PART_NAMES, type Exam, type ExamItem, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
 
 export class HttpError extends Error {
@@ -23,7 +24,7 @@ const MODES: Mode[] = ["full", ...PARTS];
 
 export type Viewer =
   | { kind: "staff"; id: string; name: string }
-  | { kind: "student"; id: string; name: string; tier: TierId; limit: number; tgId: string | null; row: StudentRow };
+  | { kind: "student"; id: string; name: string; tier: TierId; limit: number; speakPlan: number; tgId: string | null; row: StudentRow };
 
 /**
  * Kim kirgan: o'quvchi (rejimi va kunlik limiti bilan) yoki ustoz/administrator.
@@ -39,7 +40,10 @@ export async function viewer(prefer: "student" | "staff" = "staff"): Promise<Vie
   if (!s.approved) throw new HttpError(403, s.plan === "self" ? "Kirishingiz to'xtatilgan. Administratorga murojaat qiling." : "Hisobingizni ustoz hali tasdiqlamagan.");
   const st = await getSettings();
   const tier = await tierFor(s);
-  return { kind: "student", id: s.id, name: s.name, tier, limit: st.ai_tiers[tier].exams, tgId: s.tg_id ? String(s.tg_id) : null, row: s };
+  // Speaking simulyatorining alohida obunasi: tarifdagi limitdan kattasi amal qiladi
+  const speak = isPaid(s.speak_until as string | null) ? Math.max(0, Number(s.speak_daily) || 0) : 0;
+  const base = st.ai_tiers[tier].exams;
+  return { kind: "student", id: s.id, name: s.name, tier, limit: Math.max(base, speak), speakPlan: speak > base ? speak : 0, tgId: s.tg_id ? String(s.tg_id) : null, row: s };
 }
 
 export const canSee = (v: Viewer, e: Exam) => v.kind === "staff" || e.userId === v.id;
@@ -66,7 +70,7 @@ export async function startExam(v: Viewer, mode: string, candidate: string): Pro
     if (used >= v.limit) {
       throw new HttpError(429, v.limit === 0
         ? `${TIER_LABEL[v.tier]} rejimida Speaking imtihoni yopiq.`
-        : `Bugungi limit tugadi: ${TIER_LABEL[v.tier]} rejimida kuniga ${v.limit} ta imtihon.${v.tier === "free" ? " Obuna bo'lsangiz ko'proq topshirasiz." : ""} Ertaga qayta urinib ko'ring.`);
+        : `Bugungi limit tugadi: kuniga ${v.limit} ta imtihon (${v.speakPlan ? "Speaking obunasi" : TIER_LABEL[v.tier]}). ${v.speakPlan ? "" : "Speaking obunasi bilan kunlik limitni oshirish mumkin. "}Ertaga qayta urinib ko'ring.`);
     }
   }
   const e: Exam = {

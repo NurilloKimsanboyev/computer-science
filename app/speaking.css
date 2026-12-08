@@ -214,3 +214,84 @@ body.in-exam .wrap>header{display:none}
 .mls .card{display:flex;flex-direction:column}
 .mls .card.answer,.mls .card.stack{display:flex}
 .mls .card:empty{display:none}
+
+/* Mezonlar bo'yicha asoslar */
+.mls .metrics{display:flex;flex-wrap:wrap;gap:6px}
+.mls .metrics span{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:99px;padding:3px 10px}
+.mls .metrics b{color:var(--ink,inherit);font-variant-numeric:tabular-nums}
+.mls .crit-list{display:grid;gap:10px}
+.mls .crit-row{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.mls .crit-h{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.mls .crit-h b{font:700 14px var(--f-mono)}
+.mls .crit-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.mls .crit-bar i{display:block;height:100%;background:var(--accent)}
+.mls .crit-why{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+
+/* Speaking bosh sahifasi: tariflar */
+.mls .sp-plans{margin-top:18px}
+.mls .sp-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.mls .sp-plan{display:flex;flex-direction:column;gap:2px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .2s}
+.mls .sp-plan:hover,.mls .sp-plan.pop{border-color:var(--accent)}
+.mls .sp-plan b{font:700 28px/1 var(--f-mono)}
+.mls .sp-plan span,.mls .sp-plan small{font-size:12px;color:var(--muted)}
+.mls .sp-plan strong{margin-top:8px;font-size:16px}
+
+/* ===== Uzilishlar: pauza, davom ettirish, tayyorgarlik maslahatlari ===== */
+.mls .pause-card{text-align:center;align-items:center;max-width:520px;margin:24px auto}
+.mls .pause-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.mls .pause-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border-radius:12px;background:var(--surface-2)}
+.mls .pause-stat b{font-size:26px}
+.mls .pause-stat span{font-size:12px;color:var(--muted)}
+.mls .pause-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mls .resume-card{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-color:color-mix(in srgb,var(--warn) 50%,var(--line));background:color-mix(in srgb,var(--warn) 6%,var(--surface))}
+.mls .resume-card p{margin:4px 0 0}
+.mls .resume-card .pause-actions{justify-content:flex-start}
+.mls .prep-tips{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.mls .prep-tips li{padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+.mls .prep-tips li.warn{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.mls .times-card summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.mls .times-card summary::-webkit-details-marker{display:none}
+.mls .times-card summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.mls .times-card[open] summary::after{transform:rotate(-135deg)}
+.mls .exam-warn{padding:8px 14px;background:color-mix(in srgb,var(--warn) 18%,var(--surface));font-size:13px;text-align:center;border-bottom:1px solid var(--line)}
+
+/* ===== Telefon: minimal imtihon ekrani ===== */
+.mls #exam{height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:640px){
+  .mls .wrap{padding-left:12px;padding-right:12px}
+  .mls .card{padding:16px;border-radius:14px}
+  .mls .row>input,.mls .row>select{flex:1 1 100%;min-width:0}
+  .mls .row>button{flex:1 1 auto}
+  .mls #start{flex:1 1 100%;min-height:48px;font-size:16px}
+  .mls .exam-top{padding:8px 12px 8px}
+  .mls .map{gap:6px}
+  .mls .mgrp{gap:5px}
+  .mls .mgrp .ml{font-size:10px;letter-spacing:.02em}
+  .mls .mgrp:not(.cur) .ml{opacity:.7}
+  .mls .seg{height:5px}
+  .mls .exam-main{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;padding:14px 14px 18px}
+  .mls .exam-timer{order:-1}
+  .mls .ring{width:128px;height:128px}
+  .mls .ring .t{gap:2px}
+  .mls .ring .t b{font-size:32px}
+  .mls .phase{font-size:10px;letter-spacing:.1em}
+  .mls .exam-part{font-size:28px;margin-top:8vh}
+  .mls .exam-stage{gap:12px}
+  .mls .question{font-size:20px;line-height:1.4}
+  .mls .topic{font-size:19px}
+  .mls .qlist{font-size:16px;gap:6px;padding-left:22px}
+  .mls .pics{grid-template-columns:1fr 1fr;gap:8px}
+  .mls .pics.one{grid-template-columns:minmax(0,1fr)}
+  .mls .photo,.mls .pic{aspect-ratio:4/3;border-radius:10px}
+  .mls .pics.one .photo,.mls .pics.one .pic{aspect-ratio:16/10}
+  .mls .pic .cap{font-size:11px;padding:4px 7px}
+  .mls .side{padding:10px 12px;font-size:14px}
+  .mls .exam-bottom{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .mls .lvl{height:22px}
+  .mls .pause-card{margin:12px auto}
+  .mls .pause-actions button{flex:1 1 100%;min-height:46px}
+}
+.mls .inapp-card{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--surface));gap:10px}
+.mls .inapp-card p{margin:0}
+.mls .inapp-card .btn{align-self:flex-start}
+.mls .inapp-steps{margin:0;padding-left:20px;font-size:14px;display:grid;gap:4px}

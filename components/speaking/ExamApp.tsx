@@ -7,7 +7,7 @@ import { api, fmt, store, when, withRetry } from "@/lib/speaking/client/util";
 import { Mic, micError } from "@/lib/speaking/client/audio";
 import { toMp3 } from "@/lib/speaking/client/mp3";
 import { initSpeech, primeSpeech, say, testSpeech } from "@/lib/speaking/client/speech";
-import { asrSupported, Recognizer, type AsrResult } from "@/lib/speaking/client/recognize";
+import { asrSupported, inAppBrowser, probeAsr, Recognizer, type AsrResult } from "@/lib/speaking/client/recognize";
 import { buildSteps, DEFAULT_TIMES, INSTRUCTIONS, type Step, type Times } from "@/lib/speaking/client/steps";
 import { POINTS, TOTAL_MAX } from "@/lib/speaking/rubric";
 import { MODE_NAMES, PART_NAMES, type Bank, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
@@ -34,7 +34,19 @@ async function uploadAnswer(examId: string, file: Blob, name: string): Promise<s
 
 type Ring = { cls: string; label: string; left: number; total: number };
 type Rec = { blob: Blob; seconds: number; asr?: AsrResult } | null;
-type Saving = { stage: "convert" | "upload" | "finish"; done: number; total: number; error?: string };
+/** Serverga yuklangan javob (sahifa yopilsa ham localStorage'da saqlanadi) */
+type Row = { url: string | null; type?: string; size?: number; seconds?: number; transcript?: string; confidence?: number; words?: number };
+type Sess = { examId: string; mode: Mode; steps: Step[]; rows: (Row | null)[]; blobs: Map<number, Rec>; chain: Promise<void>; next: number };
+type Stored = { v: 1; examId: string; mode: Mode; steps: Step[]; rows: (Row | null)[]; next: number; at: number };
+type Saving = { done: number; total: number; error?: string };
+type Battery = { level: number; charging: boolean };
+
+const RESUME_KEY = "mls_resume";
+const RESUME_TTL = 12 * 3600_000;
+const firstGap = (rows: (Row | null)[], n: number) => {
+  for (let i = 0; i < n; i++) if (!rows[i]) return i;
+  return n;
+};
 
 const CIRC = 326.73;
 const LVL_N = 40;
@@ -94,7 +106,11 @@ function StepContent({ step }: { step: Step }) {
 
 export default function ExamApp({ viewer, today, pastExams }: Props) {
   const router = useRouter();
-  const [phase, setPhase] = useState<"setup" | "exam" | "saving">("setup");
+  const [phase, setPhase] = useState<"setup" | "exam" | "paused" | "saving">("setup");
+  const [paused, setPaused] = useState<{ reason: string; done: number; total: number; err?: string } | null>(null);
+  const [offer, setOffer] = useState<{ examId: string; done: number; total: number; mode: Mode } | null>(null);
+  const [batt, setBatt] = useState<Battery | null>(null);
+  const [touch, setTouch] = useState(false);
   const [candidate, setCandidate] = useState(viewer.admin ? "" : viewer.name);
   const [mode, setMode] = useState<Mode>("full");
   const [tts, setTts] = useState(true);
@@ -114,6 +130,8 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
   const mic = useRef(new Mic());
   const asr = useRef(new Recognizer());
   const [asrOk, setAsrOk] = useState(true);
+  const [inApp, setInApp] = useState<ReturnType<typeof inAppBrowser>>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const abort = useRef<{ aborted: boolean; hooks: (() => void)[] }>({ aborted: false, hooks: [] });
   const inExam = useRef(false);
   const lvlRef = useRef<HTMLDivElement>(null);
@@ -121,14 +139,50 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
   const recClockRef = useRef<HTMLElement>(null);
   const recTotal = useRef(0);
   const raf = useRef(0);
-  const pending = useRef<{ examId: string; steps: Step[]; recs: Rec[]; files: (Blob | null)[]; urls: (string | null)[] } | null>(null);
+  const sess = useRef<Sess | null>(null);
+  const interrupted = useRef<string | null>(null);
 
   const limitReached = !viewer.admin && today.limit > 0 && today.used >= today.limit;
 
   /* ---------- settings from this device ---------- */
+  /* ---------- tugallanmagan imtihon (qo'ng'iroq, zaryad tugashi, sahifa yopilishi) ---------- */
+  useEffect(() => {
+    setTouch(window.matchMedia?.("(pointer: coarse)").matches ?? false);
+    const st = store.get<Stored | null>(RESUME_KEY, null);
+    if (!st || st.v !== 1 || Date.now() - st.at > RESUME_TTL || !Array.isArray(st.steps)) {
+      if (st) store.del(RESUME_KEY);
+      return;
+    }
+    api<{ status: string }>(`/api/speaking/exams/${st.examId}`)
+      .then((e) => {
+        if (e.status !== "recording") return store.del(RESUME_KEY);
+        setOffer({ examId: st.examId, done: firstGap(st.rows, st.steps.length), total: st.steps.length, mode: st.mode });
+      })
+      .catch(() => undefined);
+  }, []);
+
+  /* ---------- batareya (Android Chrome'da mavjud) ---------- */
+  useEffect(() => {
+    type BM = { level: number; charging: boolean; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void };
+    const nav = navigator as Navigator & { getBattery?: () => Promise<BM> };
+    let b: BM | null = null;
+    const upd = () => b && setBatt({ level: b.level, charging: b.charging });
+    nav.getBattery?.().then((x) => {
+      b = x;
+      upd();
+      x.addEventListener("levelchange", upd);
+      x.addEventListener("chargingchange", upd);
+    }).catch(() => undefined);
+    return () => {
+      b?.removeEventListener("levelchange", upd);
+      b?.removeEventListener("chargingchange", upd);
+    };
+  }, []);
+
   useEffect(() => {
     initSpeech();
     setAsrOk(asrSupported());
+    setInApp(inAppBrowser());
     setTimes({ ...DEFAULT_TIMES, ...store.get<Partial<Times>>("mls_times", {}) });
     setMode(store.get<Mode>("mls_mode", "full"));
     if (viewer.admin) setCandidate(store.get("mls_cand", ""));
@@ -199,6 +253,10 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
   async function start() {
     setMsg(null);
     if (limitReached) return;
+    if (inApp && !viewer.admin) {
+      setMsg({ text: `${inApp.app} ichidagi brauzerda AI baholash ishlamaydi. Imtihonni Chrome yoki Safari’da oching.`, err: true });
+      return;
+    }
     if (tts) primeSpeech(); // bosish paytida — brauzer ovozli o'qishga ruxsat beradi
     mic.current.ensureCtx();
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -211,6 +269,17 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     }
     let examId: string;
     setBusy(true);
+    // nutqni matnga o'girish ishlamasa — imtihonni boshlamaymiz (urinish sarflanmaydi, AI baholay olmaydi)
+    {
+      const pr = await probeAsr();
+      if (pr === "no") {
+        setBusy(false);
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        setAsrOk(false);
+        setMsg({ text: "Bu brauzer nutqingizni matnga o‘gira olmayapti — AI baholay olmaydi. Imtihonni Chrome yoki Safari’da oching (pastdagi ko‘rsatma).", err: true });
+        return;
+      }
+    }
     try {
       examId = (await api<{ id: string }>("/api/speaking/exams", { json: { mode, candidate } })).id;
     } catch (e) {
@@ -223,17 +292,65 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     store.set("mls_mode", mode);
     if (viewer.admin) store.set("mls_cand", candidate);
     const S = buildSteps(bank, mode, times);
-    void run(examId, S);
+    sess.current = { examId, mode, steps: S, rows: S.map(() => null), blobs: new Map(), chain: Promise.resolve(), next: 0 };
+    setOffer(null);
+    persist();
+    void run(0);
   }
 
-  async function run(examId: string, S: Step[]) {
+  /** Holatni qurilmada saqlash: sahifa yopilsa yoki telefon o'chsa ham davom ettirish mumkin */
+  function persist() {
+    const x = sess.current;
+    if (!x) return;
+    const st: Stored = { v: 1, examId: x.examId, mode: x.mode, steps: x.steps, rows: x.rows, next: x.next, at: Date.now() };
+    store.set(RESUME_KEY, st);
+  }
+
+  /** Javobni darhol (imtihon davom etayotganda) MP3 ga o'girib serverga yuklash — navbat bilan */
+  function queueUpload(i: number, rec: Rec) {
+    const x = sess.current;
+    if (!x) return;
+    x.blobs.set(i, rec);
+    x.chain = x.chain.then(() => uploadOne(i)).catch((e) => console.warn("[speaking] yuklash keyinroq qayta urinadi:", e));
+  }
+  async function uploadOne(i: number) {
+    const x = sess.current;
+    if (!x || !x.blobs.has(i)) return;
+    const rec = x.blobs.get(i) ?? null;
+    let row: Row;
+    if (!rec) row = { url: null };
+    else {
+      const f = (await toMp3(rec.blob, mic.current.ensureCtx())) ?? rec.blob;
+      const ext = f.type === "audio/mpeg" ? "mp3" : f.type === "audio/mp4" ? "m4a" : f.type.includes("ogg") ? "ogg" : "webm";
+      const name = `${String(i + 1).padStart(2, "0")}-${x.steps[i].part}-${x.steps[i].n}.${ext}`;
+      const url = await withRetry(() => uploadAnswer(x.examId, f, name));
+      row = { url, type: f.type, size: f.size, seconds: rec.seconds, transcript: rec.asr?.text, confidence: rec.asr?.confidence, words: rec.asr?.words };
+    }
+    x.rows[i] = row;
+    x.blobs.delete(i);
+    persist();
+  }
+
+  function cleanupExam() {
+    inExam.current = false;
+    cancelAnimationFrame(raf.current);
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    document.body.classList.remove("in-exam");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  async function run(from: number) {
+    const x = sess.current;
+    if (!x) return;
+    const S = x.steps;
     abort.current = { aborted: false, hooks: [] };
+    interrupted.current = null;
     recTotal.current = 0;
-    const recs: Rec[] = [];
     setSteps(S);
-    setProgress({ i: 0, frac: 0 });
-    setCur({ i: 0, intro: null });
+    setProgress({ i: from, frac: 0 });
+    setCur({ i: from, intro: null });
     setLive(false);
+    setPaused(null);
     setPhase("exam");
     document.body.classList.add("in-exam");
     inExam.current = true;
@@ -245,13 +362,15 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
       /* not supported */
     }
     startMeter();
-    let finished = 0;
+    // qo'ng'iroq / mikrofon uzilishi / boshqa ilovaga o'tish — imtihon pauzaga tushadi
+    const stopWatch = mic.current.onLost(() => interrupt("Mikrofon uzildi (qo‘ng‘iroq yoki quloqchin chiqarildi)."));
     try {
-      for (let i = 0; i < S.length; i++) {
+      for (let i = from; i < S.length; i++) {
         const s = S[i];
         const tot = s.prep + s.speak || 1;
         setProgress({ i, frac: 0 });
-        if (s.intro) {
+        // davom ettirilganda Part ko'rsatmasi qayta o'qiladi, agar shu Partning birinchi savoli bo'lsa
+        if (s.intro || (i === from && from > 0 && S[i - 1]?.part !== s.part)) {
           setCur({ i, intro: s.part });
           setRing({ cls: "listen", label: "Tinglang", left: 0, total: 0 });
           await say(INSTRUCTIONS[s.part], tts, hook);
@@ -269,10 +388,14 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
         } finally {
           recTotal.current += mic.current.elapsed;
           const [rec, text] = await Promise.all([mic.current.stop(), asr.current.stop()]);
-          recs[i] = rec ? { ...rec, asr: text } : null;
           setLive(false);
+          // uzilgan savol hisobga olinmaydi — davom ettirilganda qaytadan beriladi
+          if (!interrupted.current) {
+            queueUpload(i, rec ? { ...rec, asr: text } : null);
+            x.next = i + 1;
+            persist();
+          }
         }
-        finished = i + 1;
         mic.current.beep(520, 0.35);
         setProgress({ i: i + 1, frac: 0 });
         await wait(700);
@@ -280,73 +403,124 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     } catch (e) {
       if ((e as Error).message !== "abort") console.error(e);
     }
+    stopWatch();
     try {
       await wake?.release();
     } catch {
       /* ignore */
     }
-    inExam.current = false;
-    cancelAnimationFrame(raf.current);
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
-    document.body.classList.remove("in-exam");
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    const n = Math.max(finished, recs.filter(Boolean).length);
-    if (!recs.slice(0, n).some(Boolean)) {
-      setPhase("setup");
-      setMsg({ text: "Test javobsiz to‘xtatildi.", err: true });
+    cleanupExam();
+    if (interrupted.current) {
+      setPaused({ reason: interrupted.current, done: x.next, total: S.length });
+      setPhase("paused");
       return;
     }
-    pending.current = { examId, steps: S.slice(0, n), recs: recs.slice(0, n), files: [], urls: [] };
-    void save();
+    void finalize();
   }
 
-  /** MP3 conversion → upload → finish. Can be resumed with the retry button. */
-  async function save() {
-    const p = pending.current;
-    if (!p) return;
-    setPhase("saving");
-    const total = p.recs.length;
+  function interrupt(reason: string) {
+    if (!inExam.current || interrupted.current) return;
+    interrupted.current = reason;
+    abort.current.aborted = true;
+    const h = abort.current.hooks;
+    abort.current.hooks = [];
+    h.forEach((f) => f());
+  }
+
+  /** Pauzadan yoki saqlangan holatdan davom ettirish (foydalanuvchi bosishi kerak: mikrofon va ovozga ruxsat) */
+  async function resume() {
+    const x = sess.current;
+    if (!x) return;
+    if (tts) primeSpeech();
+    mic.current.ensureCtx();
     try {
-      for (let i = 0; i < total; i++) {
-        if (p.files[i] !== undefined) continue;
-        setSaving({ stage: "convert", done: i, total });
-        const r = p.recs[i];
-        p.files[i] = r ? ((await toMp3(r.blob, mic.current.ensureCtx())) ?? r.blob) : null;
+      mic.current.release();
+      await mic.current.init();
+    } catch (e) {
+      setPaused((p) => (p ? { ...p, err: micError(e) } : p));
+      setMsg({ text: micError(e), err: true });
+      return;
+    }
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    void run(x.next);
+  }
+
+  function loadStored(): boolean {
+    const st = store.get<Stored | null>(RESUME_KEY, null);
+    if (!st || st.examId !== offer?.examId) return false;
+    const next = firstGap(st.rows, st.steps.length);
+    sess.current = { examId: st.examId, mode: st.mode, steps: st.steps, rows: st.rows.map((r, i) => (i < next ? r : null)), blobs: new Map(), chain: Promise.resolve(), next };
+    return true;
+  }
+
+  /** Yuklanmagan javoblarni yuklab, testni yakunlaydi va natija sahifasiga o'tadi. Qayta urinsa bo'ladi. */
+  async function finalize() {
+    const x = sess.current;
+    if (!x) return;
+    setPhase("saving");
+    const n = x.next;
+    const count = () => x.rows.slice(0, n).filter(Boolean).length;
+    setSaving({ done: count(), total: n });
+    try {
+      await x.chain;
+      for (const i of [...x.blobs.keys()].sort((a, b) => a - b)) {
+        if (i >= n) continue;
+        await uploadOne(i);
+        setSaving({ done: count(), total: n });
       }
-      for (let i = 0; i < total; i++) {
-        if (p.urls[i]) continue;
-        setSaving({ stage: "upload", done: i, total });
-        const f = p.files[i];
-        if (!f) {
-          p.urls[i] = null;
-          continue;
-        }
-        const ext = f.type === "audio/mpeg" ? "mp3" : f.type === "audio/mp4" ? "m4a" : f.type.includes("ogg") ? "ogg" : "webm";
-        const name = `${String(i + 1).padStart(2, "0")}-${p.steps[i].part}-${p.steps[i].n}.${ext}`;
-        p.urls[i] = await withRetry(() => uploadAnswer(p.examId, f, name));
+      const done = x.rows.slice(0, n);
+      if (!done.some((r) => r && (r.url || r.transcript))) {
+        store.del(RESUME_KEY);
+        sess.current = null;
+        setPhase("setup");
+        setMsg({ text: "Test javobsiz to‘xtatildi.", err: true });
+        return;
       }
-      setSaving({ stage: "finish", done: total, total });
-      const items = p.steps.map((s, i) => ({
+      if (done.some((r) => !r)) throw new Error("Ba’zi javoblar yuklanmadi");
+      setSaving({ done: n, total: n });
+      const items = x.steps.slice(0, n).map((s, i) => ({
         part: s.part,
         n: s.n,
         ...s.meta,
         prep: s.prep,
         speak: s.speak,
-        audioUrl: p.urls[i],
-        audioType: p.files[i]?.type,
-        audioBytes: p.files[i]?.size,
-        durationSec: p.recs[i]?.seconds,
-        transcript: p.recs[i]?.asr?.text,
-        asrConfidence: p.recs[i]?.asr?.confidence,
-        words: p.recs[i]?.asr?.words,
+        audioUrl: done[i]?.url ?? null,
+        audioType: done[i]?.type,
+        audioBytes: done[i]?.size,
+        durationSec: done[i]?.seconds,
+        transcript: done[i]?.transcript,
+        asrConfidence: done[i]?.confidence,
+        words: done[i]?.words,
       }));
-      await withRetry(() => api(`/api/speaking/exams/${p.examId}/finish`, { json: { items } }));
-      pending.current = null;
-      router.push(`/speaking/r/${p.examId}`);
+      await withRetry(() => api(`/api/speaking/exams/${x.examId}/finish`, { json: { items } }));
+      store.del(RESUME_KEY);
+      sess.current = null;
+      router.push(`/speaking/r/${x.examId}`);
     } catch (e) {
-      setSaving((s) => ({ ...(s ?? { stage: "upload", done: 0, total }), error: (e as Error).message || "Saqlab bo‘lmadi" }));
+      setSaving({ done: count(), total: n, error: (e as Error).message || "Saqlab bo‘lmadi" });
     }
   }
+
+  /* ---------- imtihon paytida: sahifadan chiqish (qo'ng'iroq, boshqa ilova) = pauza ---------- */
+  useEffect(() => {
+    if (phase !== "exam") return;
+    const vis = () => {
+      if (document.visibilityState === "hidden") interrupt("Boshqa ilovaga o‘tildi yoki qo‘ng‘iroq keldi.");
+    };
+    const ctx = mic.current.ctx;
+    const st = () => {
+      const s = ctx?.state as string | undefined;
+      if (s === "interrupted" || s === "suspended") interrupt("Ovoz tizimi to‘xtatildi (qo‘ng‘iroq yoki boshqa ilova).");
+    };
+    document.addEventListener("visibilitychange", vis);
+    window.addEventListener("pagehide", vis);
+    ctx?.addEventListener("statechange", st);
+    return () => {
+      document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener("pagehide", vis);
+      ctx?.removeEventListener("statechange", st);
+    };
+  }, [phase]);
 
   /* ---------- exam-time guards: no going back, Esc twice = emergency stop ---------- */
   useEffect(() => {
@@ -364,7 +538,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     };
     const pop = () => inExam.current && window.history.pushState({ exam: 1 }, "");
     const unload = (e: BeforeUnloadEvent) => {
-      if (inExam.current || pending.current) {
+      if (inExam.current || sess.current) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -402,6 +576,9 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     const step = steps[cur.i];
     return (
       <section id="exam">
+        {batt && !batt.charging && batt.level <= 0.1 && (
+          <div className="exam-warn">🔋 Zaryad {Math.round(batt.level * 100)}% — quvvatga ulang. O‘chib qolsa ham javoblaringiz saqlangan, keyin davom ettirasiz.</div>
+        )}
         <div className="exam-top">
           <div className="map">
             {groups.map((g) => {
@@ -470,34 +647,59 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     );
   }
 
+  if (phase === "paused" && paused) {
+    const low = batt && !batt.charging && batt.level < 0.15;
+    return (
+      <div className="wrap">
+        <section className="card proc stack pause-card">
+          <div className="pause-ic" aria-hidden>⏸</div>
+          <h2>Imtihon to‘xtatildi</h2>
+          <p className="muted">{paused.reason}</p>
+          <div className="pause-stat">
+            <b className="num">{paused.done} / {paused.total}</b>
+            <span>javob saqlangan</span>
+          </div>
+          <p className="note">Javob berayotgan savolingiz hisobga olinmadi — davom ettirsangiz, u boshidan (tayyorlanish vaqti bilan) qayta beriladi. Yangi urinish sarflanmaydi.</p>
+          {low && <div className="banner">🔋 Zaryad {Math.round(batt!.level * 100)}% — davom etishdan oldin telefonni quvvatga ulang.</div>}
+          {paused.err && <p className="err">{paused.err}</p>}
+          <div className="pause-actions">
+            <button className="primary" onClick={() => void resume()}>▶ Davom ettirish</button>
+            <button onClick={() => void finalize()} disabled={paused.done === 0}>Shu yerda yakunlash va baholash</button>
+          </div>
+          <p className="note">Hozir chiqib ketsangiz ham bo‘ladi: shu sahifaga qaytganingizda (12 soat ichida) davom ettirish taklif qilinadi.</p>
+        </section>
+      </div>
+    );
+  }
+
   if (phase === "saving") {
     const st = saving;
-    const order = ["convert", "upload", "finish"] as const;
-    const k = st ? order.indexOf(st.stage) : 0;
-    const labels = ["Javoblar MP3 formatiga o‘girilmoqda", "Javoblar yuklanmoqda", "Test saqlanmoqda"];
-    const pct = st ? ((k + (st.total ? st.done / st.total : 0)) / 3) * 100 : 0;
+    const pct = st && st.total ? (st.done / st.total) * 100 : 0;
     return (
       <div className="wrap">
         <section className="card proc stack">
           <h2>Javoblar saqlanmoqda</h2>
-          <p className="muted">Sahifani yopmang. Bu bir necha soniya oladi.</p>
+          <p className="muted">Sahifani yopmang. Ko‘p javoblar imtihon davomida allaqachon yuklangan.</p>
           <div className="steps">
-            {labels.map((l, j) => (
-              <div key={l} className={`pstep${j < k ? " done" : j === k ? " cur" : ""}`}>
-                <span className="mk" />
-                <span>{l}</span>
-                <span className="num">{j === k && st && st.stage !== "finish" ? `${st.done + 1} / ${st.total}` : ""}</span>
-              </div>
-            ))}
+            <div className={`pstep${st && st.done >= st.total ? " done" : " cur"}`}>
+              <span className="mk" />
+              <span>Javoblar serverga yuklanmoqda</span>
+              <span className="num">{st ? `${st.done} / ${st.total}` : ""}</span>
+            </div>
+            <div className={`pstep${st && st.done >= st.total && !st.error ? " cur" : ""}`}>
+              <span className="mk" />
+              <span>Test yakunlanmoqda</span>
+              <span className="num" />
+            </div>
           </div>
           <div className="prog">
             <i style={{ width: `${pct}%` }} />
           </div>
           {st?.error && (
             <div className="stack" style={{ gap: 10 }}>
-              <p className="err">{st.error}. Internet aloqasini tekshirib, qayta urinib ko‘ring — yozuvlaringiz shu sahifada saqlanib turibdi.</p>
+              <p className="err">{st.error}. Internet aloqasini tekshirib, qayta urinib ko‘ring — yozuvlaringiz shu qurilmada saqlanib turibdi.</p>
               <div className="row" style={{ justifyContent: "center" }}>
-                <button className="primary" onClick={() => void save()}>
+                <button className="primary" onClick={() => void finalize()}>
                   Qayta urinish
                 </button>
               </div>
@@ -526,6 +728,61 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
       </header>
 
       <section className="stack">
+        {(inApp || !asrOk) && (
+          <div className="card inapp-card">
+            <b>{inApp ? `Siz ${inApp.app} ichidagi brauzerdasiz` : "Bu brauzer nutqni matnga o‘gira olmaydi"}</b>
+            <p className="note">
+              Imtihon ovozingizni yozadi, lekin AI baholashi uchun nutq matnga o‘girilishi kerak — bu faqat <b>Google Chrome</b>, <b>Microsoft Edge</b> yoki <b>Safari</b>’da ishlaydi.
+              {inApp ? " Ilova ichidagi brauzer buni qo‘llab-quvvatlamaydi." : ""}
+            </p>
+            {inApp?.android ? (
+              <a
+                className="btn primary"
+                href={`intent://${typeof window !== "undefined" ? window.location.host + window.location.pathname : "unibilim.uz/speaking/multilevel"}#Intent;scheme=https;package=com.android.chrome;end`}
+              >
+                Chrome’da ochish →
+              </a>
+            ) : inApp?.ios ? (
+              <ol className="inapp-steps">
+                <li>Ekranning yuqori o‘ng burchagidagi <b>⋯</b> (yoki pastdagi 🧭) belgisini bosing.</li>
+                <li><b>«Safari’da ochish»</b> (Open in Safari) ni tanlang.</li>
+              </ol>
+            ) : null}
+            <div className="pause-actions" style={{ justifyContent: "flex-start" }}>
+              <button
+                onClick={() => {
+                  navigator.clipboard?.writeText(window.location.href).then(() => setCopiedLink(true)).catch(() => undefined);
+                }}
+              >
+                {copiedLink ? "✓ Havola nusxalandi" : "Havolani nusxalash"}
+              </button>
+            </div>
+            <p className="note">Tizimga kirish saqlanmaydi — brauzerda telefon raqamingiz va PIN bilan qayta kirasiz.</p>
+          </div>
+        )}
+        {offer && (
+          <div className="card resume-card">
+            <div>
+              <b>Tugallanmagan imtihon bor</b>
+              <p className="note">
+                {MODE_NAMES[offer.mode]} · {offer.done} / {offer.total} javob saqlangan. Qolgan savollardan davom ettirishingiz mumkin — yangi urinish sarflanmaydi.
+              </p>
+            </div>
+            <div className="pause-actions">
+              {offer.done < offer.total && <button className="primary" onClick={() => loadStored() && void resume()}>▶ Davom ettirish</button>}
+              {offer.done > 0 && <button className={offer.done >= offer.total ? "primary" : ""} onClick={() => loadStored() && void finalize()}>Yakunlash va baholash</button>}
+              <button
+                className="ghost"
+                onClick={() => {
+                  store.del(RESUME_KEY);
+                  setOffer(null);
+                }}
+              >
+                Bekor qilish
+              </button>
+            </div>
+          </div>
+        )}
         <div className="card stack">
           <div>
             <h2>Imtihonga tayyorgarlik</h2>
@@ -534,6 +791,14 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
               Tugagach AI har bir javobni baholaydi: ball, daraja, xatolar va yuqori ball oladigan namunaviy javob. Natija Telegram’ga ham yuboriladi.
             </p>
           </div>
+          <ul className="prep-tips">
+            {touch && <li>📵 Telefonni <b>«Bezovta qilmang»</b> rejimiga qo‘ying — qo‘ng‘iroq kelsa imtihon pauzaga tushadi, lekin bu vaqt yo‘qotadi.</li>}
+            <li className={batt && !batt.charging && batt.level < 0.2 ? "warn" : ""}>
+              🔋 {batt ? `Zaryad: ${Math.round(batt.level * 100)}%${batt.charging ? " (quvvatlanmoqda)" : ""}. ` : ""}To‘liq test ~15 daqiqa davom etadi{batt && !batt.charging && batt.level < 0.2 ? " — quvvatga ulang." : "."}
+            </li>
+            <li>💾 Har bir javob darhol saqlanadi: aloqa uzilsa yoki telefon o‘chsa, qaytib kelib davom ettirasiz.</li>
+            {touch && <li>🎧 Quloqchin bilan gapirsangiz, nutq aniqroq taniladi.</li>}
+          </ul>
           <div className="row">
             <label htmlFor="cand" className="label">
               Ism
@@ -568,7 +833,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
             >
               🔊 Ovozni tekshirish
             </button>
-            <button id="start" className="primary" disabled={busy || limitReached} onClick={() => void start()}>
+            <button id="start" className="primary" disabled={busy || limitReached || (!!inApp && !viewer.admin)} onClick={() => void start()}>
               {busy ? "Boshlanmoqda…" : "Imtihonni boshlash"}
             </button>
           </div>
@@ -576,11 +841,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
             <i ref={setupMeterRef} />
           </div>
           {msg && <div className={msg.err ? "note err" : "note"}>{msg.text}</div>}
-          {!asrOk && (
-            <div className="banner">
-              ⚠️ Bu brauzer nutqni matnga o‘gira olmaydi — audio yoziladi, lekin AI baholay olmaydi. Imtihonni <b>Google Chrome</b> yoki <b>Microsoft Edge</b>’da topshiring.
-            </div>
-          )}
+          
           <div className="note" id="limitMsg">
             {viewer.admin ? (
               "Admin rejimi: limit yo‘q."
@@ -599,8 +860,9 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
           <TelegramConnect />
         </div>
 
-        <div className="card stack">
-          <h2>Vaqt jadvali (sekund)</h2>
+        <details className="card times-card">
+          <summary>Vaqt jadvali va ballar</summary>
+          <div className="stack" style={{ marginTop: 12 }}>
           <div className="tablewrap">
             <table>
               <thead>
@@ -645,6 +907,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
             </span>
           </div>
         </div>
+        </details>
 
         {pastExams.length > 0 && (
           <div className="card stack">

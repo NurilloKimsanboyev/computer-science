@@ -1,91 +1,122 @@
 // AI imtihonchi: UniBilim'ga ulangan Claude (lib/server/ai.ts).
-// Claude audioni eshitmaydi — brauzer nutqni matnga o'giradi (transkript), AI shu matn, nutq tezligi va
-// tanish ishonchi bo'yicha baholaydi. Butun test BITTA so'rovda (tejamkor). Talaffuz — taxminiy.
+// Claude audioni eshitmaydi — brauzer nutqni matnga o'giradi (transkript). Baholash barqaror bo'lishi uchun:
+//  1) server javobni o'lchaydi (so'zlar, tezlik, hajm, bog'lovchilar, murakkab tuzilmalar) va AI'ga beradi;
+//  2) AI har bir mezon uchun AVVAL dalil (iqtibos) bilan asos yozadi, keyin aniq tavsiflar jadvali bo'yicha ball qo'yadi;
+//  3) temperature 0 — bir xil javobga bir xil baho;
+//  4) talaffuz formula bilan, ko'rsatkichlarga zid yuqori ballar server tomonidan cheklanadi.
+// Uzun testlar parallel bo'laklarga bo'linadi (tezroq, javob kesilmaydi).
 import { AI_MODEL } from "../ai";
 import { addGlobal, globalUsage, isAccountError, markDown } from "../aiBudget";
 import { getSettings } from "../settings";
 import { cefr, clampScore, maxPoints, pointsFromScores, TOTAL_MAX, PART_HINT, CRITERIA } from "@/lib/speaking/rubric";
-import { PART_NAMES, type AnswerAssessment, type CriterionKey, type Exam, type ExamAssessment, type ExamItem } from "@/lib/speaking/types";
+import { capsFor, measure, pronunciationFrom, targetWords } from "@/lib/speaking/metrics";
+import { PART_NAMES, type AnswerAssessment, type AnswerMetrics, type CriterionKey, type Exam, type ExamAssessment, type ExamItem } from "@/lib/speaking/types";
 
-const SYSTEM = `You are a strict, experienced examiner for Uzbekistan's national Multilevel (CEFR) English speaking exam.
-You receive, for every task, the candidate's answer as an AUTOMATIC SPEECH-RECOGNITION TRANSCRIPT made by the browser,
-plus the speaking time, word count, words per minute and the recogniser's average confidence (0–1).
-Important about the transcript: it is not perfect — fillers and hesitations are usually dropped and some words may be misheard.
-Do not punish obvious recognition glitches; judge what the candidate clearly meant.
-PRONUNCIATION cannot be heard: estimate it conservatively from recogniser confidence and how many words look misrecognised
-(confidence ≥0.9 with clean text → 3.5–4.5; 0.75–0.9 → 2.5–3.5; below 0.75 or many garbled words → 1.5–2.5). Never give 5 for pronunciation.
+/** Speaking uchun alohida model (ixtiyoriy): SPEAKING_AI_MODEL, bo'lmasa umumiy AI_MODEL */
+const MODEL = () => process.env.SPEAKING_AI_MODEL || AI_MODEL();
 
-Score each criterion from 0 to 5 (half points allowed):
-- task: answers exactly what was asked, covers every part, develops ideas with reasons and examples.
-- fluency: speaks at length (see words and wpm: ~100–140 wpm is natural), logical organisation, linking words, uses the available time.
-- lexis: range and precision of vocabulary, collocations, paraphrase.
-- grammar: range of structures and accuracy.
-- pronunciation: estimated as explained above.
-Bands: 5 = C1 · 4 = B2+ · 3 = B2-/B1+ · 2 = B1 · 1 = A2 · 0 = no answer or off topic.
-If the transcript is empty or only a few words, every score is 0–1. Do not inflate scores; most candidates are B1–B2.
+const SYSTEM = `You are a certified senior examiner for Uzbekistan's national Multilevel (CEFR) English SPEAKING exam (UzBMB format),
+with years of standardisation training. Your scores must be REPRODUCIBLE: the same answer must always get the same scores.
 
-For each answer give: level (A2/B1/B2/C1), a 2–3 sentence comment, up to 3 strengths, up to 3 improvements,
-up to 5 real errors quoted exactly with corrections and a short why, a HIGH-SCORING model answer (C1 level, natural spoken English,
-keeps the candidate's ideas where possible, fits the time limit: ~70 words for 30 s, ~100 for 45 s, ~230 for 2 min),
-and up to 6 useful words or phrases. Finally an overall summary with strengths, weaknesses and a 2-week practice plan (5–7 steps).
-Write comment, strengths, improvements, why, and the summary in UZBEK (Latin script). Keep errors, betterAnswer and vocabulary in English.
-Return the result ONLY by calling the submit_assessment tool, with one entry in "answers" for every idx you were given.`;
+INPUT. For every task you get the question, the candidate's answer as an AUTOMATIC SPEECH-RECOGNITION TRANSCRIPT made by the browser,
+and MEASURED METRICS computed by software: speaking time, words, words per minute, coverage (share of the expected length for this task),
+lexical variety (unique-word ratio), number of linking devices and of complex structures, and recogniser confidence.
+The transcript is imperfect: fillers and hesitations are dropped, punctuation is missing or wrong, a few words may be misheard.
+Never penalise missing punctuation or an obvious recognition glitch; judge what the candidate clearly said.
 
-/** Javob shakli — Anthropic "tool use" orqali: javob tayyor, tekshirilgan JSON obyekt bo'lib keladi */
-const TOOL = {
+METHOD — follow it exactly, criterion by criterion:
+1. Write the reason FIRST: 1–2 sentences in UZBEK that cite concrete evidence — a short quote from the transcript in "double quotes"
+   and/or a metric (e.g. "92 so'z, 118 so'z/daqiqa"). No generic praise.
+2. Then choose the score with the descriptor table below: take the HIGHEST band whose description is fully true for this answer.
+   Half points (e.g. 3.5) only when the answer clearly sits between two bands. Do not round up "to encourage".
+
+DESCRIPTORS (0–5):
+task — 5: answers every part of the question fully, ideas developed with reasons AND examples, clear position/conclusion (Part 3: both sides + own opinion).
+       4: all parts answered, most ideas extended, minor gaps. 3: main question answered but development thin or one part weak/missing.
+       2: partly relevant, one part missing, very little development. 1: minimal or largely off-topic. 0: no answer / unrelated.
+fluency — 5: speaks at length with natural pace (≈110–150 wpm), coverage ≥0.9, ideas logically sequenced with varied linking devices.
+       4: coverage ≥0.75, mostly smooth, uses a range of linkers. 3: coverage ≥0.6, noticeable repetition or simple linkers (and, but, because) only.
+       2: short answer (coverage 0.35–0.6) or slow / disjointed. 1: a few phrases. 0: nothing.
+lexis — 5: wide, precise vocabulary, natural collocations, idiomatic, paraphrases well. 4: good range incl. some less common words, few slips.
+       3: adequate everyday vocabulary, some repetition, occasional wrong word. 2: basic vocabulary, frequent repetition, errors limit meaning. 1: very limited.
+grammar — 5: wide range of complex structures (conditionals, relative clauses, passives, perfect tenses) with rare errors.
+       4: mix of simple and complex structures, errors do not impede. 3: mainly simple sentences, some complex attempts, noticeable errors.
+       2: simple structures with frequent errors. 1: isolated words/phrases, errors dominate.
+pronunciation — you cannot hear audio. Only if the metrics say "pronunciation: estimate", estimate conservatively from recogniser confidence
+       and how many words look misrecognised, never above 3.5. Otherwise the software fixes this score — still write a short reason.
+CEFR anchor per answer: 5 ≈ C1, 4 ≈ B2+, 3 ≈ B2-/B1+, 2 ≈ B1, 1 ≈ A2. Most real candidates are B1–B2.
+
+FEEDBACK per answer: level (A2/B1/B2/C1); comment (2 sentences, Uzbek); up to 3 strengths and 3 improvements (Uzbek, specific);
+up to 5 REAL errors quoted exactly with correction and a short Uzbek "why" (skip things that are only recognition glitches);
+betterAnswer — a natural spoken C1 model answer that keeps the candidate's ideas, fits the time (~70 words for 30 s, ~100 for 45 s, ~230 for 2 min);
+up to 6 useful words/phrases (English).
+Write reasons, comment, strengths, improvements, why and summary in UZBEK (Latin script). Keep errors, betterAnswer and vocabulary in English.
+Return ONLY by calling the submit_assessment tool, one entry in "answers" for every idx given.`;
+
+const CRIT = {
+  type: "object",
+  properties: { reason: { type: "string" }, score: { type: "number" } },
+  required: ["reason", "score"],
+} as const;
+
+const SUMMARY_SCHEMA = {
+  type: "object",
+  properties: { text: { type: "string" }, strengths: { type: "array", items: { type: "string" } }, weaknesses: { type: "array", items: { type: "string" } }, plan: { type: "array", items: { type: "string" } } },
+  required: ["text"],
+} as const;
+
+const ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    idx: { type: "integer" },
+    criteria: {
+      type: "object",
+      properties: { task: CRIT, fluency: CRIT, lexis: CRIT, grammar: CRIT, pronunciation: CRIT },
+      required: ["task", "fluency", "lexis", "grammar", "pronunciation"],
+    },
+    level: { type: "string" },
+    comment: { type: "string" },
+    strengths: { type: "array", items: { type: "string" } },
+    improvements: { type: "array", items: { type: "string" } },
+    errors: { type: "array", items: { type: "object", properties: { wrong: { type: "string" }, correct: { type: "string" }, why: { type: "string" } }, required: ["wrong", "correct"] } },
+    betterAnswer: { type: "string" },
+    vocabulary: { type: "array", items: { type: "string" } },
+  },
+  required: ["idx", "criteria", "comment", "betterAnswer"],
+} as const;
+
+const tool = (withSummary: boolean, withAnswers: boolean) => ({
   name: "submit_assessment",
-  description: "Submit the examiner's assessment of every answer and the overall summary.",
+  description: "Submit the examiner's assessment.",
   input_schema: {
     type: "object",
     properties: {
-      answers: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: {
-            idx: { type: "integer" },
-            scores: {
-              type: "object",
-              properties: { task: { type: "number" }, fluency: { type: "number" }, lexis: { type: "number" }, grammar: { type: "number" }, pronunciation: { type: "number" } },
-              required: ["task", "fluency", "lexis", "grammar", "pronunciation"],
-            },
-            level: { type: "string" },
-            comment: { type: "string" },
-            strengths: { type: "array", items: { type: "string" } },
-            improvements: { type: "array", items: { type: "string" } },
-            errors: { type: "array", items: { type: "object", properties: { wrong: { type: "string" }, correct: { type: "string" }, why: { type: "string" } }, required: ["wrong", "correct"] } },
-            betterAnswer: { type: "string" },
-            vocabulary: { type: "array", items: { type: "string" } },
-          },
-          required: ["idx", "scores", "comment", "betterAnswer"],
-        },
-      },
-      summary: {
-        type: "object",
-        properties: { text: { type: "string" }, strengths: { type: "array", items: { type: "string" } }, weaknesses: { type: "array", items: { type: "string" } }, plan: { type: "array", items: { type: "string" } } },
-        required: ["text"],
-      },
+      ...(withAnswers ? { answers: { type: "array", items: ANSWER_SCHEMA } } : {}),
+      ...(withSummary ? { summary: SUMMARY_SCHEMA } : {}),
     },
-    required: ["answers", "summary"],
+    required: [...(withAnswers ? ["answers"] : []), ...(withSummary ? ["summary"] : [])],
   },
-} as const;
+});
 
-const SHORT = "\n\nIMPORTANT: your previous reply was too long. Be concise: comment 1–2 sentences, at most 2 strengths, 2 improvements, 3 errors and 4 vocabulary items per answer; betterAnswer at most 90 words (Part 2/3: at most 160 words); summary plan 4 steps.";
+const SHORT = "\n\nIMPORTANT: your previous reply was too long. Be concise: reasons 1 sentence, comment 1 sentence, at most 2 strengths, 2 improvements, 3 errors and 4 vocabulary items; betterAnswer at most 90 words (Part 2/3: at most 170 words).";
 
-/** Bitta so'rov: tool natijasi (obyekt), sarflangan tokenlar va kesilganmi */
-async function callClaude(key: string, user: string, maxTokens: number, timeoutMs: number): Promise<{ input: any; tokens: number; cut: boolean }> {
+type Call = { input: any; tokens: number; cut: boolean };
+
+async function callClaude(key: string, system: string, user: string, t: ReturnType<typeof tool>, maxTokens: number, timeoutMs: number): Promise<Call> {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
-        model: AI_MODEL(),
+        model: MODEL(),
         max_tokens: maxTokens,
-        system: SYSTEM,
-        tools: [TOOL],
-        tool_choice: { type: "tool", name: TOOL.name },
+        temperature: 0,
+        // ko'rsatmalar har safar bir xil — keshlanadi (arzonroq va tezroq)
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
+        tools: [t],
+        tool_choice: { type: "tool", name: t.name },
         messages: [{ role: "user", content: user }],
       }),
       signal: ctl.signal,
@@ -96,11 +127,11 @@ async function callClaude(key: string, user: string, maxTokens: number, timeoutM
       if (isAccountError(r.status, m)) markDown(m);
       throw new Error(`AI javob bermadi: ${m}`);
     }
-    const tokens = (j?.usage?.input_tokens ?? 0) + (j?.usage?.output_tokens ?? 0);
+    const u = j?.usage ?? {};
+    const tokens = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.output_tokens ?? 0);
     await addGlobal(tokens, "chat");
-    const block = (Array.isArray(j.content) ? j.content : []).find((b: any) => b?.type === "tool_use" && b?.name === TOOL.name);
+    const block = (Array.isArray(j.content) ? j.content : []).find((b: any) => b?.type === "tool_use" && b?.name === t.name);
     let input = block?.input;
-    // zaxira: model tool o'rniga matn yozgan bo'lsa — matndagi JSON'ni o'qishga urinamiz
     if (!input) {
       const text = (Array.isArray(j.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join("");
       const a = text.indexOf("{"), b = text.lastIndexOf("}");
@@ -108,12 +139,12 @@ async function callClaude(key: string, user: string, maxTokens: number, timeoutM
     }
     return { input, tokens, cut: j?.stop_reason === "max_tokens" };
   } finally {
-    clearTimeout(t);
+    clearTimeout(timer);
   }
 }
 
-function describe(item: ExamItem): string {
-  const L = [`### Answer idx=${item.idx}: ${PART_NAMES[item.part]}, question ${item.n} (max ${maxPoints(item.part, item.n)} points, ${item.speak} s to speak)`];
+function describe(item: ExamItem, m: AnswerMetrics, pronFixed: number | null): string {
+  const L = [`### Answer idx=${item.idx}: ${PART_NAMES[item.part]}, question ${item.n} (max ${maxPoints(item.part, item.n)} points, ${item.speak} s to speak, expected ≈${targetWords(item.part, item.speak)} words)`];
   L.push(`Complete answer looks like: ${PART_HINT[item.part]}`);
   if (item.pictures?.length) L.push(`Pictures shown: ${item.pictures.join(" | ")}`);
   if (item.part === "p2" && item.questions) item.questions.forEach((q, i) => L.push(`  ${i + 1}. ${q}`));
@@ -122,9 +153,9 @@ function describe(item: ExamItem): string {
     if (item.for) L.push(`FOR points on screen: ${item.for.join("; ")}`);
     if (item.against) L.push(`AGAINST points on screen: ${item.against.join("; ")}`);
   } else L.push(`Question: ${item.question}`);
-  const sec = item.durationSec ?? item.speak;
-  const words = item.words ?? (item.transcript ? item.transcript.split(/\s+/).filter(Boolean).length : 0);
-  L.push(`Spoke for ${Math.round(sec)} s · ${words} words · ${sec > 5 ? Math.round((words / sec) * 60) : 0} wpm · recogniser confidence ${item.asrConfidence ?? "n/a"}`);
+  L.push(
+    `METRICS: spoke ${m.seconds} s · ${m.words} words · ${m.wpm} wpm · coverage ${m.coverage} · lexical variety ${m.variety} · linking devices ${m.linkers} · complex structures ${m.complex} · recogniser confidence ${m.confidence ?? "n/a"} · pronunciation: ${pronFixed == null ? "estimate" : `fixed by software at ${pronFixed}`}`,
+  );
   L.push(`TRANSCRIPT: """${(item.transcript || "").slice(0, 2500) || "(empty — nothing recognised)"}"""`);
   return L.join("\n");
 }
@@ -132,47 +163,112 @@ function describe(item: ExamItem): string {
 const str = (v: unknown, n = 1200) => (typeof v === "string" ? v.slice(0, n) : undefined);
 const list = (v: unknown, k = 6, n = 300) => (Array.isArray(v) ? v.slice(0, k).map((x) => String(x).slice(0, n)).filter(Boolean) : undefined);
 
+/** Bitta so'rovga sig'adigan bo'laklar (javob uzunligi ~4500 tokendan oshmasin) */
+function chunk(items: ExamItem[]): ExamItem[][] {
+  const cost = (i: ExamItem) => (i.part === "p2" || i.part === "p3" ? 1300 : i.part === "p12" && i.n === 1 ? 850 : 700);
+  const out: ExamItem[][] = [];
+  let cur: ExamItem[] = [], sum = 0;
+  for (const it of items) {
+    if (cur.length && sum + cost(it) > 4500) {
+      out.push(cur);
+      cur = [];
+      sum = 0;
+    }
+    cur.push(it);
+    sum += cost(it);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
 /** Imtihonni baholaydi. Xato bo'lsa — tushunarli xabar bilan Error. */
 export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; tokens: number }> {
   const key = process.env.ANTHROPIC_API_KEY;
   const st = await getSettings();
   if (!key || !st.ai_enabled) throw new Error("AI ustoz o'chirilgan yoki API kaliti o'rnatilmagan.");
-  const items = e.items.filter((i) => i.audioUrl || i.transcript);
-  if (!items.some((i) => (i.transcript ?? "").trim().split(/\s+/).length >= 3)) {
+  if (!e.items.some((i) => (i.transcript ?? "").trim().split(/\s+/).length >= 3)) {
     throw new Error("Nutq matnga o'girilmadi (brauzer qo'llab-quvvatlamadi yoki mikrofon jim). Chrome yoki Edge'da qayta topshiring — audio yozuvlaringiz saqlangan.");
   }
-  const user = `Candidate: ${e.candidate}\nExam: Multilevel (CEFR) Speaking, ${e.items.length} answers.\n\n${e.items.map(describe).join("\n\n")}`;
-  // butun sayt bo'yicha kunlik chegara
-  const g = await globalUsage();
-  const estOut = 700 * e.items.length + 600;
-  if (g.tok + user.length / 3 + estOut > st.ai_global) throw new Error("Bugun AI'ning umumiy limiti tugadi. Ertaga admin paneldan qayta baholash mumkin.");
 
-  // 1-urinish; javob uzunligi tufayli kesilsa yoki o'qilmasa — qisqaroq javob so'rab yana bir bor
+  const metrics = new Map<number, AnswerMetrics>(e.items.map((i) => [i.idx, measure(i.part, i.transcript, i.durationSec, i.speak, i.asrConfidence)]));
+  const pron = new Map<number, number | null>(e.items.map((i) => [i.idx, pronunciationFrom(metrics.get(i.idx)!)]));
+  const spoken = e.items.filter((i) => (i.transcript || "").trim());
+  const head = `Candidate: ${e.candidate}\nExam: Multilevel (CEFR) Speaking.`;
+
+  const g = await globalUsage();
+  const est = spoken.reduce((n, i) => n + (i.transcript?.length ?? 0) / 3 + 1500, 2500);
+  if (g.tok + est > st.ai_global) throw new Error("Bugun AI'ning umumiy limiti tugadi. Ertaga admin paneldan qayta baholash mumkin.");
+
+  const parts = chunk(spoken);
+  const single = parts.length <= 1;
   const t0 = Date.now();
-  let res = await callClaude(key, user, 8000, 52_000).catch((err) => {
+  const run = async (items: ExamItem[], withSummary: boolean) => {
+    const user = `${head} ${items.length} answer(s) to assess.\n\n${items.map((i) => describe(i, metrics.get(i.idx)!, pron.get(i.idx) ?? null)).join("\n\n")}`;
+    const t = tool(withSummary, true);
+    let res = await callClaude(key, SYSTEM, user, t, 6000, 50_000);
+    let tokens = res.tokens;
+    if ((res.cut || !Array.isArray(res.input?.answers)) && Date.now() - t0 < 25_000) {
+      console.warn("[speaking] AI javobi kesildi yoki noto'g'ri, qayta so'ralmoqda", { cut: res.cut });
+      res = await callClaude(key, SYSTEM, user + SHORT, t, 5000, 56_000 - (Date.now() - t0));
+      tokens += res.tokens;
+    }
+    if (!Array.isArray(res.input?.answers)) throw new Error(res.cut ? "AI javobi juda uzun bo'lib, kesilib qoldi. Qayta baholab ko'ring." : "AI javobini o'qib bo'lmadi. Qayta baholab ko'ring.");
+    return { answers: res.input.answers as any[], summary: res.input.summary, tokens };
+  };
+  const summaryOnly = async () => {
+    const user = `${head}\nWrite ONLY the overall summary for the whole test (Uzbek): 3–4 sentences, 3 strengths, 3 weaknesses and a 2-week practice plan (5–7 concrete steps).\n\n${spoken
+      .map((i) => { const m = metrics.get(i.idx)!; return `${PART_NAMES[i.part]} q${i.n} — ${m.words} words, ${m.wpm} wpm, coverage ${m.coverage}: """${(i.transcript || "").slice(0, 1200)}"""`; })
+      .join("\n")}`;
+    const r = await callClaude(key, SYSTEM, user, tool(true, false), 1500, 50_000);
+    return { summary: r.input?.summary, tokens: r.tokens };
+  };
+
+  let raws: any[] = [];
+  let summaryRaw: any;
+  let tokens = 0;
+  try {
+    const jobs = await Promise.all([...parts.map((p) => run(p, single)), ...(single ? [] : [summaryOnly().catch(() => ({ summary: undefined, tokens: 0 }))])]);
+    for (const j of jobs) {
+      tokens += j.tokens;
+      if ("answers" in j) raws.push(...j.answers);
+      if (j.summary) summaryRaw = j.summary;
+    }
+  } catch (err) {
     if ((err as Error)?.name === "AbortError") throw new Error("AI juda uzoq javob berdi (vaqt tugadi). Qayta baholab ko'ring.");
     throw err;
-  });
-  let tokens = res.tokens;
-  // qayta urinish faqat vaqt yetsa (funksiya chegarasi — 60 soniya)
-  if ((res.cut || !Array.isArray(res.input?.answers)) && Date.now() - t0 < 24_000) {
-    console.warn("[speaking] AI javobi kesildi yoki noto'g'ri, qayta so'ralmoqda", { cut: res.cut });
-    res = await callClaude(key, user + SHORT, 5000, 57_000 - (Date.now() - t0));
-    tokens += res.tokens;
   }
-  const raw = res.input;
-  if (!Array.isArray(raw?.answers)) throw new Error(res.cut ? "AI javobi juda uzun bo'lib, kesilib qoldi. Qayta baholab ko'ring." : "AI javobini o'qib bo'lmadi. Qayta baholab ko'ring.");
-  const byIdx = new Map<number, any>((Array.isArray(raw?.answers) ? raw.answers : []).map((x: any) => [Number(x?.idx), x]));
+
+  const byIdx = new Map<number, any>(raws.map((x: any) => [Number(x?.idx), x]));
+  const keys = Object.keys(CRITERIA) as CriterionKey[];
   const answers: AnswerAssessment[] = e.items.map((item) => {
     const max = maxPoints(item.part, item.n);
+    const m = metrics.get(item.idx)!;
     const x = byIdx.get(item.idx);
-    if (!x || !(item.transcript || "").trim()) return { idx: item.idx, transcript: item.transcript, scores: {}, points: 0, max, comment: "Javob yo'q yoki nutq matnga o'girilmadi." };
-    const scores = Object.fromEntries((Object.keys(CRITERIA) as CriterionKey[]).map((k) => [k, clampScore(x?.scores?.[k])])) as Record<CriterionKey, number>;
-    scores.pronunciation = Math.min(scores.pronunciation, 4.5);
+    if (!x || !(item.transcript || "").trim()) return { idx: item.idx, transcript: item.transcript, scores: {}, points: 0, max, metrics: m, comment: "Javob yo'q yoki nutq matnga o'girilmadi." };
+    const crit = x.criteria ?? {};
+    const scores = Object.fromEntries(keys.map((k) => [k, clampScore(crit?.[k]?.score ?? x?.scores?.[k])])) as Record<CriterionKey, number>;
+    const reasons = Object.fromEntries(keys.map((k) => [k, str(crit?.[k]?.reason, 400) ?? ""]).filter(([, v]) => v)) as Partial<Record<CriterionKey, string>>;
+    // ko'rsatkichlar bo'yicha chegaralar
+    const cap = capsFor(m);
+    const applied: string[] = [];
+    for (const k of ["task", "fluency", "lexis", "grammar"] as const) {
+      if (scores[k] > cap[k]) {
+        scores[k] = cap[k];
+        applied.push(k);
+      }
+    }
+    const fixed = pron.get(item.idx);
+    scores.pronunciation = fixed != null ? fixed : Math.min(scores.pronunciation, 3.5);
+    if (fixed != null) {
+      reasons.pronunciation = `Nutqni tanib olish ishonchi ${Math.round((m.confidence ?? 0) * 100)}% — talaffuz shu bo'yicha ${fixed}/5 (taxminiy; AI ovozni eshitmaydi).${reasons.pronunciation ? " " + reasons.pronunciation : ""}`;
+    }
     return {
       idx: item.idx,
       transcript: item.transcript,
       scores,
+      reasons,
+      metrics: m,
+      caps: applied.length ? cap.notes : undefined,
       points: pointsFromScores(scores, max),
       max,
       level: str(x.level, 8),
@@ -190,13 +286,13 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
     tokens,
     assessment: {
       provider: "claude",
-      model: AI_MODEL(),
+      model: MODEL(),
       total,
       max,
       scaled75: max ? Math.round(((total * TOTAL_MAX) / max) * 10) / 10 : 0,
       level: cefr(total, max),
       answers,
-      summary: raw?.summary ? { text: str(raw.summary.text, 1500) ?? "", strengths: list(raw.summary.strengths, 5), weaknesses: list(raw.summary.weaknesses, 5), plan: list(raw.summary.plan, 8) } : undefined,
+      summary: summaryRaw ? { text: str(summaryRaw.text, 1500) ?? "", strengths: list(summaryRaw.strengths, 5), weaknesses: list(summaryRaw.weaknesses, 5), plan: list(summaryRaw.plan, 8) } : undefined,
       approx: true,
     },
   };

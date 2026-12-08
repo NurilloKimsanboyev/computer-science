@@ -10,8 +10,8 @@ import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 import { fmtDate } from "@/lib/format";
 import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/plans";
 
-type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string };
-type Pay = { id: string; kind: "sub" | "track" | "pro"; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
+type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string; speak_enabled?: boolean; speak_plans?: { daily: number; price: number }[] };
+type Pay = { id: string; kind: "sub" | "track" | "pro" | "speak"; daily?: number | null; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
 type Tr = { slug: string; title: string; emoji: string; href: string; access: "open" | "paid"; price: number; lessons: number };
 
 const STATUS: Record<Pay["status"], [string, string]> = {
@@ -21,7 +21,7 @@ const STATUS: Record<Pay["status"], [string, string]> = {
 };
 
 /** Tanlov: oylik obuna (n oy) yoki bitta kurs (slug) */
-type Choice = { kind: "sub"; months: number } | { kind: "pro"; months: number } | { kind: "track"; slug: string };
+type Choice = { kind: "sub"; months: number } | { kind: "pro"; months: number } | { kind: "speak"; daily: number; months: number } | { kind: "track"; slug: string };
 
 function Subscribe() {
   const me = useMe();
@@ -32,6 +32,7 @@ function Subscribe() {
   const [pays, setPays] = useState<Pay[]>([]);
   const [paidUntil, setPaidUntil] = useState<string | null>(null);
   const [proUntil, setProUntil] = useState<string | null>(null);
+  const [speakSub, setSpeakSub] = useState<{ until: string | null; daily: number | null }>({ until: null, daily: null });
   const [live, setLive] = useState<{ link: string; schedule: string } | null>(null);
   const [pst, setPst] = useState<{ blocked: boolean; stale: boolean; todayLeft: number; contact: { handle: string; url: string } | null }>({ blocked: false, stale: false, todayLeft: 2, contact: null });
   const [choice, setChoice] = useState<Choice>({ kind: "sub", months: 1 });
@@ -44,7 +45,7 @@ function Subscribe() {
     const [a, t, b] = await Promise.all([
       api<Pub>("/api/settings"),
       api<{ items: Tr[] }>("/api/tracks"),
-      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; live?: { link: string; schedule: string } | null; blocked?: boolean; stale?: boolean; today_left?: number; contact?: { handle: string; url: string } | null }>("/api/payments"),
+      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; speak_until?: string | null; speak_daily?: number | null; live?: { link: string; schedule: string } | null; blocked?: boolean; stale?: boolean; today_left?: number; contact?: { handle: string; url: string } | null }>("/api/payments"),
     ]);
     if (a.ok) setCfg(a.data);
     if (t.ok) setPaid(t.data.items.filter((x) => x.access === "paid"));
@@ -52,6 +53,7 @@ function Subscribe() {
       setPays(b.data.items);
       setPaidUntil(b.data.paid_until);
       setProUntil(b.data.pro_until ?? null);
+      setSpeakSub({ until: b.data.speak_until ?? null, daily: b.data.speak_daily ?? null });
       setLive(b.data.live ?? null);
       setPst({ blocked: !!b.data.blocked, stale: !!b.data.stale, todayLeft: b.data.today_left ?? 2, contact: b.data.contact ?? null });
     }
@@ -63,7 +65,13 @@ function Subscribe() {
   // #maxsus havolasi bilan kelgan bo'lsa — Maxsus tarifni tanlab qo'yamiz
   useEffect(() => {
     if (cfg?.pro_enabled && typeof window !== "undefined" && window.location.hash === "#maxsus") setChoice({ kind: "pro", months: 1 });
-  }, [cfg?.pro_enabled]);
+    // #speaking havolasi (ixtiyoriy ?d=5 — tarif)
+    if (cfg?.speak_enabled && cfg.speak_plans?.length && typeof window !== "undefined" && window.location.hash === "#speaking") {
+      const d = Number(new URLSearchParams(window.location.search).get("d"));
+      const plan = cfg.speak_plans.find((x) => x.daily === d) ?? cfg.speak_plans[Math.min(1, cfg.speak_plans.length - 1)];
+      setChoice({ kind: "speak", daily: plan.daily, months: 1 });
+    }
+  }, [cfg?.pro_enabled, cfg?.speak_enabled, cfg?.speak_plans]);
 
   // Kurs sahifasidan kelgan bo'lsa — o'sha kursni tanlab qo'yamiz
   useEffect(() => {
@@ -88,14 +96,17 @@ function Subscribe() {
   const subOn = isPaid(paidUntil);
   const pickTrack = choice.kind === "track" ? paid.find((t) => t.slug === choice.slug) : undefined;
   const proOn = isPaid(proUntil);
-  const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : pickTrack?.price ?? 0;
-  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
+  const speakPlans = cfg.speak_enabled ? cfg.speak_plans ?? [] : [];
+  const speakPrice = choice.kind === "speak" ? speakPlans.find((x) => x.daily === choice.daily)?.price ?? 0 : 0;
+  const speakOn = isPaid(speakSub.until);
+  const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : choice.kind === "speak" ? speakPrice * choice.months : pickTrack?.price ?? 0;
+  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : choice.kind === "speak" ? `🎤 Speaking · kuniga ${choice.daily} ta · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-    const body = choice.kind === "track" ? { kind: "track", track: choice.slug, note } : { kind: choice.kind, months: choice.months, note };
+    const body = choice.kind === "track" ? { kind: "track", track: choice.slug, note } : choice.kind === "speak" ? { kind: "speak", daily: choice.daily, months: choice.months, note } : { kind: choice.kind, months: choice.months, note };
     const r = await api("/api/payments", body);
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Xatolik" });
@@ -186,6 +197,45 @@ function Subscribe() {
         </div>
       </div>
 
+      {speakPlans.length > 0 && (
+        <section className="spk-plans" id="speaking">
+          <div className="spk-head">
+            <div>
+              <h2>🎤 Speaking simulyatori — alohida obuna</h2>
+              <p className="small">
+                Multilevel (CEFR) Speaking imtihoniga tayyorlanayotganlar uchun. Rasmiy formatdagi to&apos;liq test topshirasiz, har bir javobingiz
+                mezonlar bo&apos;yicha asoslab baholanadi, xatolaringiz ko&apos;rsatiladi va namunaviy javob beriladi. Natija Telegram&apos;ga ham keladi.
+                Bu obuna faqat Speaking simulyatorini ochadi — kurslar unga kirmaydi.
+              </p>
+            </div>
+            {me && speakOn && <div className="msg good" style={{ margin: 0 }}>Faol: kuniga {speakSub.daily} ta · {fmtDate(speakSub.until)} gacha</div>}
+          </div>
+          <div className="spk-grid">
+            {speakPlans.map((p, i) => {
+              const on = choice.kind === "speak" && choice.daily === p.daily;
+              return (
+                <button key={p.daily} type="button" className={`spk-plan${on ? " on" : ""}${i === 1 ? " pop" : ""}`} onClick={() => setChoice({ kind: "speak", daily: p.daily, months: choice.kind === "speak" ? choice.months : 1 })}>
+                  {i === 1 && <span className="plan-badge">Tavsiya</span>}
+                  <b className="spk-n">{p.daily}</b>
+                  <span className="spk-l">ta imtihon / kuniga</span>
+                  <span className="spk-p">{fmtSum(p.price)}<small> / 30 kun</small></span>
+                </button>
+              );
+            })}
+          </div>
+          {choice.kind === "speak" && (
+            <div className="row" style={{ gap: 6, marginTop: 10 }}>
+              {[1, 3].map((m) => (
+                <button key={m} type="button" className={`btn${choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ ...choice, months: m })}>
+                  {m} oy · {fmtSum(speakPrice * m)}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="small" style={{ marginTop: 10 }}>Oylik «Obuna» va «Maxsus» tarifda ham Speaking imtihonlari bor. Bir nechta obunangiz bo&apos;lsa, qaysi birida kunlik limit ko&apos;proq ajratilgan bo&apos;lsa, o&apos;sha amal qiladi.</p>
+        </section>
+      )}
+
       {paid.length > 0 && (
         <>
           <h2 id="maxsus-kurslar">Maxsus kurslar</h2>
@@ -272,7 +322,7 @@ function Subscribe() {
                     {pays.map((p) => (
                       <tr key={p.id}>
                         <td>{fmtDate(p.created_at)}</td>
-                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
+                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "speak" ? `🎤 Speaking · kuniga ${p.daily} ta · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
                         <td>{fmtSum(p.amount)}</td>
                         <td><span className={`pill ${STATUS[p.status][1]}`}>{STATUS[p.status][0]}</span>{p.admin_note && <div className="small">{p.admin_note}</div>}</td>
                       </tr>

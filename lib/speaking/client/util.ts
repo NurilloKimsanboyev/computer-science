@@ -28,6 +28,13 @@ export const store = {
       /* maxfiy rejim */
     }
   },
+  del(k: string) {
+    try {
+      localStorage.removeItem(k);
+    } catch {
+      /* maxfiy rejim */
+    }
+  },
 };
 
 export async function withRetry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getSettings } from "@/lib/server/settings";
+import { fmtSum } from "@/lib/plans";
 
 export const metadata = {
   title: "Speaking imtihoni: Multilevel (CEFR) va IELTS",
@@ -6,7 +8,11 @@ export const metadata = {
   alternates: { canonical: "/speaking" },
 };
 
-export default function SpeakingHub() {
+export const dynamic = "force-dynamic";
+
+export default async function SpeakingHub() {
+  const st = await getSettings().catch(() => null);
+  const plans = st?.speak_enabled ? st.speak_plans : [];
   return (
     <div className="wrap">
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Speaking</div>
@@ -35,6 +41,24 @@ export default function SpeakingHub() {
           <span className="btn">Batafsil</span>
         </Link>
       </div>
+      {plans.length > 0 && (
+        <section className="card stack sp-plans">
+          <div>
+            <h2>Speaking simulyatori obunasi</h2>
+            <p className="note">Faqat Speaking uchun alohida oylik obuna. Har bir imtihon — AI baholash, mezonlar bo‘yicha asoslar, namunaviy javoblar va Telegram’ga hisobot.</p>
+          </div>
+          <div className="sp-plan-grid">
+            {plans.map((p, i) => (
+              <Link key={p.daily} href={`/subscribe?d=${p.daily}#speaking`} className={`sp-plan${i === 1 ? " pop" : ""}`}>
+                <b>{p.daily}</b>
+                <span>ta imtihon / kuniga</span>
+                <strong>{fmtSum(p.price)}</strong>
+                <small>30 kun</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -63,6 +63,25 @@ export interface AnswerAssessment {
   errors?: { wrong: string; correct: string; why?: string }[];
   betterAnswer?: string;
   vocabulary?: string[];
+  /** Har bir mezon bo'yicha asos: javobdan dalil bilan (o'zbekcha) */
+  reasons?: Partial<Record<CriterionKey, string>>;
+  /** Server o'lchagan ko'rsatkichlar (baholash shularga tayanadi) */
+  metrics?: AnswerMetrics;
+  /** Ko'rsatkichlar sababli cheklangan ballar haqida izoh */
+  caps?: string[];
+}
+
+export interface AnswerMetrics {
+  words: number;
+  seconds: number;
+  wpm: number;
+  /** kutilgan so'z miqdorining necha foizi aytilgan (0..1+) */
+  coverage: number;
+  /** turli so'zlar ulushi (lug'at xilma-xilligi) */
+  variety: number;
+  linkers: number;
+  complex: number;
+  confidence: number | null;
 }
 
 export interface ExamAssessment {

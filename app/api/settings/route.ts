@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/server/settings";
 export async function GET() {
   try {
     const s = await getSettings();
-    return ok({ self_enabled: s.self_enabled, price: s.price, card: s.card, holder: s.holder, trial: s.trial, pro_enabled: s.pro_enabled, pro_price: s.pro_price, pro_schedule: s.pro_schedule, ai_enabled: s.ai_enabled && !!process.env.ANTHROPIC_API_KEY });
+    return ok({ self_enabled: s.self_enabled, price: s.price, card: s.card, holder: s.holder, trial: s.trial, pro_enabled: s.pro_enabled, pro_price: s.pro_price, pro_schedule: s.pro_schedule, speak_enabled: s.speak_enabled, speak_plans: s.speak_plans, ai_enabled: s.ai_enabled && !!process.env.ANTHROPIC_API_KEY });
   } catch (e) {
     return serverError(e);
   }
