@@ -141,7 +141,7 @@ export const aiLessons: AiLesson[] = [
 
 Misol:
 Kurs: Kompyuter savodxonligi
-Post: 💻 Kompyuterdan qo'rqmang! 24 soatda Word, Excel va internetni o'rganing. Online, haftasiga 3 kun. Joylar cheklangan — hoziroq yoziling! 👉 @kn_course
+Post: 💻 Kompyuterdan qo'rqmang! 24 soatda Word, Excel va internetni o'rganing. Online, haftasiga 3 kun. Joylar cheklangan — hoziroq yoziling! 👉 @unibilimuz
 
 Endi shu uslubda yoz:
 Kurs: AI dan samarali foydalanish`,

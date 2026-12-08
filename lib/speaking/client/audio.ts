@@ -1,4 +1,5 @@
 // Microphone: level meter + one MediaRecorder per answer.
+export const MIC_CONSTRAINTS: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 export class Mic {
   ctx: AudioContext | null = null;
   stream: MediaStream | null = null;
@@ -16,11 +17,13 @@ export class Mic {
     return this.ctx;
   }
 
-  async init() {
-    if (this.stream) return;
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Brauzer mikrofonni qo‘llab-quvvatlamaydi. Chrome, Edge yoki Safari’dan foydalaning.");
+  /** given — brauzerning <usermedia> elementi bergan tayyor oqim (ruxsat qayta berilganda) */
+  async init(given?: MediaStream) {
+    if (this.stream && !given) return;
+    if (given) this.release();
+    if (!given && !navigator.mediaDevices?.getUserMedia) throw new Error("Brauzer mikrofonni qo‘llab-quvvatlamaydi. Chrome, Edge yoki Safari’dan foydalaning.");
     if (typeof MediaRecorder === "undefined") throw new Error("Bu brauzer audio yozishni qo‘llab-quvvatlamaydi.");
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    this.stream = given ?? (await navigator.mediaDevices.getUserMedia({ audio: MIC_CONSTRAINTS }));
     const ctx = this.ensureCtx();
     const src = ctx.createMediaStreamSource(this.stream);
     this.analyser = ctx.createAnalyser();
@@ -112,6 +115,19 @@ export class Mic {
     o.stop(ctx.currentTime + dur + 0.02);
   }
 }
+
+/** Mikrofon ruxsati holati: "granted" | "denied" | "prompt" | "unknown" */
+export async function micPermission(): Promise<string> {
+  try {
+    const st = await navigator.permissions?.query({ name: "microphone" as PermissionName });
+    return st?.state ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/** Ruxsat rad etilganmi (brauzer yoki tizim darajasida) */
+export const isPermissionError = (e: unknown) => ["NotAllowedError", "SecurityError", "PermissionDeniedError"].includes((e as { name?: string })?.name ?? "");
 
 export function micError(e: unknown): string {
   const n = (e as { name?: string })?.name;

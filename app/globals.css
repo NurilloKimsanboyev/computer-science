@@ -3632,3 +3632,53 @@ a.card:hover .emoji { animation: none; }
 .spk-l { color: var(--muted); font-size: .85rem; margin-bottom: 8px; }
 .spk-p { font-weight: 700; font-size: 1.05rem; }
 .spk-p small { font-weight: 400; color: var(--muted); }
+
+/* ===== UniBilim yuklanish animatsiyasi («Bit zinapoyasi») ===== */
+.ll { --ll-ink: var(--logo-ink, #1E2A5A); --ll-goal: #F59E0B; --ll-t: 2.4s; display: inline-flex; flex-direction: column; align-items: center; gap: 14px; }
+[data-theme="dark"] .ll { --ll-ink: #c7d2fe; }
+.ll-full { min-height: 60vh; display: grid; place-items: center; animation: llIn .3s ease both .15s; }
+@keyframes llIn { from { opacity: 0; } to { opacity: 1; } }
+.ll-svg { overflow: visible; }
+.ll-c, .ll-goal, .ll-ring { transform-box: fill-box; transform-origin: 50% 100%; }
+.ll-c { fill: none; stroke: var(--ll-ink); stroke-width: 3.2; opacity: 0; animation: llCell var(--ll-t) cubic-bezier(.34, 1.56, .64, 1) infinite, llBit var(--ll-t) ease-in-out infinite; animation-delay: calc(var(--i) * 70ms), calc(var(--i) * 45ms); }
+.ll-c.f { fill: var(--ll-ink); stroke: none; animation-name: llCell, none; }
+/* katak paydo bo'ladi (pastdan sakrab), oxirida hammasi birga yengil yo'qoladi */
+@keyframes llCell {
+  0% { opacity: 0; transform: translateY(6px) scale(.4); }
+  14% { opacity: 1; transform: translateY(0) scale(1); }
+  82% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(-2px) scale(.85); }
+}
+/* bo'sh kataklar bir lahza «1» ga aylanadi — ma'lumot zinapoya bo'ylab yuqoriga oqadi */
+@keyframes llBit {
+  0%, 52% { fill: transparent; }
+  58% { fill: var(--ll-ink); }
+  66%, 100% { fill: transparent; }
+}
+.ll-goal { fill: var(--ll-goal); opacity: 0; animation: llGoal var(--ll-t) cubic-bezier(.3, 1.4, .5, 1) infinite; transform-origin: 50% 100%; }
+@keyframes llGoal {
+  0%, 38% { opacity: 0; transform: translateY(-22px) scale(.6); }
+  50% { opacity: 1; transform: translateY(0) scale(1.1, .9); }
+  56% { transform: translateY(-3px) scale(.96, 1.06); }
+  62%, 82% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(-4px) scale(.85); }
+}
+.ll-ring { fill: none; stroke: var(--ll-goal); stroke-width: 1.6; opacity: 0; transform-origin: 50% 50%; animation: llRing var(--ll-t) ease-out infinite; }
+@keyframes llRing {
+  0%, 50% { opacity: 0; transform: scale(1.15); }
+  53% { opacity: .85; transform: scale(1.2); }
+  80%, 100% { opacity: 0; transform: scale(2.3); }
+}
+.ll-shadow { fill: var(--ll-ink); opacity: .08; transform-box: fill-box; transform-origin: 50% 50%; animation: llShadow var(--ll-t) ease-in-out infinite; }
+@keyframes llShadow { 0%, 100% { transform: scaleX(.5); opacity: .03; } 50%, 82% { transform: scaleX(1); opacity: .1; } }
+.ll-label { font-size: .85rem; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.ll-label i { font-style: normal; animation: llDot 1.2s infinite; opacity: .2; }
+.ll-label i:nth-child(2) { animation-delay: .2s; }
+.ll-label i:nth-child(3) { animation-delay: .4s; }
+@keyframes llDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ll-c, .ll-goal { animation: none; opacity: 1; }
+  .ll-ring { display: none; }
+  .ll-svg { animation: llPulse 1.6s ease-in-out infinite; }
+  @keyframes llPulse { 50% { opacity: .55; } }
+}

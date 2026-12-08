@@ -4,6 +4,7 @@ import { api } from "@/lib/account";
 import { DEFAULT_SETTINGS, fmtSum, Settings } from "@/lib/plans";
 import type { Overview } from "@/lib/dashboardTypes";
 import TelegramCard from "./TelegramCard";
+import IndexNowCard from "./IndexNowCard";
 import NotifyCard from "./NotifyCard";
 import { TIER_EMOJI, TIER_IDS, TIER_LABEL, type TierId } from "@/lib/aiTiers";
 
@@ -62,7 +63,7 @@ export default function SettingsTab({ data }: { data: Overview }) {
         <span className="hint">Siz qo'shgan materiallar talabalarga "by …" bo'lib shu ism bilan ko'rinadi.</span>
       </div>
       <h3>⭐ Obuna va to'lov</h3>
-      <p className="small" style={{ marginTop: 0 }}>Asosiy darslar bepul. Maxsus kurslarni Yo'nalishlar bo'limida "⭐ Maxsus kurs" deb belgilaysiz; ular oylik obuna yoki alohida narxi bilan ochiladi.</p>
+      <p className="small" style={{ marginTop: 0 }}>Har bir bo'limning dastlabki 2 ta darsi hammaga bepul. Maxsus kurslarni Yo'nalishlar bo'limida "⭐ Maxsus kurs" deb belgilaysiz; ular oylik obuna yoki alohida narxi bilan ochiladi.</p>
       <div className="row" style={{ alignItems: "flex-start" }}>
         <div className="field" style={{ width: 200 }}>
           <label>Oylik obuna narxi (so'm)</label>
@@ -131,6 +132,9 @@ export default function SettingsTab({ data }: { data: Overview }) {
 
       <h3 style={{ marginTop: 24 }}>📣 To&apos;lov xabarlari (Telegram)</h3>
       <NotifyCard />
+
+      <h3 style={{ marginTop: 24 }}>🔎 Qidiruv tizimlari</h3>
+      <IndexNowCard />
 
       <h3 style={{ marginTop: 24 }}>🤖 AI ustoz</h3>
       {!meta.ai_key && (

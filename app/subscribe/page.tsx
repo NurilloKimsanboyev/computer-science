@@ -120,7 +120,7 @@ function Subscribe() {
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
       <h1>Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
-        Asosiy darslar bepul va hammaga ochiq. ⭐ belgili maxsus kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi.
+        Har bir bo&apos;limning dastlabki 2 ta darsi bepul. Qolgan darslar va ⭐ maxsus kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi.
       </p>
       {me && proOn ? (
         <div className="msg good">💎 Maxsus tarifingiz faol: {fmtDate(proUntil)} gacha. Barcha kurslar, jonli darslar va kengaytirilgan AI ochiq.</div>
@@ -150,7 +150,7 @@ function Subscribe() {
             )}
             <li>Speaking imtihonini ko&apos;proq topshirish — AI baho va xatolar tahlili</li>
             {cfg.ai_enabled && <li>AI ustoz suhbatni ikki baravar uzoqroq eslaydi va kattaroq kodni tekshiradi</li>}
-            <li>Muddat tugasa, bepul darslar ochiqligicha qoladi</li>
+            <li>Muddat tugasa ham har bo&apos;limning dastlabki 2 ta darsi ochiq qoladi</li>
           </ul>
           <div className="row" style={{ gap: 6 }}>
             {[1, 3, 6].map((m) => (

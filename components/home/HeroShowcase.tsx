@@ -51,7 +51,7 @@ const scenes = (sp: Special): Scene[] => [
     title: "Sun'iy intellektni noldan o'rganing",
     sub: "Maktab o'quvchilari uchun: infografika, tajribalar va gapiruvchi SI ustoz",
     media: "Kurs sizning sur'atingizga moslashadi", progress: 38,
-    widget: { kind: "list", items: ["Gapiruvchi SI ustoz", "Test va qayta o'rganish", "XP va reytinglar"], foot: "Birinchi darslar bepul" },
+    widget: { kind: "list", items: ["Gapiruvchi SI ustoz", "Test va qayta o'rganish", "XP va reytinglar"], foot: "Dastlabki 2 ta dars bepul" },
     ai: "Sun'iy intellekt sehr emas — u misollardan o'rganadi. Birinchi darsda buni o'zingiz sinab ko'rasiz!",
   },
   {

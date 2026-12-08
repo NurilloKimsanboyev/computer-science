@@ -78,7 +78,7 @@ export default function LoginPage() {
         {why === "guest" && (
           <div className="auth-gate" role="status">
             <b>🔐 Davom etish uchun tizimga kiring</b>
-            <span>Har bir kursning dastlabki darslari ochiq. Keyingi darslar, mashqlar va natijalaringizni saqlash uchun hisob kerak — ro&apos;yxatdan o&apos;tish bepul. Kirganingizdan keyin shu darsga qaytasiz.</span>
+            <span>Har bir bo&apos;limning dastlabki 2 ta darsi bepul. Davom etish va natijalaringizni saqlash uchun tizimga kiring — kirganingizdan keyin shu darsga qaytasiz.</span>
           </div>
         )}
 

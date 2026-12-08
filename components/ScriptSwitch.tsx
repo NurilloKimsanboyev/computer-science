@@ -60,7 +60,28 @@ function walk(root: Node) {
   }
 }
 
+/**
+ * Sahifa React tomonidan to'liq "jonlantirilguncha" (hydration) matnga tegmaymiz: aks holda server HTML'i bilan
+ * brauzerdagi matn farq qilib, React xato beradi. Shuning uchun birinchi o'girish sahifa yuklanib, brauzer bo'shaganda.
+ */
+let pending = 0;
+function whenHydrated(run: () => void) {
+  const id = ++pending;
+  const go = () => {
+    if (id !== pending) return; // orada boshqa rejim tanlangan
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(() => id === pending && run(), { timeout: 400 });
+    else setTimeout(() => id === pending && run(), 60);
+  };
+  if (document.readyState === "complete") go();
+  else window.addEventListener("load", go, { once: true });
+}
+
 function scriptEnable(fn: (s: string) => string, lang: string) {
+  whenHydrated(() => scriptEnableNow(fn, lang));
+}
+
+function scriptEnableNow(fn: (s: string) => string, lang: string) {
   if (obs) scriptDisable();
   conv = fn;
   walk(document.body);
@@ -96,6 +117,7 @@ export const cyrDisable = () => scriptDisable();
 export const newDisable = () => scriptDisable();
 
 function scriptDisable() {
+  pending++; // kutilayotgan yoqish bekor
   obs?.disconnect();
   obs = null;
   titleObs?.disconnect();

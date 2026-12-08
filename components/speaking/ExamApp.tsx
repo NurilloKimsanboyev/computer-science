@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api, fmt, store, when, withRetry } from "@/lib/speaking/client/util";
-import { Mic, micError } from "@/lib/speaking/client/audio";
+import { isPermissionError, Mic, micError, micPermission } from "@/lib/speaking/client/audio";
+import MicGate from "./MicGate";
 import { toMp3 } from "@/lib/speaking/client/mp3";
 import { initSpeech, primeSpeech, say, testSpeech } from "@/lib/speaking/client/speech";
 import { asrSupported, inAppBrowser, probeAsr, Recognizer, type AsrResult } from "@/lib/speaking/client/recognize";
@@ -111,6 +112,9 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
   const [offer, setOffer] = useState<{ examId: string; done: number; total: number; mode: Mode } | null>(null);
   const [batt, setBatt] = useState<Battery | null>(null);
   const [touch, setTouch] = useState(false);
+  // mikrofon ruxsati: oyna (keyin nima qilish kerak) va avvaldan rad etilganligi
+  const [gate, setGate] = useState<"start" | "test" | "resume" | null>(null);
+  const [micDenied, setMicDenied] = useState(false);
   const [candidate, setCandidate] = useState(viewer.admin ? "" : viewer.name);
   const [mode, setMode] = useState<Mode>("full");
   const [tts, setTts] = useState(true);
@@ -160,6 +164,34 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
       })
       .catch(() => undefined);
   }, []);
+
+  /* ---------- mikrofon ruxsati avvaldan rad etilganmi ---------- */
+  useEffect(() => {
+    let st: PermissionStatus | null = null;
+    const upd = () => setMicDenied(st?.state === "denied");
+    micPermission().then((v) => setMicDenied(v === "denied"));
+    navigator.permissions?.query({ name: "microphone" as PermissionName }).then((x) => {
+      st = x;
+      x.addEventListener("change", upd);
+    }).catch(() => undefined);
+    return () => st?.removeEventListener("change", upd);
+  }, []);
+
+  /** Ruxsat oynasidan oqim keldi — to'xtagan amalni davom ettiramiz */
+  async function onGateStream(stream: MediaStream) {
+    const then = gate;
+    setGate(null);
+    setMicDenied(false);
+    try {
+      await mic.current.init(stream);
+    } catch (e) {
+      setMsg({ text: micError(e), err: true });
+      return;
+    }
+    if (then === "start") void start();
+    else if (then === "test") void micTest();
+    else if (then === "resume") void resume();
+  }
 
   /* ---------- batareya (Android Chrome'da mavjud) ---------- */
   useEffect(() => {
@@ -264,6 +296,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
       await mic.current.init();
     } catch (e) {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      if (isPermissionError(e)) return setGate("start");
       setMsg({ text: micError(e), err: true });
       return;
     }
@@ -434,9 +467,12 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     if (tts) primeSpeech();
     mic.current.ensureCtx();
     try {
-      mic.current.release();
-      await mic.current.init();
+      if (!mic.current.stream?.getAudioTracks().some((t) => t.readyState === "live")) {
+        mic.current.release();
+        await mic.current.init();
+      }
     } catch (e) {
+      if (isPermissionError(e)) return setGate("resume");
       setPaused((p) => (p ? { ...p, err: micError(e) } : p));
       setMsg({ text: micError(e), err: true });
       return;
@@ -561,6 +597,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
       mic.current.beep(880, 0.25);
       setMsg({ text: "Mikrofon ulandi. Biror narsa gapiring — yashil chiziq harakatlanishi kerak." });
     } catch (e) {
+      if (isPermissionError(e)) return setGate("test");
       setMsg({ text: micError(e), err: true });
     }
   }
@@ -628,7 +665,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
           </div>
         </div>
         <div className="exam-bottom">
-          <div className={`mic${live ? " live" : ""}`}>
+          <div className={`mic${live ? " is-rec" : ""}`}>
             <svg className="mic-ic" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="9" y="3" width="6" height="11" rx="3" />
               <path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" strokeWidth="2" strokeLinecap="round" />
@@ -651,6 +688,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
     const low = batt && !batt.charging && batt.level < 0.15;
     return (
       <div className="wrap">
+        {gate && <MicGate reason={gate === "resume" ? "Davom etish uchun mikrofon kerak — u o‘chib qolgan." : undefined} onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
         <section className="card proc stack pause-card">
           <div className="pause-ic" aria-hidden>⏸</div>
           <h2>Imtihon to‘xtatildi</h2>
@@ -712,6 +750,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
 
   return (
     <div className="wrap">
+      {gate && <MicGate reason={gate === "resume" ? "Davom etish uchun mikrofon kerak — u o‘chib qolgan." : undefined} onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
       <header className="top">
         <div className="brand">
           <h1>Multilevel Speaking imtihoni</h1>
@@ -842,6 +881,12 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
           </div>
           {msg && <div className={msg.err ? "note err" : "note"}>{msg.text}</div>}
           
+          {micDenied && !gate && (
+            <div className="banner mic-off">
+              🎤 Mikrofon bu sayt uchun o‘chirilgan.{" "}
+              <button className="primary" onClick={() => setGate("test")}>Mikrofonni yoqish</button>
+            </div>
+          )}
           <div className="note" id="limitMsg">
             {viewer.admin ? (
               "Admin rejimi: limit yo‘q."

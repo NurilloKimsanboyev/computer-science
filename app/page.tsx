@@ -31,7 +31,7 @@ const Ico = ({ d, size = 22 }: { d: React.ReactNode; size?: number }) => (
 
 /** Hero ostida aylanib o'tuvchi yorliqlar */
 const perks = [
-  "Asosiy darslar bepul",
+  "Har bir bo'limda 2 ta dars bepul",
   "O'qituvchi ko'magida jonli darslar",
   "⭐ Maxsus chuqurlashtirilgan kurslar",
   "🤖 Sun'iy intellekt kursi — 0 dan",
@@ -57,10 +57,10 @@ const steps = [
 
 const faq = [
   { q: "Darslar qaysi tilda?", a: "O'zbek tilida, yangi lotin alifbosida (Ö, Ğ, Ş, Ç). Kirill yozuvi qulayroq bo'lsa, yuqoridagi UZ tugmasidan almashtiring." },
-  { q: "Darslar pullikmi?", a: "Asosiy darslar bepul. Har kursning dastlabki darslarini ro'yxatdan o'tmasdan ko'rasiz, davomi uchun bepul hisob ochish kifoya. «Samarali» obuna va ⭐ maxsus chuqurlashtirilgan kurslar — pullik." },
+  { q: "Darslar pullikmi?", a: "Har bir bo'limning dastlabki 2 ta darsi bepul — ularni ro'yxatdan o'tmasdan ham ko'rasiz. Qolgan darslar va ⭐ maxsus kurslar oylik obuna bilan ochiladi." },
   { q: "Maxsus kursni qanday ochaman?", a: "Ikki yo'li bor. Oylik obuna olsangiz, hamma maxsus kurslar ochiladi. Yoki bitta kursni bir marta sotib olasiz va u doim sizda qoladi. To'lovni tekshirganimizdan keyin kurs o'zi ochiladi." },
   { q: "Telefondan foydalansa bo'ladimi?", a: "Bo'ladi. Darslar, testlar va kod maydoni telefonda ham ishlaydi. Faqat 3D yig'ish va uzun kod yozish uchun kompyuter qulayroq." },
-  { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham bepul darslar yopilib qolmaydi." },
+  { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham har bir bo'limning dastlabki 2 ta darsi ochiq qoladi." },
 ];
 
 const short = (s: string, n = 78) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);

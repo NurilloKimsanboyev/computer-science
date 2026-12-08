@@ -8,23 +8,24 @@ import { accessIndex, catalog, type PaidTrack } from "./tracks";
 /** Mehmonga har bir kursdan nechta dars ochiq (Vercel'da GUEST_PREVIEW_LESSONS bilan o'zgartirish mumkin) */
 export const GUEST_PREVIEW = Math.max(0, Number(process.env.GUEST_PREVIEW_LESSONS ?? 2) || 0);
 
-/** Mehmon uchun ochiq darslar: har bir bo'lim/kursning birinchi GUEST_PREVIEW tasi (pullik kurslardan tashqari) */
-async function guestKeys(lockedKeys: Set<string>): Promise<string[]> {
+/** Hammaga bepul darslar: har bir bo'lim/kursning birinchi GUEST_PREVIEW tasi (obuna bilan ochiladigan kurslarda ham) */
+async function previewKeys(): Promise<string[]> {
   const out: string[] = [];
   for (const sec of unlockSections) out.push(...sec.lessons.slice(0, GUEST_PREVIEW).map((l) => l.href));
   try {
-    for (const t of await catalog()) if (t.kind === "custom" && t.access !== "paid") out.push(...t.lessons.slice(0, GUEST_PREVIEW).map((l) => l.href));
+    for (const t of await catalog()) out.push(...t.lessons.slice(0, GUEST_PREVIEW).map((l) => l.href));
   } catch {
     /* baza javob bermasa — faqat kodda yozilgan bo'limlar */
   }
-  return [...new Set(out)].filter((k) => !lockedKeys.has(k));
+  return [...new Set(out)];
 }
 
 /**
  * Kirish modeli (v9):
  *  - Ro'yxatdan o'tmagan mehmon har bir kursning faqat dastlabki GUEST_PREVIEW ta darsini ko'radi
  *    (aniq chegara). Undan keyingi darsga o'tganda tizimga kirish majburiy: /login?next=... ga yuboriladi.
- *  - Tizimga kirgan o'quvchiga barcha bepul darslar ochiq.
+ *  - Har bir bo'lim/kursning dastlabki GUEST_PREVIEW ta darsi hammaga bepul (obuna bilan ochiladigan kurslarda ham).
+ *  - Tizimga kirgan o'quvchiga obunasiz yo'nalishlarning barcha darslari ochiq.
  *  - Dashboardda "Obuna bilan" (access = paid) deb belgilangan yo'nalishlar darslari faqat
  *    faol oylik obunasi bor yoki shu kursni alohida sotib olgan o'quvchiga ochiladi.
  *  - Ustoz va administrator hammasini ko'radi.
@@ -64,7 +65,8 @@ async function access(): Promise<{ v: Visible; s: StudentRow | null }> {
   const sub = !!s && isPaid(s.paid_until);
   const lockedTracks = idx.paid.filter((t) => !trackOpenFor(t, sub, owned));
   const lockedKeys = new Set(lockedTracks.flatMap((t) => t.keys));
-  const keys = s ? [...new Set([...builtinKeys, ...idx.customKeys])].filter((k) => !lockedKeys.has(k)) : await guestKeys(lockedKeys);
+  const free = await previewKeys();
+  const keys = s ? [...new Set([...[...builtinKeys, ...idx.customKeys].filter((k) => !lockedKeys.has(k)), ...free])] : free;
   return {
     v: {
       all: false,
