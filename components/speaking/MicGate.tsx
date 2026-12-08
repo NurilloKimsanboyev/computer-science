@@ -77,19 +77,89 @@ export default function MicGate({ reason, onStream, onClose }: Props) {
       finish(s);
     } catch (e) {
       const n = (e as { name?: string })?.name;
-      setErr(n === "NotReadableError" || n === "NotFoundError" ? "os" : "denied");
+      const m = String((e as { message?: string })?.message ?? "");
+      // macOS/Windows mikrofonni brauzerga bermagan: Chrome "Permission denied by system" deydi
+      setErr(n === "NotReadableError" || n === "NotFoundError" || /system/i.test(m) ? "os" : "denied");
     } finally {
       setBusy(false);
     }
   }
 
-  const steps = isIOS()
-    ? ["Manzil satridagi «aA» belgisini bosing", "«Veb-sayt sozlamalari» → «Mikrofon» → «Ruxsat berish»", "Sahifaga qayting — imtihon o‘zi davom etadi"]
-    : isSafari()
-      ? ["Yuqoridagi menyuda «Safari» → «Settings for unibilim.uz…» ni bosing", "«Microphone» qatorida «Allow» ni tanlang", "Sahifaga qayting — imtihon o‘zi davom etadi"]
-      : isAndroid()
-        ? ["Manzil satri chap tomonidagi belgini (⚙ yoki 🔒) bosing", "«Ruxsatlar» → «Mikrofon» → «Ruxsat berish»", "Sahifaga qayting — imtihon o‘zi davom etadi"]
-        : ["Manzil satri chap tomonidagi belgini (🔒 yoki ⚙) bosing", "«Mikrofon» yonidagi tugmani yoqing", "Sahifa yangilanishini taklif qilsa — rozilik bering"];
+  const isMac = /Macintosh|Mac OS X/i.test(ua()) && !isIOS();
+  const isWin = /Windows/i.test(ua());
+  const origin = typeof location === "undefined" ? "https://unibilim.uz" : location.origin;
+  // brauzerning shu sayt sozlamalari sahifasi (sahifadan ochib bo'lmaydi — nusxalab qo'yiladi)
+  const settingsUrl = /Edg\//.test(ua())
+    ? `edge://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
+    : /YaBrowser/.test(ua())
+      ? `browser://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
+      : /OPR\//.test(ua())
+        ? `opera://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
+        : /Chrome|CriOS/.test(ua()) && !isIOS() && !isAndroid()
+          ? `chrome://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
+          : null;
+  const [copied, setCopied] = useState(false);
+  const copy = () => settingsUrl && navigator.clipboard?.writeText(settingsUrl).then(() => setCopied(true)).catch(() => undefined);
+  const kbd = isMac ? "⌘ + V" : "Ctrl + V";
+
+  const siteHelp = isIOS() ? (
+    <ol>
+      <li>Ekranning pastki yoki yuqori qismidagi manzil satrida <b>«aA»</b> belgisini bosing.</li>
+      <li><b>«Veb-sayt sozlamalari»</b> (Website Settings) ni tanlang.</li>
+      <li><b>«Mikrofon»</b> → <b>«Ruxsat berish»</b> (Allow).</li>
+      <li>Shu yerga qaytib, <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  ) : isSafari() ? (
+    <ol>
+      <li>Ekranning eng tepasidagi menyuda <b>Safari</b> → <b>«Settings for {location.host}…»</b> ni bosing.</li>
+      <li><b>Microphone</b> qatorida <b>Allow</b> ni tanlang.</li>
+      <li>Shu yerga qaytib, <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  ) : isAndroid() ? (
+    <ol>
+      <li>Manzil satrining chap tomonidagi belgini bosing (⚙ yoki qulf).</li>
+      <li><b>«Ruxsatlar»</b> → <b>«Mikrofon»</b> → <b>«Ruxsat berish»</b>.</li>
+      <li>Shu yerga qaytib, <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  ) : settingsUrl ? (
+    <ol>
+      <li>
+        <button className="mg-copy" onClick={copy}>{copied ? "✓ Nusxalandi" : "📋 Sozlamalar manzilini nusxalash"}</button>
+      </li>
+      <li>Yangi tab oching (<b>{isMac ? "⌘ + T" : "Ctrl + T"}</b>), manzil satriga joylang (<b>{kbd}</b>) va <b>Enter</b> ni bosing.</li>
+      <li>Ochilgan sahifada <b>«Mikrofon»</b> qatorini toping va <b>«Ruxsat berish»</b> (Allow) ni tanlang.</li>
+      <li>Shu tabga qayting — imtihon o‘zi davom etadi.</li>
+    </ol>
+  ) : (
+    <ol>
+      <li>Manzil satrining chap tomonidagi qulf (🔒) belgisini bosing.</li>
+      <li><b>«Mikrofon»</b> → <b>«Ruxsat berish»</b>.</li>
+      <li>Shu yerga qaytib, <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  );
+
+  const osHelp = isMac ? (
+    <ol>
+      <li>
+        <a className="mg-copy" href="x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone">🔧 Mac sozlamalarini ochish</a>
+      </li>
+      <li>Ro‘yxatda brauzeringizni (<b>Google Chrome</b>, Safari…) toping va yonidagi tugmani <b>yoqing</b>.</li>
+      <li>Mac brauzerni qayta ochishni so‘rasa — <b>«Quit &amp; Reopen»</b> ni bosing, keyin shu sahifaga qayting.</li>
+    </ol>
+  ) : isWin ? (
+    <ol>
+      <li>
+        <a className="mg-copy" href="ms-settings:privacy-microphone">🔧 Windows sozlamalarini ochish</a>
+      </li>
+      <li><b>«Mikrofonga kirish»</b> va <b>«Ilovalarga mikrofondan foydalanishga ruxsat berish»</b> ni yoqing.</li>
+      <li>Pastroqda <b>«Ish stoli ilovalariga ruxsat berish»</b> ham yoqilgan bo‘lsin, keyin <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  ) : (
+    <ol>
+      <li>Mikrofon (yoki quloqchin) ulanganini tekshiring.</li>
+      <li>Telefon sozlamalarida brauzerga mikrofon ruxsati berilganini tekshiring, keyin <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  );
 
   return (
     <div className="mg-overlay" role="dialog" aria-modal="true" aria-labelledby="mg-t">
@@ -112,26 +182,15 @@ export default function MicGate({ reason, onStream, onClose }: Props) {
           </button>
         )}
 
-        {err === "os" ? (
+        {err && (
           <div className="mg-help">
-            <b>Mikrofon kompyuter yoki telefon sozlamalarida o‘chirilgan</b>
-            <p className="note">Mikrofon ulanganini tekshiring. Kompyuterda: Sozlamalar → Maxfiylik → Mikrofon → brauzeringizga ruxsat bering, keyin qayta bosing.</p>
+            <b>{err === "os" ? (isMac ? "Mac mikrofonni brauzerga bermagan" : isWin ? "Windows mikrofonni brauzerga bermagan" : "Mikrofon qurilmada o‘chirilgan") : "Brauzer bu sayt uchun mikrofonni bloklagan"}</b>
+            {err === "os" ? osHelp : siteHelp}
+            <button onClick={() => void ask()} disabled={busy}>
+              {busy ? "Tekshirilmoqda…" : "Qayta tekshirish"}
+            </button>
           </div>
-        ) : err ? (
-          <div className="mg-help">
-            <b>{native ? "Ruxsat berilmadi" : "Brauzer so‘rovni ko‘rsatmadi — avval rad etilgan"}</b>
-            <ol>
-              {steps.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ol>
-            {!native && (
-              <button onClick={() => void ask()} disabled={busy}>
-                Qayta tekshirish
-              </button>
-            )}
-          </div>
-        ) : null}
+        )}
 
         <button className="mg-close" onClick={onClose}>
           Bekor qilish
