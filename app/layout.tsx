@@ -4,6 +4,7 @@ import "./globals.css";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Shell from "@/components/Shell";
 import DevGuard from "@/components/DevGuard";
+import VisitTracker from "@/components/VisitTracker";
 import { BRAND } from "@/lib/brand";
 import { KEYWORDS, SITE_URL } from "@/lib/seo";
 
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <Shell>{children}</Shell>
+        <VisitTracker />
         <DevGuard />
       </body>
     </html>

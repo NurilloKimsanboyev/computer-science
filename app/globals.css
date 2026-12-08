@@ -3571,3 +3571,49 @@ a.card:hover .emoji { animation: none; }
 .crs-mat:hover { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
 @media (max-width: 800px) { .crs-cols { grid-template-columns: 1fr; } .crs-detail { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .crs-detail { animation: none; } }
+
+/* ===== Admin: Statistika ===== */
+.st { --st-l: #2563eb; --st-g: #f59e0b; }
+[data-theme="dark"] .st { --st-l: #60a5fa; --st-g: #fbbf24; }
+.st-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.st-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.st-kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.st-kpi span { font-size: .8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.st-kpi b { font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.st-kpi small { font-size: .76rem; color: var(--muted); }
+.st-kpi.main { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); background: color-mix(in srgb, var(--brand) 5%, var(--panel)); }
+.st-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.st-dot.l { background: var(--st-l); }
+.st-dot.g { background: var(--st-g); }
+.st-box { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
+.st-box h3 { margin: 0 0 10px; font-size: .95rem; }
+.st-chart { position: relative; }
+.st-bars { display: grid; gap: 4px; align-items: end; height: 180px; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0 44px, color-mix(in srgb, var(--line) 60%, transparent) 44px 45px); }
+.st-col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; outline: none; }
+.st-col:hover, .st-col:focus-visible { background: color-mix(in srgb, var(--text) 5%, transparent); border-radius: 4px 4px 0 0; }
+.st-stack { width: min(100%, 28px); display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.st-stack span { display: block; min-height: 3px; }
+.st-stack span:first-child { border-radius: 4px 4px 0 0; }
+.st-l { background: var(--st-l); }
+.st-g { background: var(--st-g); }
+.st-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 5; display: none; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 8px 24px -10px rgba(15, 23, 42, .35); font-size: .78rem; white-space: nowrap; pointer-events: none; }
+.st-tip span { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.st-col:hover .st-tip, .st-col:focus-visible .st-tip { display: flex; }
+.st-xl { display: grid; gap: 4px; margin-top: 4px; }
+.st-xl span { text-align: center; font-size: .7rem; color: var(--muted); overflow: hidden; white-space: nowrap; }
+.st-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+.st-legend span { display: flex; align-items: center; gap: 6px; }
+.st-legend .st-max { margin-left: auto; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 0; }
+.st-grid .st-box { margin-bottom: 14px; }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.st-list li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 6px; font-size: .86rem; overflow: hidden; }
+.st-bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--brand) 10%, transparent); border-radius: 6px; }
+.st-k { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-n { position: relative; flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-n small { margin-left: 6px; font-weight: 400; color: var(--muted); }
+.st-new { margin-left: 6px; padding: 1px 6px; border-radius: 99px; font-size: .7rem; background: color-mix(in srgb, var(--st-g) 20%, transparent); }
+.st-note { margin-top: 4px; }
+.st-tip { bottom: auto; top: 0; }
+.st-col.edge-l .st-tip { left: 0; transform: none; }
+.st-col.edge-r .st-tip { left: auto; right: 0; transform: none; }

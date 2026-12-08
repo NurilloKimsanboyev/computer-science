@@ -5,7 +5,7 @@ import { randomUUID } from "crypto";
 export type Row = Record<string, any>;
 export type Eq = Record<string, any>;
 /** select — faqat kerakli ustunlar (Supabase PostgREST sintaksisi, masalan "id,title:pub->>title"). Fayl bazasi uni e'tiborsiz qoldiradi. */
-export type ListOpts = { eq?: Eq; order?: string; asc?: boolean; limit?: number; select?: string };
+export type ListOpts = { eq?: Eq; order?: string; asc?: boolean; limit?: number; offset?: number; select?: string };
 
 export interface Store {
   list(table: string, o?: ListOpts): Promise<Row[]>;
@@ -68,6 +68,7 @@ class SupaStore implements Store {
     p.push(`select=${o.select ?? "*"}`);
     if (o.order) p.push(`order=${o.order}.${o.asc === false ? "desc" : "asc"}`);
     if (o.limit) p.push(`limit=${o.limit}`);
+    if (o.offset) p.push(`offset=${o.offset}`);
     return (await this.call("GET", table, p)) ?? [];
   }
   async get(table: string, eq: Eq) {
@@ -133,7 +134,8 @@ class FileStore implements Store {
         const dir = o.asc === false ? -1 : 1;
         rows = [...rows].sort((a, b) => (a[k] > b[k] ? dir : a[k] < b[k] ? -dir : 0));
       }
-      return o.limit ? rows.slice(0, o.limit) : rows;
+      const from = o.offset ?? 0;
+      return o.limit ? rows.slice(from, from + o.limit) : rows.slice(from);
     });
   }
   async get(table: string, eq: Eq) {

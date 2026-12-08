@@ -357,3 +357,35 @@ alter table si_progress enable row level security;
 
 -- ============ v14: "Maxsus" tarif (jonli darslar, kengaytirilgan AI va Speaking) ============
 alter table students add column if not exists pro_until timestamptz;
+
+-- ============ v15: saytga kirishlar statistikasi (admin → Statistika) ============
+-- Har bir qurilma (brauzer) uchun kuniga bitta qator. IP manzil saqlanmaydi.
+create table if not exists visits (
+  id          uuid primary key default gen_random_uuid(),
+  day         date not null,                    -- Toshkent vaqti bo'yicha sana
+  vid         text not null,                    -- qurilmaning tasodifiy identifikatori (localStorage)
+  student_id  uuid references students(id) on delete set null, -- tizimga kirgan bo'lsa
+  staff       boolean not null default false,   -- admin/o'qituvchi (statistikada hisobga olinmaydi)
+  is_new      boolean not null default false,   -- saytga birinchi marta kirgan qurilma
+  device      text,                             -- Telefon / Planshet / Kompyuter
+  os          text,
+  browser     text,
+  country     text,
+  region      text,
+  city        text,
+  lang        text,
+  screen      text,
+  ref         text,                             -- qayerdan kelgan (Google, Telegram, …)
+  utm         text,
+  landing     text,                             -- birinchi ochilgan sahifa
+  last_path   text,
+  pages       jsonb not null default '{}'::jsonb, -- {sahifa: ko'rishlar soni}
+  views       integer not null default 0,
+  first_at    timestamptz not null default now(),
+  last_at     timestamptz not null default now(),
+  created_at  timestamptz not null default now(),
+  unique (day, vid)
+);
+create index if not exists visits_day on visits (day, first_at);
+create index if not exists visits_student on visits (student_id) where student_id is not null;
+alter table visits enable row level security;

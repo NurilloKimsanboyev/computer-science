@@ -12,8 +12,9 @@ import SettingsTab from "./SettingsTab";
 import MaterialsTab from "./MaterialsTab";
 import TeachersTab from "./TeachersTab";
 import TracksTab from "./TracksTab";
+import StatsTab from "./StatsTab";
 
-type Tab = "students" | "lessons" | "tracks" | "materials" | "assignments" | "groups" | "payments" | "teachers" | "settings";
+type Tab = "students" | "lessons" | "tracks" | "materials" | "assignments" | "groups" | "payments" | "teachers" | "settings" | "stats";
 
 export default function Dashboard() {
   const [data, setData] = useState<Overview | null>(null);
@@ -22,7 +23,7 @@ export default function Dashboard() {
   const [tab, setTab] = useState<Tab>("students");
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "payments" || t === "settings" || t === "students") setTab(t);
+    if (t === "payments" || t === "settings" || t === "students" || t === "stats") setTab(t);
   }, []);
   // v8: guruhlar, "Darslarni ochish" va guruh topshiriqlari bo'limlari yashirilgan (kodi saqlangan)
 
@@ -85,6 +86,7 @@ export default function Dashboard() {
         {owner && <button className={`tab${tab === "payments" ? " on" : ""}`} onClick={() => setTab("payments")}>
           💳 To'lovlar{data.payments.some((p) => p.status === "pending") ? ` · ⏳ ${data.payments.filter((p) => p.status === "pending").length}` : ""}
         </button>}
+        {owner && <button className={`tab${tab === "stats" ? " on" : ""}`} onClick={() => setTab("stats")}>📈 Statistika</button>}
         {owner && <button className={`tab${tab === "teachers" ? " on" : ""}`} onClick={() => setTab("teachers")}>👩‍🏫 O'qituvchilar</button>}
         {owner && <button className={`tab${tab === "settings" ? " on" : ""}`} onClick={() => setTab("settings")}>⚙️ Sozlamalar</button>}
       </div>
@@ -97,6 +99,7 @@ export default function Dashboard() {
       {tab === "materials" && <MaterialsTab data={data} />}
       {tab === "tracks" && <TracksTab data={data} />}
       {tab === "teachers" && owner && <TeachersTab />}
+      {tab === "stats" && owner && <StatsTab />}
     </div>
   );
 }
