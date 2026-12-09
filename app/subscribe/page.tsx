@@ -10,8 +10,8 @@ import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
 import { fmtDate } from "@/lib/format";
 import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/plans";
 
-type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string; speak_enabled?: boolean; speak_plans?: { daily: number; price: number }[] };
-type Pay = { id: string; kind: "sub" | "track" | "pro" | "speak"; daily?: number | null; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
+type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string; speak_enabled?: boolean; speak_plans?: { daily: number; price: number }[]; sat_enabled?: boolean; sat_price?: number };
+type Pay = { id: string; kind: "sub" | "track" | "pro" | "speak" | "sat"; daily?: number | null; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
 type Tr = { slug: string; title: string; emoji: string; href: string; access: "open" | "paid"; price: number; lessons: number };
 
 const STATUS: Record<Pay["status"], [string, string]> = {
@@ -21,7 +21,7 @@ const STATUS: Record<Pay["status"], [string, string]> = {
 };
 
 /** Tanlov: oylik obuna (n oy) yoki bitta kurs (slug) */
-type Choice = { kind: "sub"; months: number } | { kind: "pro"; months: number } | { kind: "speak"; daily: number; months: number } | { kind: "track"; slug: string };
+type Choice = { kind: "sub"; months: number } | { kind: "pro"; months: number } | { kind: "speak"; daily: number; months: number } | { kind: "sat"; months: number } | { kind: "track"; slug: string };
 
 function Subscribe() {
   const me = useMe();
@@ -33,6 +33,7 @@ function Subscribe() {
   const [paidUntil, setPaidUntil] = useState<string | null>(null);
   const [proUntil, setProUntil] = useState<string | null>(null);
   const [speakSub, setSpeakSub] = useState<{ until: string | null; daily: number | null }>({ until: null, daily: null });
+  const [satUntil, setSatUntil] = useState<string | null>(null);
   const [live, setLive] = useState<{ link: string; schedule: string } | null>(null);
   const [pst, setPst] = useState<{ blocked: boolean; stale: boolean; todayLeft: number; contact: { handle: string; url: string } | null }>({ blocked: false, stale: false, todayLeft: 2, contact: null });
   const [choice, setChoice] = useState<Choice>({ kind: "sub", months: 1 });
@@ -45,7 +46,7 @@ function Subscribe() {
     const [a, t, b] = await Promise.all([
       api<Pub>("/api/settings"),
       api<{ items: Tr[] }>("/api/tracks"),
-      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; speak_until?: string | null; speak_daily?: number | null; live?: { link: string; schedule: string } | null; blocked?: boolean; stale?: boolean; today_left?: number; contact?: { handle: string; url: string } | null }>("/api/payments"),
+      api<{ items: Pay[]; paid_until: string | null; pro_until?: string | null; speak_until?: string | null; speak_daily?: number | null; sat_until?: string | null; live?: { link: string; schedule: string } | null; blocked?: boolean; stale?: boolean; today_left?: number; contact?: { handle: string; url: string } | null }>("/api/payments"),
     ]);
     if (a.ok) setCfg(a.data);
     if (t.ok) setPaid(t.data.items.filter((x) => x.access === "paid"));
@@ -54,6 +55,7 @@ function Subscribe() {
       setPaidUntil(b.data.paid_until);
       setProUntil(b.data.pro_until ?? null);
       setSpeakSub({ until: b.data.speak_until ?? null, daily: b.data.speak_daily ?? null });
+      setSatUntil(b.data.sat_until ?? null);
       setLive(b.data.live ?? null);
       setPst({ blocked: !!b.data.blocked, stale: !!b.data.stale, todayLeft: b.data.today_left ?? 2, contact: b.data.contact ?? null });
     }
@@ -65,13 +67,14 @@ function Subscribe() {
   // #maxsus havolasi bilan kelgan bo'lsa — Maxsus tarifni tanlab qo'yamiz
   useEffect(() => {
     if (cfg?.pro_enabled && typeof window !== "undefined" && window.location.hash === "#maxsus") setChoice({ kind: "pro", months: 1 });
+    if (cfg?.sat_enabled && typeof window !== "undefined" && window.location.hash === "#sat") setChoice({ kind: "sat", months: 1 });
     // #speaking havolasi (ixtiyoriy ?d=5 — tarif)
     if (cfg?.speak_enabled && cfg.speak_plans?.length && typeof window !== "undefined" && window.location.hash === "#speaking") {
       const d = Number(new URLSearchParams(window.location.search).get("d"));
       const plan = cfg.speak_plans.find((x) => x.daily === d) ?? cfg.speak_plans[Math.min(1, cfg.speak_plans.length - 1)];
       setChoice({ kind: "speak", daily: plan.daily, months: 1 });
     }
-  }, [cfg?.pro_enabled, cfg?.speak_enabled, cfg?.speak_plans]);
+  }, [cfg?.pro_enabled, cfg?.speak_enabled, cfg?.speak_plans, cfg?.sat_enabled]);
 
   // Kurs sahifasidan kelgan bo'lsa — o'sha kursni tanlab qo'yamiz
   useEffect(() => {
@@ -99,8 +102,8 @@ function Subscribe() {
   const speakPlans = cfg.speak_enabled ? cfg.speak_plans ?? [] : [];
   const speakPrice = choice.kind === "speak" ? speakPlans.find((x) => x.daily === choice.daily)?.price ?? 0 : 0;
   const speakOn = isPaid(speakSub.until);
-  const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : choice.kind === "speak" ? speakPrice * choice.months : pickTrack?.price ?? 0;
-  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : choice.kind === "speak" ? `🎤 Speaking · kuniga ${choice.daily} ta · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
+  const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : choice.kind === "speak" ? speakPrice * choice.months : choice.kind === "sat" ? (cfg.sat_price ?? 0) * choice.months : pickTrack?.price ?? 0;
+  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : choice.kind === "speak" ? `🎤 Speaking · kuniga ${choice.daily} ta · ${choice.months} oy` : choice.kind === "sat" ? `🎓 SAT®ga tayyorlov · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,6 +239,30 @@ function Subscribe() {
         </section>
       )}
 
+      {cfg.sat_enabled && (cfg.sat_price ?? 0) > 0 && (
+        <section className="spk-plans" id="sat">
+          <div className="spk-head">
+            <div>
+              <h2>🎓 SAT®ga tayyorlov — alohida obuna</h2>
+              <p className="small">
+                0 dan yuqori darajagacha to&apos;liq reja: Math va Reading &amp; Writing darslari, har darsdan keyin test va kerak bo&apos;lsa qayta tushuntirish,
+                real formatdagi sinov imtihonlari (taymer, adaptiv 2-modul, taxminiy ball). Bu obuna faqat SAT bo&apos;limini ochadi — kurslar unga kirmaydi.
+                Diagnostika testi va har bo&apos;limning dastlabki 2 ta darsi bepul.
+              </p>
+            </div>
+            {me && isPaid(satUntil) && <div className="msg good" style={{ margin: 0 }}>Faol: {fmtDate(satUntil)} gacha</div>}
+          </div>
+          <div className="row" style={{ gap: 6, marginTop: 4 }}>
+            {[1, 3, 6].map((m) => (
+              <button key={m} type="button" className={`btn${choice.kind === "sat" && choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ kind: "sat", months: m })}>
+                {m} oy · {fmtSum((cfg.sat_price ?? 0) * m)}
+              </button>
+            ))}
+          </div>
+          <p className="small" style={{ marginTop: 10 }}>SAT® — College Board&apos;ning ro&apos;yxatdan o&apos;tgan savdo belgisi; College Board bu mahsulot bilan bog&apos;liq emas va uni qo&apos;llab-quvvatlamaydi.</p>
+        </section>
+      )}
+
       {paid.length > 0 && (
         <>
           <h2 id="maxsus-kurslar">Maxsus kurslar</h2>
@@ -322,7 +349,7 @@ function Subscribe() {
                     {pays.map((p) => (
                       <tr key={p.id}>
                         <td>{fmtDate(p.created_at)}</td>
-                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "speak" ? `🎤 Speaking · kuniga ${p.daily} ta · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
+                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "speak" ? `🎤 Speaking · kuniga ${p.daily} ta · ${p.months} oy` : p.kind === "sat" ? `🎓 SAT · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
                         <td>{fmtSum(p.amount)}</td>
                         <td><span className={`pill ${STATUS[p.status][1]}`}>{STATUS[p.status][0]}</span>{p.admin_note && <div className="small">{p.admin_note}</div>}</td>
                       </tr>

@@ -21,6 +21,8 @@ export type Settings = {
   pro_live_link: string; // jonli dars havolasi (Telegram guruh / Zoom) — faqat Maxsus obunachilarga
   speak_enabled: boolean; // Speaking simulyatori alohida obunasi sotuvda
   speak_plans: SpeakPlan[]; // kuniga nechta imtihon va 30 kunlik narx
+  sat_enabled: boolean; // SAT®ga tayyorlov kursi alohida obunasi sotuvda
+  sat_price: number; // SAT obunasi: 30 kunlik narx, so'm (administrator belgilaydi)
 };
 
 /** Speaking simulyatorining alohida oylik obunasi: kuniga N ta imtihon (AI baholash bilan) */
@@ -56,6 +58,9 @@ export const DEFAULT_SETTINGS: Settings = {
   pro_live_link: "",
   speak_enabled: true,
   speak_plans: DEFAULT_SPEAK_PLANS,
+  // narxni administrator o'zi belgilaydi; belgilanmaguncha SAT obunasi sotuvda ko'rinmaydi
+  sat_enabled: false,
+  sat_price: 0,
 };
 
 export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
@@ -106,6 +111,8 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
         .slice(0, 6);
       return out.length ? out : DEFAULT_SPEAK_PLANS;
     })(),
+    sat_enabled: typeof r.sat_enabled === "boolean" ? r.sat_enabled : base.sat_enabled ?? false,
+    sat_price: int(r.sat_price, base.sat_price ?? 0, 0, 100_000_000),
   };
 }
 

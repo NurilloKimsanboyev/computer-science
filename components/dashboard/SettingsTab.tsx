@@ -130,6 +130,19 @@ export default function SettingsTab({ data }: { data: Overview }) {
         </label>
       </div>
 
+      <h3 style={{ marginTop: 24 }}>🎓 SAT®ga tayyorlov obunasi</h3>
+      <p className="small" style={{ marginTop: 0 }}>SAT bo&apos;limi uchun alohida 30 kunlik obuna: barcha darslar va sinov imtihonlari. Diagnostika testi va har bo&apos;limning dastlabki 2 ta darsi hammaga bepul. Narx 0 bo&apos;lsa, obuna sotuvda ko&apos;rinmaydi.</p>
+      <div className="row" style={{ alignItems: "flex-end", gap: 10 }}>
+        <div className="field" style={{ width: 200 }}>
+          <label>30 kunlik narx, so&apos;m</label>
+          <input type="number" min={0} value={s.sat_price ?? 0} onChange={(e) => set("sat_price", Number(e.target.value))} />
+          <span className="hint">{fmtSum(s.sat_price ?? 0)}</span>
+        </div>
+        <label className="row" style={{ gap: 6, marginBottom: 26 }}>
+          <input type="checkbox" checked={!!s.sat_enabled} onChange={(e) => set("sat_enabled", e.target.checked)} /> Sotuvda
+        </label>
+      </div>
+
       <h3 style={{ marginTop: 24 }}>📣 To&apos;lov xabarlari (Telegram)</h3>
       <NotifyCard />
 

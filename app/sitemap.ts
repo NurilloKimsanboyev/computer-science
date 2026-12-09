@@ -2,10 +2,11 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { allLessons } from "@/lib/lessons";
 import { catalog } from "@/lib/server/tracks";
+import { allLessons as satLessons, isFreeLesson } from "@/lib/sat/plan";
 
 export const revalidate = 3600;
 
-const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash"];
+const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash", "/sat", "/sat/diagnostic"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -18,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   MAIN.forEach((p, i) => add(p, i === 0 ? 1 : 0.8, i === 0 ? "daily" : "weekly"));
   allLessons.forEach((l) => add(l.href, 0.6, "monthly"));
+  // SAT: faqat bepul darslar (qolganlari obunachilarga)
+  satLessons().filter((x) => isFreeLesson(x.lesson.id)).forEach((x) => add(`/sat/lesson/${x.lesson.id}`, 0.6, "monthly"));
   try {
     for (const t of await catalog()) {
       if (t.kind !== "custom") continue;

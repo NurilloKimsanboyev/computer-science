@@ -393,3 +393,12 @@ alter table visits enable row level security;
 -- ============ v16: Speaking simulyatorining alohida oylik obunasi ============
 alter table students add column if not exists speak_until timestamptz;  -- obuna tugash vaqti
 alter table students add column if not exists speak_daily integer;      -- kuniga nechta imtihon (3 / 5 / 9)
+
+-- ============ v17: SAT®ga tayyorlov kursi (alohida obuna va progress) ============
+alter table students add column if not exists sat_until timestamptz;    -- SAT obunasi tugash vaqti
+create table if not exists sat_progress (
+  student_id  uuid primary key references students(id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb,  -- darslar holati, diagnostika va sinov imtihonlari natijalari
+  updated_at  timestamptz not null default now()
+);
+alter table sat_progress enable row level security;

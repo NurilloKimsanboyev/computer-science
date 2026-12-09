@@ -39,6 +39,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         await notifyDecision(row as any, s as any, null, speak_until);
         return ok({ payment: row, speak_until });
       }
+      // SAT®ga tayyorlov kursi obunasi: faqat sat_until
+      if (p.kind === "sat") {
+        const sat_until = extend(s.sat_until as string | null, days);
+        await store.update("students", { id: s.id }, { sat_until });
+        const [row] = await store.update("payments", { id }, { status: "approved", admin_note: note, decided_at: now });
+        await notifyDecision(row as any, s as any, null, sat_until);
+        return ok({ payment: row, sat_until });
+      }
       const paid_until = extend(s.paid_until, days);
       // Maxsus tarif: oddiy obuna imkoniyatlari + Maxsus (pro_until) muddati
       const patch: Record<string, string> = { paid_until };

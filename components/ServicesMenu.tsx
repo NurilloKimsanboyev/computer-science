@@ -8,6 +8,7 @@ export const SERVICES = [
   { href: "/subscribe", icon: "💎", t: "Obuna va tariflar", d: "Bepul, Samarali va Maxsus rejalar" },
   { href: "/subscribe#maxsus", icon: "🎯", t: "Maxsus chuqurlashtirilgan", d: "Shaxsiy reja va ustoz nazorati" },
   { href: "/speaking", icon: "🎤", t: "Speaking imtihoni", d: "CEFR Multilevel, AI baholash" },
+  { href: "/sat", icon: "🎓", t: "SAT®ga tayyorlov", d: "Math va Reading & Writing, 0 dan" },
   { href: "/si", icon: "🤖", t: "Sun'iy intellekt kursi", d: "Maktab o'quvchilari uchun, 0 dan" },
   { href: "/learn", icon: "📊", t: "Mening sahifam", d: "Natijalar, faollik va reytinglar" },
 ];

@@ -29,7 +29,7 @@ const tgLink = (contact: string) => {
 
 const pub = (p: Record<string, any>, titles: Map<string, string>) => ({
   id: p.id,
-  kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : speakDailyOf(p.kind) ? "speak" : "sub",
+  kind: p.kind === "track" ? "track" : p.kind === "pro" ? "pro" : p.kind === "sat" ? "sat" : speakDailyOf(p.kind) ? "speak" : "sub",
   daily: speakDailyOf(p.kind) || null,
   track_id: p.track_id ?? null,
   track_title: p.track_id ? titles.get(String(p.track_id)) ?? "Kurs" : null,
@@ -61,6 +61,7 @@ export async function GET() {
       pro_until: (s as any).pro_until ?? null,
       speak_until: (s as any).speak_until ?? null,
       speak_daily: (s as any).speak_daily ?? null,
+      sat_until: (s as any).sat_until ?? null,
       // jonli dars havolasi faqat faol Maxsus obunachiga
       live: pro ? { link: st.pro_live_link, schedule: st.pro_schedule } : null,
     });
@@ -116,6 +117,14 @@ export async function POST(req: Request) {
       const plan = st.speak_plans.find((x) => x.daily === Math.round(Number(b?.daily)));
       if (!st.speak_enabled || !plan) return fail("Bu Speaking tarifi hozircha sotuvda emas.");
       const row = await store.insert("payments", { student_id: s.id, kind: speakKind(plan.daily), track_id: null, months, amount: plan.price * months, note, status: "pending", admin_note: "", decided_at: null });
+      await notifyNewPayment(row as any, s as any);
+      return ok({ payment: pub(row, titles) });
+    }
+    if (b?.kind === "sat") {
+      const months = Math.round(Number(b?.months));
+      if (![1, 3, 6].includes(months)) return fail("Muddatni tanlang.");
+      if (!st.sat_enabled || st.sat_price <= 0) return fail("SAT obunasi hozircha sotuvda emas.");
+      const row = await store.insert("payments", { student_id: s.id, kind: "sat", track_id: null, months, amount: st.sat_price * months, note, status: "pending", admin_note: "", decided_at: null });
       await notifyNewPayment(row as any, s as any);
       return ok({ payment: pub(row, titles) });
     }
