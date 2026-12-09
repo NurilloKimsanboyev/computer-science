@@ -2,7 +2,8 @@
 // Claude audioni eshitmaydi — brauzer nutqni matnga o'giradi (transkript). Baholash barqaror bo'lishi uchun:
 //  1) server javobni o'lchaydi (so'zlar, tezlik, hajm, bog'lovchilar, murakkab tuzilmalar) va AI'ga beradi;
 //  2) AI har bir mezon uchun AVVAL dalil (iqtibos) bilan asos yozadi, keyin aniq tavsiflar jadvali bo'yicha ball qo'yadi;
-//  3) temperature 0 — bir xil javobga bir xil baho;
+//  3) yangi modellarda "temperature" sozlamasi bekor qilingan — shuning uchun yuborilmaydi; barqarorlikni
+//     qat'iy tavsiflar jadvali, majburiy tool javobi va server tomonidagi cheklovlar ta'minlaydi;
 //  4) talaffuz formula bilan, ko'rsatkichlarga zid yuqori ballar server tomonidan cheklanadi.
 // Uzun testlar parallel bo'laklarga bo'linadi (tezroq, javob kesilmaydi).
 import { AI_MODEL } from "../ai";
@@ -112,7 +113,6 @@ async function callClaude(key: string, system: string, user: string, t: ReturnTy
       body: JSON.stringify({
         model: MODEL(),
         max_tokens: maxTokens,
-        temperature: 0,
         // ko'rsatmalar har safar bir xil — keshlanadi (arzonroq va tezroq)
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         tools: [t],
