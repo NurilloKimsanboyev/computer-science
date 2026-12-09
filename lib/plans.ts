@@ -23,6 +23,7 @@ export type Settings = {
   speak_plans: SpeakPlan[]; // kuniga nechta imtihon va 30 kunlik narx
   sat_enabled: boolean; // SAT®ga tayyorlov kursi alohida obunasi sotuvda
   sat_price: number; // SAT obunasi: 30 kunlik narx, so'm (administrator belgilaydi)
+  check_daily: Record<TierId, number>; // dars tekshiruvidagi AI savol-javob: kuniga nechta dars (rejim bo'yicha)
 };
 
 /** Speaking simulyatorining alohida oylik obunasi: kuniga N ta imtihon (AI baholash bilan) */
@@ -61,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // narxni administrator o'zi belgilaydi; belgilanmaguncha SAT obunasi sotuvda ko'rinmaydi
   sat_enabled: false,
   sat_price: 0,
+  check_daily: { free: 3, sub: 15, pro: 40 },
 };
 
 export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): Settings {
@@ -113,6 +115,11 @@ export function cleanSettings(raw: unknown, base: Settings = DEFAULT_SETTINGS): 
     })(),
     sat_enabled: typeof r.sat_enabled === "boolean" ? r.sat_enabled : base.sat_enabled ?? false,
     sat_price: int(r.sat_price, base.sat_price ?? 0, 0, 100_000_000),
+    check_daily: (() => {
+      const c = (r.check_daily && typeof r.check_daily === "object" ? r.check_daily : {}) as Record<string, unknown>;
+      const b = base.check_daily ?? DEFAULT_SETTINGS.check_daily;
+      return { free: int(c.free, b.free, 0, 500), sub: int(c.sub, b.sub, 0, 500), pro: int(c.pro, b.pro, 0, 500) };
+    })(),
   };
 }
 

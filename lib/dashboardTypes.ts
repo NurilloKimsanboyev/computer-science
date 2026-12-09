@@ -1,3 +1,4 @@
+import { avgPct } from "./mastery";
 import type { Progress } from "./progressMerge";
 import { allLessons, lessonHrefs } from "./lessons";
 import { quizzes } from "./quiz";
@@ -50,7 +51,8 @@ export type R = { id: string; group_id: string; phone: string; name: string; cre
 export type Overview = { tracks_lite?: { id: string; title: string; emoji: string }[]; track_sections: { id: string; label: string; emoji: string; lessons: { href: string; title: string }[] }[]; staff: { role: "owner" | "teacher"; id: string; name: string } | null; mode: "supabase" | "file"; groups: G[]; students: S[]; assignments: A[]; submissions: Sub[]; payments: Pay[]; ai_usage: Usage[]; roster: R[] };
 
 /* ── Taxminiy faollik (talaba brauzeridan; baho emas) ── */
-export const lessonPct = (p: Progress) => Math.round((p.visited.filter((h) => lessonHrefs.has(h)).length / allLessons.length) * 100);
+/** Umumiy o'zlashtirish foizi: darslar tekshiruvi natijalarining o'rtachasi (darsga kirish foiz bermaydi) */
+export const lessonPct = (p: Progress) => avgPct(p, allLessons.map((l) => l.href));
 
 export const quizSummary = (p: Progress) => {
   const done = quizzes.filter((q) => p.quiz[q.id]);

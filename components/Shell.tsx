@@ -7,6 +7,8 @@ import { lessonHrefs } from "@/lib/lessons";
 import { lockKeyFor } from "@/lib/unlockCatalog";
 import { isDynKey } from "@/lib/trackKeys";
 import { markVisited, useProgress } from "@/lib/progress";
+import { avgPct, countable, lessonScore, MASTERED_PCT } from "@/lib/mastery";
+import LessonCheck from "./LessonCheck";
 import { useMe } from "@/lib/account";
 import ProgressSync from "./ProgressSync";
 import AiChat from "./ai/AiChat";
@@ -65,7 +67,6 @@ export default function Shell({ children }: { children: ReactNode }) {
   const guest = u?.who === "guest";
   // mehmon uchun yopiq dars → kirish sahifasi (kirgach o'sha darsga qaytadi); a'zo uchun → obuna sahifasi
   const lockHref = (href: string) => (guest ? `/login?next=${encodeURIComponent(href)}&why=guest` : `/locked?l=${encodeURIComponent(lockKeyFor(href) ?? href)}`);
-  const seen = new Set(progress.visited);
 
   // Kirish/chiqish yoki tasdiqlanishdan keyin ochiq darslar qayta olinadi
   useEffect(() => {
@@ -122,22 +123,23 @@ export default function Shell({ children }: { children: ReactNode }) {
   };
 
   // ===== Joriy kurs: chap menyu faqat kurs ichida va faqat shu kursning darslari bilan chiqadi =====
-  type CLesson = { id: string; href: string; label: string; emoji?: string; locked: boolean; done: boolean; on: boolean };
+  type CLesson = { id: string; href: string; raw: string; label: string; emoji?: string; locked: boolean; done: boolean; pct: number | null; on: boolean };
   type Course = { key: string; title: string; emoji: string; href: string; color: string; paid: boolean; lessons: CLesson[] };
   const course: Course | null = useMemo(() => {
     const mk = (key: string, title: string, emoji: string, href: string, paid: boolean, list: { href: string; label: string; emoji?: string }[]): Course => ({
       key, title, emoji, href, paid,
       color: LEARN_PATH[pathPos(key).si]?.color ?? "#2563EB",
-      lessons: list.map((l, i) => ({ id: `${i}:${l.href}`, href: isLocked(u, l.href) ? lockHref(l.href) : l.href, label: l.label, emoji: l.emoji, locked: isLocked(u, l.href), done: seen.has(l.href), on: path === l.href })),
+      lessons: list.map((l, i) => { const sc = countable(l.href) ? lessonScore(progress, l.href) : null; return { id: `${i}:${l.href}`, href: isLocked(u, l.href) ? lockHref(l.href) : l.href, raw: l.href, label: l.label, emoji: l.emoji, locked: isLocked(u, l.href), done: sc !== null && sc >= MASTERED_PCT, pct: sc, on: path === l.href }; }),
     });
     const s = nav.find((x) => x.children.length > 1 && (path === x.href || path.startsWith(x.href + "/") || x.children.some((c) => c.href === path)));
     if (s) return mk(s.href, s.label, s.emoji, s.href, false, s.children.filter((c) => inScope(u, c.href)));
     const t = customTracks.find((x) => path === x.href || path.startsWith(x.href + "/"));
     if (t && t.lesson_list.length > 1) return mk(t.slug, t.title, t.emoji, t.href, t.access === "paid", t.lesson_list.map((l) => ({ href: l.href, label: l.title })));
     return null;
-  }, [path, u, customTracks, progress.visited]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [path, u, customTracks, progress.mastery, progress.typing]); // eslint-disable-line react-hooks/exhaustive-deps
   const cDone = course ? course.lessons.filter((l) => l.done).length : 0;
-  const cPct = course && course.lessons.length ? Math.round((cDone / course.lessons.length) * 100) : 0;
+  const cCount = course ? course.lessons.filter((l) => l.pct !== null).length : 0;
+  const cPct = course ? avgPct(progress, course.lessons.map((l) => l.raw)) : 0;
   const cIdx = course ? course.lessons.findIndex((l) => l.on) : -1;
 
   const topLinks = [
@@ -155,7 +157,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <span className="cs-tt"><b>{course.title}</b><small>{course.paid ? "⭐ Maxsus kurs" : "Bepul kurs"} · {course.lessons.length} dars</small></span>
       </Link>
       <div className="cs-prog">
-        <span>{cDone} / {course.lessons.length} dars o&apos;tildi</span><b>{cPct}%</b>
+        <span>{cDone} / {cCount} dars o&apos;zlashtirildi</span><b>{cPct}%</b>
         <span className="cs-bar"><i style={{ width: `${cPct}%` }} /></span>
       </div>
       <ol className="cs-list">
@@ -164,6 +166,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <Link href={l.href} className={`cs-l${l.on ? " on" : ""}${l.done ? " done" : ""}${l.locked ? " locked" : ""}`} aria-current={l.on ? "page" : undefined} title={l.locked ? (guest ? "Tizimga kirgach ochiladi" : "Obuna bilan ochiladi") : undefined}>
               <span className="cs-n" aria-hidden>{l.locked ? "🔒" : l.done ? "✓" : i + 1}</span>
               <span className="cs-lt">{l.label}</span>
+              {!l.locked && l.pct !== null && l.pct > 0 && !l.done && <span className="cs-pc" title="O'zlashtirish">{l.pct}%</span>}
             </Link>
           </li>
         ))}
@@ -221,6 +224,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1}>
           {me && !me.approved && me.plan !== "self" && <div className="msg" style={{ marginBottom: 14 }}>⏳ Ustoz hisobingizni tasdiqlashini kuting.</div>}
           {children}
+          <LessonCheck />
           <LessonExtras />
           <LessonDone />
         </main>

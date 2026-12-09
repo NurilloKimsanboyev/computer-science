@@ -3682,3 +3682,40 @@ a.card:hover .emoji { animation: none; }
   .ll-svg { animation: llPulse 1.6s ease-in-out infinite; }
   @keyframes llPulse { 50% { opacity: .55; } }
 }
+.cs-pc { margin-left: auto; font-size: .7rem; font-weight: 700; color: var(--muted); padding-left: 6px; }
+
+/* ═════ Dars oxiridagi tekshiruv ═════ */
+.lc { margin: 28px 0 10px; border-top: 4px solid var(--brand); }
+.lc h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.lc-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.lc-pct { text-align: center; min-width: 88px; padding: 8px 10px; border-radius: 12px; background: var(--panel2); display: grid; }
+.lc-pct b { font-size: 1.5rem; } .lc-pct small { font-size: .7rem; color: var(--muted); }
+.lc-pct.ok b { color: #16a34a; } .lc-pct.mid b { color: #d97706; } .lc-pct.lo b { color: #dc2626; }
+.lc-qs { padding-left: 1.2em; display: grid; gap: 16px; margin: 6px 0 16px; }
+.lc-q { font-weight: 600; margin: 0 0 8px; line-height: 1.5; }
+.lc-opts { display: grid; gap: 6px; }
+.lc-o { text-align: left; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; font: inherit; display: flex; gap: 10px; align-items: baseline; }
+.lc-o span { font-weight: 800; color: var(--muted); }
+.lc-o:hover:not(:disabled) { border-color: var(--a); }
+.lc-o:disabled { cursor: default; }
+.lc-o.on { border-color: var(--brand); background: var(--brand-soft); }
+.lc-o.right { border-color: #16a34a; background: color-mix(in srgb, #16a34a 12%, transparent); }
+.lc-o.wrong { border-color: #dc2626; background: color-mix(in srgb, #dc2626 10%, transparent); }
+.lc-why { font-size: .88rem; color: var(--muted); margin: 6px 0 0; }
+.lc-qs li.no .lc-why { color: #dc2626; }
+.lc-box, .lc-ai, .lc-graded { border-radius: 14px; background: var(--panel2); padding: 14px 16px; margin-top: 10px; }
+.lc-lv { margin: 0 0 10px; }
+.lc-field { display: grid; gap: 6px; margin-bottom: 14px; }
+.lc-field b { font-weight: 600; line-height: 1.5; }
+.lc-field textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 10px 12px; font: inherit; resize: vertical; }
+.lc-score { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.lc-score > div { background: var(--panel); border-radius: 12px; padding: 10px; text-align: center; display: grid; }
+.lc-score span { font-size: .75rem; color: var(--muted); } .lc-score b { font-size: 1.4rem; }
+.lc-score .ok b { color: #16a34a; }
+.lc-fb { border-top: 1px dashed var(--line); padding: 10px 0; }
+.lc-fb p { margin: 4px 0 0; line-height: 1.55; }
+.lc-ans { color: var(--muted); font-style: italic; }
+.lc-sc { display: inline-block; min-width: 34px; text-align: center; font-weight: 800; border-radius: 8px; padding: 1px 6px; margin-right: 6px; font-size: .85rem; color: #fff; }
+.lc-sc.ok { background: #16a34a; } .lc-sc.mid { background: #d97706; } .lc-sc.lo { background: #dc2626; }
+.lc-tip { background: var(--panel); border-radius: 10px; padding: 10px 12px; }
+.lc .muted { color: var(--muted); }

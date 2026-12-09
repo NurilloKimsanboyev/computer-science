@@ -49,8 +49,10 @@ export async function POST(req: Request) {
     const stored = strictProgress(sanitizeProgress(row?.data));
     const incoming = onlyUnlocked(strictProgress(sanitizeProgress(b.data)), await visibleKeys());
     const lim = limitNewVisits(stored, incoming, row?.meta);
-    const merged = mergeProgress(stored, { ...incoming, visited: [] });
+    const merged = mergeProgress(stored, { ...incoming, visited: [], mastery: {} });
     merged.visited = lim.visited;
+    // o'zlashtirish foizlarini faqat server yozadi (/api/check) — brauzerdan kelgani qabul qilinmaydi
+    merged.mastery = stored.mastery;
     await store.upsert("progress", { student_id: s.id, data: merged, meta: lim.meta, updated_at: new Date().toISOString() }, ["student_id"]);
     return ok({ data: merged, dropped: lim.dropped });
   } catch (e) {

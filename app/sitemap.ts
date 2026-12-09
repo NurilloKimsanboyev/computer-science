@@ -3,10 +3,12 @@ import { SITE_URL } from "@/lib/seo";
 import { allLessons } from "@/lib/lessons";
 import { catalog } from "@/lib/server/tracks";
 import { allLessons as satLessons, isFreeLesson } from "@/lib/sat/plan";
+import { allGrammar } from "@/lib/english/plan";
+import { VUNITS } from "@/lib/english/vocab";
 
 export const revalidate = 3600;
 
-const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash", "/sat", "/sat/diagnostic"];
+const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash", "/sat", "/sat/diagnostic", "/english"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -19,6 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   MAIN.forEach((p, i) => add(p, i === 0 ? 1 : 0.8, i === 0 ? "daily" : "weekly"));
   allLessons.forEach((l) => add(l.href, 0.6, "monthly"));
+  // Ingliz tili: grammatika va lug'at sahifalari (ochiq)
+  allGrammar().forEach((u) => add(`/english/grammar/${u.id}`, 0.6, "monthly"));
+  VUNITS.forEach((u) => add(`/english/words/${u.id}`, 0.5, "monthly"));
   // SAT: faqat bepul darslar (qolganlari obunachilarga)
   satLessons().filter((x) => isFreeLesson(x.lesson.id)).forEach((x) => add(`/sat/lesson/${x.lesson.id}`, 0.6, "monthly"));
   try {

@@ -35,7 +35,7 @@ export const GOALS: GoalDef[] = [
   { id: "office", title: "Ofis ishlari: Word va Excel", short: "ofis dasturlari", sub: "Hujjat, jadval, formula va hisobotlar", icon: "table", color: "#16A34A", start: "office", include: ["office", "excel-chuqurlashtirilgan"] },
   { id: "code", title: "Dasturlashni boshlash", short: "dasturlash", sub: "Algoritm, HTML va CSS, Python — noldan", icon: "code", color: "#7C3AED", start: "dasturlash-0-dan", categories: ["IT va dasturlash"] },
   { id: "ai", title: "Sun'iy intellekt", short: "sun'iy intellekt", sub: "SI qanday ishlaydi va undan to'g'ri foydalanish", icon: "spark", color: "#DB2777", start: "/si", categories: ["Sun'iy intellekt"], note: "Maktab o'quvchilari uchun kurs bilan" },
-  { id: "english", title: "Ingliz tili: Speaking", short: "ingliz tili", sub: "CEFR Multilevel imtihoni simulyatori, AI baho", icon: "mic", color: "#EA580C", start: "/speaking", note: "Imtihon simulyatori" },
+  { id: "english", title: "Ingliz tili", short: "ingliz tili", sub: "Grammatika va lug'at 0 dan, Speaking simulyatori", icon: "mic", color: "#EA580C", start: "/english", note: "Grammatika, lug'at va Speaking" },
   { id: "safe", title: "Internet va xavfsizlik", short: "internet va xavfsizlik", sub: "Internet, parollar, firibgarlikdan himoya, tarmoqlar", icon: "shield", color: "#0891B2", start: "internet", categories: ["Internet, tarmoq va xavfsizlik"] },
 ];
 

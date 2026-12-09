@@ -130,7 +130,7 @@ const linux: Sc[] = [
     ["Alt + `", "Bir dasturning oynalari", "Bir dastur ichidagi turli oynalar orasida almashadi."],
     ["Super + ← / →", "Oynani yarimga biriktirish", "Oynani ekranning chap/o'ng yarmiga joylaydi."],
     ["Super + ↑", "Kattalashtirish", "Oynani to'liq ekranga yoyadi (↓ — qaytarish)."],
-    ["Ctrl + Alt + ↑ / ↓", "Ish maydonlari (Workspaces)", "Virtual ish stollari orasida o'tadi."],
+    ["Ctrl + Alt + ← / →", "Ish maydonlari (Workspaces)", "Virtual ish stollari orasida o'tadi (Super + Page Up / Page Down ham ishlaydi)."],
     ["Alt + F4", "Oynani yopish", "Joriy oynani yopadi."],
     ["PrtSc", "Skrinshot", "Skrinshot vositasini ochadi (Shift + PrtSc — maydon tanlash)."],
     ["Ctrl + Alt + Del", "Chiqish menyusi", "Foydalanuvchi sessiyasidan chiqish menyusi."],
@@ -272,7 +272,7 @@ const ppt: Sc[] = [
   ...mk("ppt", "Slaydlar", [
     ["Ctrl + M", "Yangi slayd", "Joriy slayddan keyin yangi slayd qo'shadi."],
     ["Ctrl + D", "Obyekt/slaydni nusxalash", "Tanlangan obyekt yoki slaydni dublikat qiladi."],
-    ["Ctrl + Shift + ←/→", "Slaydni ko'chirish", "Slayd panelida slaydni yuqori/pastga siljitadi."],
+    ["Ctrl + ↑ / ↓", "Slaydni ko'chirish", "Slayd panelida tanlangan slaydni bitta yuqoriga/pastga siljitadi (Ctrl + Shift + ↑ / ↓ — eng boshiga/oxiriga)."],
     ["Delete", "Slaydni o'chirish", "Slayd panelida tanlangan slaydni o'chiradi."],
     ["Ctrl + S", "Saqlash", "Taqdimotni saqlaydi."],
     ["Ctrl + Shift + C / V", "Formatni nusxalash/qo'yish", "Obyekt formatini boshqasiga o'tkazadi."],
@@ -284,7 +284,7 @@ const ppt: Sc[] = [
     ["Alt + sudrash", "Aniq joylashtirish", "Setkaga yopishmay erkin joylashtiradi."],
     ["Shift + o'lcham", "Proporsiyani saqlash", "Rasm o'lchamini o'zgartirganda nisbat buzilmaydi."],
     ["Ctrl + Alt + V", "Maxsus qo'yish", "Paste Special: rasm, matn yoki havola sifatida qo'yish."],
-    ["Alt + F9", "Setka chiziqlari", "Yordamchi chiziqlarni ko'rsatadi/yashiradi."],
+    ["Alt + F9", "Yo'naltiruvchi chiziqlar", "Obyektlarni tekislash uchun yo'naltiruvchi chiziqlarni (guides) ko'rsatadi/yashiradi; Shift + F9 — setka."],
   ]),
   ...mk("ppt", "Namoyish rejimi (Slide Show)", [
     ["F5", "Boshidan boshlash", "Taqdimotni birinchi slayddan namoyish qiladi."],

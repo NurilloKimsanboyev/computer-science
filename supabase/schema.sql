@@ -402,3 +402,39 @@ create table if not exists sat_progress (
   updated_at  timestamptz not null default now()
 );
 alter table sat_progress enable row level security;
+
+-- ============ v18: dars oxiridagi tekshiruv (test + AI savol-javob → o'zlashtirish foizi) ============
+-- Bazadagi (Yo'nalishlar) darslar uchun AI tuzgan testlar keshi: dars matni o'zgarsa qayta tuziladi
+create table if not exists lesson_checks (
+  key         text primary key,                  -- /yonalish/<yo'nalish>/<dars>
+  hash        text not null,                     -- dars matnining izi
+  title       text not null default '',
+  def         jsonb not null,                    -- {points, qs:[{q,o,a,why}]}
+  created_at  timestamptz not null default now()
+);
+alter table lesson_checks enable row level security;
+-- O'quvchining oxirgi urinishi: test natijasi, AI savollari darajasi va berilgan savollar
+create table if not exists lesson_attempts (
+  student_id  uuid not null references students(id) on delete cascade,
+  key         text not null,
+  data        jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now(),
+  primary key (student_id, key)
+);
+alter table lesson_attempts enable row level security;
+-- AI savol-javob kunlik hisoblagichi (rejim bo'yicha limit: Sozlamalar → check_daily)
+create table if not exists check_usage (
+  student_id  uuid not null references students(id) on delete cascade,
+  day         date not null,
+  count       integer not null default 0,
+  primary key (student_id, day)
+);
+alter table check_usage enable row level security;
+
+-- ============ v19: Ingliz tili bo'limi (ochiq material) — o'quvchi progressi ============
+create table if not exists english_progress (
+  student_id  uuid primary key references students(id) on delete cascade,
+  data        jsonb not null default '{}'::jsonb,  -- grammatika darslari, so'zlar (takrorlash qutilari), testlar, kunlik reja
+  updated_at  timestamptz not null default now()
+);
+alter table english_progress enable row level security;

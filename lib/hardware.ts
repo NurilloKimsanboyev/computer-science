@@ -134,7 +134,7 @@ export const hardware: HW[] = [
       { name: "Video chiqishlar", desc: "HDMI, DisplayPort — monitor ulash uchun." },
     ],
     specs: [
-      { k: "VRAM", v: "2 – 24 GB" },
+      { k: "VRAM", v: "4 – 32 GB" },
       { k: "Quvvat", v: "75 – 575 W (flagman kartalar)" },
       { k: "Interfeys", v: "PCIe 4.0 / 5.0 x16" },
       { k: "Ishlab chiqaruvchi", v: "NVIDIA, AMD, Intel" },
@@ -168,7 +168,7 @@ export const hardware: HW[] = [
       { k: "NVMe SSD", v: "3 000 – 12 000 MB/s" },
       { k: "Hajm", v: "256 GB – 8 TB" },
     ],
-    facts: ["Windowsni SSD ga o'rnatish yuklanishni 5–10 barobar tezlashtiradi.", "HDD ni urish yoki silkitish mumkin emas — bosh plastinaga tegib zarar yetkazadi."],
+    facts: ["Windowsni HDD o'rniga SSD ga o'rnatish yuklanish va dasturlar ochilishini bir necha barobar tezlashtiradi.", "HDD ni urish yoki silkitish mumkin emas — bosh plastinaga tegib zarar yetkazadi."],
     tips: ["Muhim ma'lumotlarning zaxira nusxasini boshqa diskda saqlang (3-2-1 qoidasi)."],
   },
   {
@@ -181,7 +181,7 @@ export const hardware: HW[] = [
     how: [
       "220V AC kirish filtrdan o'tadi (shovqin va kuchlanish sakrashlari ushlanadi).",
       "Rektifikator toki to'g'rilaydi (AC → DC), katta kondensatorlar uni silliqlaydi.",
-      "Kalitli tranzistorlar to'g'ri tokni sekundiga o'n minglab marta uzib-ulab, yuqori chastotali impulsga aylantiradi — shuning uchun transformator kichik va yengil.",
+      "Kalitli tranzistorlar to'g'ri tokni sekundiga o'n minglab–yuz minglab marta uzib-ulab, yuqori chastotali impulsga aylantiradi — shuning uchun transformator kichik va yengil.",
       "Transformator kuchlanishni pasaytiradi, chiqishda u yana to'g'rilanib filtrlanadi.",
       "Chiqish kabellari +12V, +5V, +3.3V ni qismlarga uzatadi.",
     ],
@@ -224,7 +224,7 @@ export const hardware: HW[] = [
       { name: "Suyuq sovutish (AIO)", desc: "Nasos, radiator va suyuqlik yordamida yuqori samarali sovutish." },
     ],
     specs: [
-      { k: "Ish harorati (CPU)", v: "30–70°C yuklamasiz / ≤ 90°C yuklamada" },
+      { k: "Ish harorati (CPU)", v: "30–50°C yuklamasiz / 60–90°C yuklamada" },
       { k: "Fan o'lchami", v: "80 – 140 mm" },
       { k: "Shovqin", v: "20 – 40 dB" },
       { k: "Turi", v: "Havo / Suyuq (AIO)" },
@@ -259,7 +259,7 @@ export const hardware: HW[] = [
       { k: "Diagonal", v: "21\" – 34\"" },
     ],
     facts: ["1920×1080 = 2 073 600 piksel.", "Yuqori Hz silliq harakat beradi, lekin videokarta ham mos bo'lishi kerak."],
-    tips: ["Monitorni ko'z sathida, 50–70 sm masofada joylashtiring."],
+    tips: ["Monitorning yuqori cheti ko'z sathida yoki biroz pastroq, ekran 50–70 sm masofada bo'lsin."],
   },
   {
     slug: "peripherals",
@@ -325,7 +325,7 @@ export const hardware: HW[] = [
 export const hardwareBySlug = (slug: string) => hardware.find((h) => h.slug === slug);
 
 export const bootSteps = [
-  { title: "Quvvat tugmasi bosiladi", body: "PSU asosiy plataga 'Power Good' signalini yuboradi. Fanlar aylana boshlaydi, hamma qismlarga kuchlanish keladi." },
+  { title: "Quvvat tugmasi bosiladi", body: "Asosiy plata quvvat blokiga yoqilish signalini beradi. Kuchlanishlar barqarorlashgach, PSU 'Power Good' signalini yuboradi — fanlar aylanadi, protsessor ishga tushadi." },
   { title: "POST (o'z-o'zini tekshirish)", body: "BIOS/UEFI protsessor, RAM, videokarta va klaviaturani tekshiradi. Xato bo'lsa, ovozli signal (beep) yoki chiroq xabar beradi." },
   { title: "BIOS/UEFI sozlamalarni o'qiydi", body: "CMOS xotiradan sozlamalar (soat, yuklash tartibi) o'qiladi. Kerak bo'lsa Del yoki F2 bosib sozlamalarga kirasiz." },
   { title: "Yuklash qurilmasi tanlanadi", body: "BIOS yuklash tartibiga qarab SSD/HDD yoki USB dagi yuklagich (bootloader)ni topadi." },

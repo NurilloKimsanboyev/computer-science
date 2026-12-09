@@ -6,9 +6,19 @@ export type Progress = {
   scores: Record<string, number>;
   /** Faollik kunlari: "2026-12-05" → shu kungi amallar soni (streak, kunlik maqsad, faollik xaritasi) */
   days: Record<string, number>;
+  /**
+   * Dars bo'yicha o'zlashtirish (dars oxiridagi tekshiruv): t — test %, a — AI savol-javob va xulosa bahosi %
+   * (null — hali baholanmagan), p — umumiy foiz (t·50% + a·50%; AI bo'lmasa — t), lv — AI savollari darajasi.
+   * Tizimga kirgan o'quvchida bu maydon faqat serverda yoziladi.
+   */
+  mastery: Record<string, Mastery>;
 };
+export type Mastery = { t: number; a: number | null; p: number; lv: "easy" | "mid" | "hard"; at: string };
+/** Dars o'zlashtirildi deb hisoblanadigan chegara */
+export const MASTERED = 80;
+export const masteryOf = (t: number, a: number | null) => Math.round(a === null ? t : 0.5 * t + 0.5 * a);
 
-export const emptyProgress = (): Progress => ({ visited: [], quiz: {}, typing: {}, scores: {}, days: {} });
+export const emptyProgress = (): Progress => ({ visited: [], quiz: {}, typing: {}, scores: {}, days: {}, mastery: {} });
 export const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Mahalliy sana kaliti (YYYY-MM-DD) */
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46,6 +56,12 @@ export function sanitizeProgress(d: unknown): Progress {
   const dd: Record<string, number> = {};
   for (const [k, v] of Object.entries(o.days && typeof o.days === "object" ? (o.days as Record<string, any>) : {})) if (DAY_RE.test(k)) dd[k] = num(v, 999);
   p.days = trimDays(dd);
+  for (const [k, v] of Object.entries(o.mastery && typeof o.mastery === "object" ? (o.mastery as Record<string, any>) : {}).slice(0, 600)) {
+    if (typeof k !== "string" || k.length > 120 || !k.startsWith("/") || !v || typeof v !== "object") continue;
+    const t = Math.round(num(v.t, 100));
+    const a = v.a === null || v.a === undefined ? null : Math.round(num(v.a, 100));
+    p.mastery[k] = { t, a, p: masteryOf(t, a), lv: v.lv === "hard" || v.lv === "mid" ? v.lv : "easy", at: typeof v.at === "string" ? v.at.slice(0, 30) : "" };
+  }
   return p;
 }
 
@@ -64,6 +80,10 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     }
     for (const [k, v] of Object.entries(src.scores)) out.scores[k] = Math.max(out.scores[k] ?? 0, v);
     for (const [k, v] of Object.entries(src.days ?? {})) out.days[k] = Math.max(out.days[k] ?? 0, v);
+    for (const [k, v] of Object.entries(src.mastery ?? {})) {
+      const o = out.mastery[k];
+      if (!o || v.p > o.p || (v.p === o.p && v.at > o.at)) out.mastery[k] = { ...v };
+    }
   }
   out.days = trimDays(out.days);
   return out;

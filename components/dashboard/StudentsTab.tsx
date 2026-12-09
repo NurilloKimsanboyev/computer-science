@@ -1,4 +1,5 @@
 "use client";
+import { avgPct, countableCount, masteredCount } from "@/lib/mastery";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/account";
 import { lessonSections } from "@/lib/lessons";
@@ -182,7 +183,6 @@ function StudentModal({ s, data, gname, onClose, reload }: { s: S; data: Overvie
   const usage = data.ai_usage.filter((u) => u.student_id === s.id);
   const aiTotal = usage.reduce((n, u) => n + u.count, 0);
   const p = s.progress;
-  const seen = new Set(p.visited);
   const mine = assignedTo(s, data.assignments);
   const subs = data.submissions.filter((x) => x.student_id === s.id);
 
@@ -263,15 +263,18 @@ function StudentModal({ s, data, gname, onClose, reload }: { s: S; data: Overvie
           </div>
         )}
 
-        <h3 style={{ marginTop: 20 }}>Taxminiy faollik <span className="small">(brauzerdan, baho emas)</span></h3>
+        <h3 style={{ marginTop: 20 }}>O&apos;zlashtirish <span className="small">(dars oxiridagi test va AI savol-javob bo&apos;yicha)</span></h3>
         <div className="specs">
           {lessonSections.map((sec) => {
-            const d = sec.lessons.filter((l) => seen.has(l.href)).length;
+            const hrefs = sec.lessons.map((l) => l.href);
+            const n = countableCount(hrefs);
+            if (!n) return null;
+            const pc = avgPct(p, hrefs);
             return (
               <div className="spec" key={sec.id}>
                 <small>{sec.emoji} {sec.label}</small>
-                <b>{d} / {sec.lessons.length}</b>
-                <div className="mini" style={{ marginTop: 6 }}><i style={{ width: `${(d / sec.lessons.length) * 100}%` }} /></div>
+                <b>{pc}% <span className="small">· {masteredCount(p, hrefs)}/{n} dars</span></b>
+                <div className="mini" style={{ marginTop: 6 }}><i style={{ width: `${pc}%` }} /></div>
               </div>
             );
           })}

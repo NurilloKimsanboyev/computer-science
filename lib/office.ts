@@ -272,7 +272,7 @@ const excel: OfficeApp = {
         { title: "Formulani pastga nusxalash", body: "D2 ni tanlang, o'ng pastki burchakdagi kvadratchani pastga sudrang (Fill Handle). Formula D3, D4… uchun avtomatik moslashadi.", keys: "Ctrl + D" },
         { title: "SUM funksiyasi", body: "D7 ni tanlab, Alt + = bosing — Excel =SUM(D2:D6) ni o'zi yozadi. Enter bilan tasdiqlang.", hl: ["Bosh sahifa", "Avto-yig'indi (Σ)"], keys: "Alt + =" },
         { title: "Absolyut havola", body: "Formulani nusxalaganda ma'lum katak qotib turishi kerak bo'lsa, F4 bilan $ belgisini qo'shing: $B$1.", keys: "F4", tip: "A1 — nisbiy, $A$1 — to'liq qotgan, A$1 — qator qotgan, $A1 — ustun qotgan." },
-        { title: "IF funksiyasi", body: "=IF(D2>100000;\"Qimmat\";\"Arzon\") — shart to'g'ri bo'lsa birinchi, aks holda ikkinchi qiymat chiqadi.", hl: ["Formulalar", "Mantiqiy"] },
+        { title: "IF funksiyasi", body: "=IF(D2>100000;\"Qimmat\";\"Arzon\") — shart to'g'ri bo'lsa birinchi, aks holda ikkinchi qiymat chiqadi.", hl: ["Formulalar", "Mantiqiy"], tip: "Argumentlar ajratgichi kompyuter til sozlamasiga bog'liq: o'zbek/rus sozlamasida nuqtali vergul (;), ingliz (AQSh) sozlamasida vergul (,) ishlatiladi." },
       ],
     },
     {

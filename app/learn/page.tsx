@@ -20,7 +20,7 @@ function demoData(): { me: Me; u: Unlocks; p: Progress } {
   return {
     me: { id: "demo", name: "Nurillo Kimsanboyev", phone: "", approved: true, plan: "self", paid_until: null, group: null },
     u: { all: false, keys: all.slice(0, Math.round(all.length * 0.6)), done, paid: false, locked: [] },
-    p: { visited: done, quiz: { a: { best: 9, total: 10 }, b: { best: 10, total: 10 } }, typing: { t1: { stars: 3, wpm: 42, acc: 97 } }, scores: { jump: 713, mole: 202, strike: 1871, "build:pc": 3 }, days },
+    p: { visited: done, quiz: { a: { best: 9, total: 10 }, b: { best: 10, total: 10 } }, typing: { t1: { stars: 3, wpm: 42, acc: 97 } }, scores: { jump: 713, mole: 202, strike: 1871, "build:pc": 3 }, days, mastery: Object.fromEntries(done.map((h, i) => { const t = 60 + ((i * 17) % 41); const a = 55 + ((i * 23) % 46); return [h, { t, a, p: Math.round((t + a) / 2), lv: t >= 80 ? "hard" : t >= 50 ? "mid" : "easy", at: "" }]; })) },
   };
 }
 

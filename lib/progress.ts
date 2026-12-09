@@ -4,7 +4,7 @@ import { dayKey, trimDays, type Progress } from "./progressMerge";
 export type { Progress };
 
 const KEY = "kompyuter-progress-v1";
-const EMPTY: Progress = { visited: [], quiz: {}, typing: {}, scores: {}, days: {} };
+const EMPTY: Progress = { visited: [], quiz: {}, typing: {}, scores: {}, days: {}, mastery: {} };
 let cur: Progress = EMPTY;
 let loaded = false;
 const subs = new Set<() => void>();
@@ -14,7 +14,7 @@ function load() {
   loaded = true;
   try {
     const s = localStorage.getItem(KEY);
-    if (s) { const j = JSON.parse(s); cur = { ...EMPTY, ...j, days: j.days && typeof j.days === "object" ? j.days : {} }; }
+    if (s) { const j = JSON.parse(s); cur = { ...EMPTY, ...j, days: j.days && typeof j.days === "object" ? j.days : {}, mastery: j.mastery && typeof j.mastery === "object" ? j.mastery : {} }; }
   } catch {}
 }
 
@@ -74,7 +74,7 @@ export function saveQuiz(id: string, score: number, total: number) {
 
 export function resetProgress() {
   load();
-  save({ visited: [], quiz: {}, typing: {}, scores: {}, days: {} });
+  save({ visited: [], quiz: {}, typing: {}, scores: {}, days: {}, mastery: {} });
 }
 
 export function saveTyping(id: string, r: { stars: number; wpm: number; acc: number }) {
@@ -106,4 +106,10 @@ export function replaceProgress(p: Progress) {
 /** Progress o'zgarganda chaqiriladi. */
 export function subscribeProgress(f: () => void) {
   return subscribe(f);
+}
+
+/** Dars tekshiruvi natijasi (serverdan kelgan yoki mehmon uchun — faqat test) */
+export function saveMastery(key: string, m: import("./progressMerge").Mastery) {
+  load();
+  save(withDay({ ...cur, mastery: { ...(cur.mastery ?? {}), [key]: m } }));
 }

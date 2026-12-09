@@ -44,7 +44,7 @@ export const internetLessons: Lesson[] = [
       { k: "Ping", v: "Kechikish, ms (kam — yaxshi)" },
       { k: "HTTPS porti", v: "443" },
     ],
-    facts: ["Dunyo internet trafigining 95% ga yaqini okean tagidagi optik kabellar orqali o'tadi.", "Internet va Web (veb-saytlar) bir narsa emas: veb — internetning bir xizmati."],
+    facts: ["Mamlakatlar o'rtasidagi internet trafigining 95% dan ortig'i okean tagidagi optik kabellar orqali o'tadi.", "Internet va Web (veb-saytlar) bir narsa emas: veb — internetning bir xizmati."],
     tips: ["Tezlik sekin bo'lsa, avval routerni 30 soniyaga o'chirib-yoqing."],
   },
   {

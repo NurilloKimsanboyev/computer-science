@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 export const SERVICES = [
   { href: "/subscribe", icon: "💎", t: "Obuna va tariflar", d: "Bepul, Samarali va Maxsus rejalar" },
   { href: "/subscribe#maxsus", icon: "🎯", t: "Maxsus chuqurlashtirilgan", d: "Shaxsiy reja va ustoz nazorati" },
+  { href: "/english", icon: "🇬🇧", t: "Ingliz tili 0 dan", d: "Grammatika, lug'at, takrorlash — bepul" },
   { href: "/speaking", icon: "🎤", t: "Speaking imtihoni", d: "CEFR Multilevel, AI baholash" },
   { href: "/sat", icon: "🎓", t: "SAT®ga tayyorlov", d: "Math va Reading & Writing, 0 dan" },
   { href: "/si", icon: "🤖", t: "Sun'iy intellekt kursi", d: "Maktab o'quvchilari uchun, 0 dan" },

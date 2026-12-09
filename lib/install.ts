@@ -29,7 +29,7 @@ const windows: OSGuide = {
   intro:
     "Quyida Windows 11 ni USB flesh-disk orqali noldan o'rnatish tartibi ko'rsatilgan. Windows 10 uchun ham jarayon deyarli bir xil. Eng muhimi — o'rnatishdan oldin zaxira nusxa olish.",
   requirements: [
-    { k: "Protsessor", v: "1 GHz+, kamida 2 yadro (64-bit)" },
+    { k: "Protsessor", v: "1 GHz+, kamida 2 yadro (64-bit), Microsoft mos ro'yxatida (taxminan Intel 8-avlod / AMD Ryzen 2000 va yangiroq)" },
     { k: "RAM", v: "4 GB (tavsiya: 8 GB)" },
     { k: "Disk", v: "64 GB (tavsiya: SSD 128 GB+)" },
     { k: "Mikrodastur", v: "UEFI, Secure Boot qo'llab-quvvatlashi" },
@@ -59,7 +59,7 @@ const windows: OSGuide = {
     { kind: "w-installing", title: "Fayllar nusxalanmoqda", body: "Windows fayllarni nusxalaydi, tayyorlaydi, xususiyatlar va yangilanishlarni o'rnatadi. Bu 10–30 daqiqa davom etadi va oxirida kompyuter o'zi qayta yoqiladi.", warn: "Jarayon davomida kompyuterni o'chirmang va quvvatdan uzmang." },
     { kind: "w-restart", title: "Qayta yoqilish — flesh-diskni oling", body: "Birinchi qayta yoqilishda USB ni chiqarib oling. Keyin «Tayyorlanmoqda» va «Qurilmalar tayyorlanmoqda» ekranlari chiqadi — kompyuter bir necha marta qayta yoqilishi normal.", tip: "Agar yana o'rnatish oynasi ochilsa — USB ulanib qolgan. Uni chiqarib, qayta yoqing." },
     { kind: "w-region", title: "Mamlakat va klaviatura (OOBE)", body: "Dastlabki sozlash boshlanadi: mamlakat sifatida Uzbekistan, klaviatura — US. Ikkinchi klaviatura sifatida O'zbek (Lotin) yoki Rus qo'shishingiz mumkin.", keys: "Win + Space" },
-    { kind: "w-account", title: "Kompyuter nomi va hisob", body: "Kompyuterga nom bering, so'ng hisob yarating. Microsoft hisobi — fayllar va sozlamalar bulutga sinxronlanadi. Internetsiz lokal hisob uchun Shift + F10 → OOBE\\BYPASSNRO buyrug'idan foydalaning, keyin PIN o'rnating.", keys: "Shift + F10", bullets: ["Parol yoki PIN ni yozib qo'ying", "Maxfiylik sozlamalarida keraksizlarini o'chiring"] },
+    { kind: "w-account", title: "Kompyuter nomi va hisob", body: "Kompyuterga nom bering, so'ng hisob yarating. Microsoft hisobi — fayllar va sozlamalar bulutga sinxronlanadi. Lokal (Microsoft hisobisiz) hisob uchun ba'zi versiyalarda Shift + F10 → OOBE\\BYPASSNRO buyrug'i ishlaydi; Microsoft yangi versiyalarda bu yo'lni cheklamoqda — ishlamasa, Microsoft hisobi bilan kirib, keyin Sozlamalar orqali lokal hisobga o'tish mumkin. So'ng PIN o'rnating.", keys: "Shift + F10", bullets: ["Parol yoki PIN ni yozib qo'ying", "Maxfiylik sozlamalarida keraksizlarini o'chiring"] },
     { kind: "w-desktop", title: "Ish stoli va yangilanishlar", body: "Windows 11 tayyor! Birinchi ish — Sozlamalar › Windows Update › «Yangilanishlarni tekshirish». Barcha yangilanishlar (ixtiyoriy drayverlar ham) o'rnatilib, kompyuter qayta yoqilsin.", keys: "Win + I" },
     { kind: "w-drivers", title: "Drayverlar va kerakli dasturlar", body: "Win + X › Qurilmalar dispetcherida sariq ⚠ belgi qolmasligi kerak. Yetishmagan drayverlarni noutbuk/asosiy plata ishlab chiqaruvchisi saytidan oling. So'ng brauzer, 7-Zip, Office, PDF o'quvchi kabi dasturlarni o'rnating.", keys: "Win + X", bullets: ["Defender (antivirus) yoqilganini tekshiring", "Tizimni tiklash nuqtasi yarating", "Zaxiradagi fayllarni qaytaring"] },
   ],
@@ -114,7 +114,7 @@ const ubuntu: OSGuide = {
     { kind: "u-desktop", title: "Birinchi kirish va sozlash", body: "Parolingiz bilan kiring. Ctrl + Alt + T bilan terminalni ochib tizimni yangilang, so'ng «Dasturlar va yangilanishlar › Qo'shimcha drayverlar» dan videokarta drayverini o'rnating.", keys: "Ctrl + Alt + T", bullets: ["sudo apt update && sudo apt upgrade -y", "sudo apt install build-essential git curl", "Ilovalar: App Center (Ubuntu Software)"] },
   ],
   troubleshooting: [
-    { q: "O'rnatgandan keyin Windows menyuda ko'rinmayapti", a: "Ubuntuda terminalda: sudo os-prober, so'ng sudo update-grub. BIOS da Boot tartibida 'ubuntu' birinchi ekanini tekshiring." },
+    { q: "O'rnatgandan keyin Windows menyuda ko'rinmayapti", a: "Yangi GRUB versiyalarida boshqa tizimlarni qidirish o'chiq bo'ladi: /etc/default/grub fayliga GRUB_DISABLE_OS_PROBER=false qatorini qo'shing (sudo nano /etc/default/grub), so'ng sudo update-grub. BIOS da Boot tartibida 'ubuntu' birinchi ekanini tekshiring." },
     { q: "Secure Boot xatosi", a: "Ubuntu rasmiy imzolangan yuklagichga ega. Muammo bo'lsa, BIOS da Secure Boot ni vaqtincha o'chiring." },
     { q: "NVIDIA drayver ishlamayapti", a: "'Software & Updates' > 'Additional Drivers' bo'limidan mos NVIDIA drayverini tanlab, qayta yoqing." },
     { q: "Diskni ko'rmayapti", a: "BIOS da SATA rejimini AHCI ga o'zgartiring (Intel RST/RAID dan) va qayta urinib ko'ring." },

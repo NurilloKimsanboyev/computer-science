@@ -38,6 +38,7 @@ export function strictProgress(p: Progress): Progress {
   // faollik kunlari: kelajakdagi sanalar va kuniga 200 dan ortiq amal qabul qilinmaydi
   const tomorrow = new Date(Date.now() + 36 * 3600_000).toISOString().slice(0, 10);
   for (const [k, v] of Object.entries(p.days ?? {})) if (k <= tomorrow) out.days[k] = Math.min(v, 200);
+  for (const [k, v] of Object.entries(p.mastery ?? {})) if (lessonHrefs.has(k) || isDynKey(k)) out.mastery[k] = v;
   return out;
 }
 

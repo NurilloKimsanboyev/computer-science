@@ -3,14 +3,15 @@ import Link from "next/link";
 import { allLessons, lessonSections } from "@/lib/lessons";
 import { quizzes } from "@/lib/quiz";
 import { resetProgress, useProgress } from "@/lib/progress";
+import { avgPct, countable, countableCount, isMastered, masteredCount } from "@/lib/mastery";
 
 export default function ProgressCard() {
   const p = useProgress();
-  const seen = new Set(p.visited);
-  const total = allLessons.length;
-  const done = allLessons.filter((l) => seen.has(l.href)).length;
-  const pct = Math.round((done / total) * 100);
-  const next = allLessons.find((l) => !seen.has(l.href));
+  const hrefs = allLessons.map((l) => l.href);
+  const total = countableCount(hrefs);
+  const done = masteredCount(p, hrefs);
+  const pct = avgPct(p, hrefs);
+  const next = allLessons.find((l) => countable(l.href) && !isMastered(p, l.href));
   const quizDone = quizzes.filter((q) => p.quiz[q.id]).length;
 
   return (
@@ -19,7 +20,7 @@ export default function ProgressCard() {
         <div>
           <h3 style={{ margin: 0 }}>Sizning progressingiz</h3>
           <span style={{ color: "var(--muted)", fontSize: ".9rem" }}>
-            {done} / {total} dars ko'rildi · {quizDone} / {quizzes.length} quiz topshirildi
+            {done} / {total} dars o'zlashtirildi · {quizDone} / {quizzes.length} quiz topshirildi
           </span>
         </div>
         <b style={{ fontSize: "1.6rem", color: "var(--a)" }}>{pct}%</b>
@@ -29,17 +30,20 @@ export default function ProgressCard() {
       </div>
       <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 10 }}>
         {lessonSections.map((s) => {
-          const d = s.lessons.filter((l) => seen.has(l.href)).length;
+          const hs = s.lessons.map((l) => l.href);
+          const n = countableCount(hs);
+          if (!n) return null;
+          const sp = avgPct(p, hs);
           return (
             <div key={s.id} className="spec">
               <small>
                 {s.emoji} {s.label}
               </small>
               <b>
-                {d} / {s.lessons.length}
+                {sp}%
               </b>
               <div className="progress" style={{ margin: "6px 0 0", height: 4 }}>
-                <i style={{ width: `${(d / s.lessons.length) * 100}%` }} />
+                <i style={{ width: `${sp}%` }} />
               </div>
             </div>
           );
@@ -51,7 +55,7 @@ export default function ProgressCard() {
             {done === 0 ? "Boshlash" : "Davom etish"}: {next.title} →
           </Link>
         ) : (
-          <span className="badge">🎉 Barcha darslar ko'rib chiqildi!</span>
+          <span className="badge">🎉 Barcha darslar o'zlashtirildi!</span>
         )}
         {done > 0 && (
           <button

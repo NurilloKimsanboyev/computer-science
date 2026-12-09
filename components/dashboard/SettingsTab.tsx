@@ -171,6 +171,7 @@ export default function SettingsTab({ data }: { data: Overview }) {
               <label>Kunlik token byudjeti<input type="number" min={0} step={1000} value={t.tokens} onChange={(e) => setT("tokens", Number(e.target.value))} /></label>
               <label>Bitta javob (max token)<input type="number" min={100} max={4000} step={50} value={t.reply} onChange={(e) => setT("reply", Number(e.target.value))} /></label>
               <label>🎤 Speaking imtihoni / kun<input type="number" min={0} max={100} value={t.exams} onChange={(e) => setT("exams", Number(e.target.value))} /></label>
+              <label>📝 Dars tekshiruvi (AI savol-javob) / kun<input type="number" min={0} max={500} value={s.check_daily?.[id] ?? 0} onChange={(e) => set("check_daily", { ...s.check_daily, [id]: Number(e.target.value) })} /></label>
             </div>
           );
         })}
