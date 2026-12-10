@@ -1,37 +1,33 @@
-import { randomInt } from "crypto";
 import { getStore } from "@/lib/server/store";
-import { cleanName, hashPin, normalizePhone } from "@/lib/server/auth";
+import { cleanName } from "@/lib/server/auth";
+import { makeTeacherInvite } from "@/lib/server/teacherInvite";
 import { fail, ok, ownerGuard, readJson, serverError } from "@/lib/server/http";
 
-const ALPHA = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const makePassword = () => Array.from({ length: 10 }, () => ALPHA[randomInt(ALPHA.length)]).join("");
+const view = (t: Record<string, any>) => ({ id: t.id, name: t.name, active: t.active !== false, telegram: !!t.tg_id, created_at: t.created_at });
 
 export async function GET() {
   try {
     const no = await ownerGuard();
     if (no) return no;
     const rows = await getStore().list("teachers", { order: "created_at", asc: true });
-    return ok({ items: rows.map(({ pass_hash, sv, ...t }) => t) });
+    return ok({ items: rows.map(view) });
   } catch (e) {
     return serverError(e);
   }
 }
 
-/** { name, phone } → yangi o'qituvchi; parol bir marta ko'rsatiladi */
+/** { name } → yangi o'qituvchi + Telegram bog'lash havolasi (telefon va parol saqlanmaydi) */
 export async function POST(req: Request) {
   try {
     const no = await ownerGuard();
     if (no) return no;
     const b = await readJson(req, 2000);
     const name = cleanName(b?.name);
-    const phone = normalizePhone(b?.phone);
-    if (!name) return fail("O'qituvchining F.I.Sh. ini kiriting.");
-    if (!phone) return fail("Telefon raqam noto'g'ri.");
-    const store = getStore();
-    if (await store.get("teachers", { phone })) return fail("Bu raqam bilan o'qituvchi allaqachon bor.", 409);
-    const password = makePassword();
-    const row = await store.insert("teachers", { name, phone, pass_hash: hashPin(password), active: true, sv: 0 });
-    return ok({ teacher: { id: row.id, name, phone, active: true }, password });
+    if (!name) return fail("O'qituvchining ism-familiyasini kiriting.");
+    const row = await getStore().insert("teachers", { name, phone: null, pass_hash: null, active: true, sv: 0 });
+    const invite = await makeTeacherInvite(row.id);
+    if (!invite) return fail("Telegram bot sozlanmagan (TELEGRAM_BOT_TOKEN / TELEGRAM_BOT_USERNAME).", 503);
+    return ok({ teacher: view(row), invite });
   } catch (e) {
     return serverError(e);
   }

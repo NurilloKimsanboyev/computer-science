@@ -8,7 +8,8 @@ export type G = { id: string; code: string; name: string; created_at: string; un
 export type S = {
   id: string;
   name: string;
-  phone: string;
+  tg_username: string | null;
+  telegram: boolean;
   group_id: string | null;
   approved: boolean;
   plan: "group" | "self";
@@ -17,7 +18,6 @@ export type S = {
   group_ids: string[];
   last_seen: string | null;
   created_at: string;
-  locked: boolean;
   progress: Progress;
   progress_updated: string | null;
 };
@@ -47,7 +47,7 @@ export type Sub = {
 };
 export type Pay = { id: string; student_id: string; kind?: string; track_id?: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string; decided_at: string | null };
 export type Usage = { student_id: string; day: string; count: number; in_tok: number; out_tok: number };
-export type R = { id: string; group_id: string; phone: string; name: string; created_at: string };
+export type R = { id: string; group_id: string; student_id: string; name: string; created_at: string };
 export type Overview = { tracks_lite?: { id: string; title: string; emoji: string }[]; track_sections: { id: string; label: string; emoji: string; lessons: { href: string; title: string }[] }[]; staff: { role: "owner" | "teacher"; id: string; name: string } | null; mode: "supabase" | "file"; groups: G[]; students: S[]; assignments: A[]; submissions: Sub[]; payments: Pay[]; ai_usage: Usage[]; roster: R[] };
 
 /* ── Taxminiy faollik (talaba brauzeridan; baho emas) ── */
@@ -72,4 +72,5 @@ export function studentTaskStats(s: S, asg: A[], subs: Sub[]) {
 
 export const isLate = (a: A, s: Sub) => !!a.due_at && Date.parse(s.first_submitted_at) > Date.parse(a.due_at);
 
-export const formatPhone = (p: string) => (/^tg\d+$/.test(p) ? "✈️ Telegram orqali" : p.length === 12 ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : p);
+/** O'quvchining aloqa belgisi: faqat Telegram (telefon raqamlari saqlanmaydi) */
+export const tgHandle = (s: { tg_username?: string | null; telegram?: boolean }) => (s.tg_username ? `✈️ @${s.tg_username}` : s.telegram ? "✈️ Telegram" : "⚠️ Telegram ulanmagan");

@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { api } from "@/lib/account";
+import TelegramLogin from "@/components/auth/TelegramLogin";
 
 export default function AdminLogin({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"teacher" | "owner">("teacher");
-  const [phone, setPhone] = useState("");
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -12,35 +12,36 @@ export default function AdminLogin({ onDone }: { onDone: () => void }) {
     <div className="authbox">
       <h1>🛠️ Ustoz paneli</h1>
       <div className="tabs">
-        <button className={`tab${mode === "teacher" ? " on" : ""}`} onClick={() => { setMode("teacher"); setErr(""); }}>👩‍🏫 O'qituvchi</button>
+        <button className={`tab${mode === "teacher" ? " on" : ""}`} onClick={() => { setMode("teacher"); setErr(""); }}>👩‍🏫 O&apos;qituvchi</button>
         <button className={`tab${mode === "owner" ? " on" : ""}`} onClick={() => { setMode("owner"); setErr(""); }}>🔑 Administrator</button>
       </div>
-      <form
-        className="panel"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setErr("");
-          const r = await api("/api/admin/login", mode === "teacher" ? { phone, password: pw } : { password: pw });
-          setBusy(false);
-          if (!r.ok) return setErr(r.data.error ?? "Xatolik");
-          onDone();
-        }}
-      >
-        {mode === "teacher" && (
-          <div className="field">
-            <label>Telefon raqam</label>
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="90 123 45 67" inputMode="tel" autoFocus required />
-          </div>
-        )}
-        <div className="field">
-          <label>Parol</label>
-          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus={mode === "owner"} required />
-          {mode === "teacher" && <span className="hint">Parolni administrator beradi.</span>}
+      {mode === "teacher" ? (
+        <div className="panel">
+          <p className="small" style={{ marginTop: 0 }}>O&apos;qituvchilar faqat Telegram orqali kiradi. Birinchi marta kirishdan oldin administrator bergan bog&apos;lash havolasini oching.</p>
+          <TelegramLogin staff onDone={() => onDone()} />
         </div>
-        {err && <div className="msg err">{err}</div>}
-        <button className="btn pri" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Kuting…" : "Kirish"}</button>
-      </form>
+      ) : (
+        <form
+          className="panel"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setErr("");
+            const r = await api("/api/admin/login", { password: pw });
+            setBusy(false);
+            setPw("");
+            if (!r.ok) return setErr(r.data.error ?? "Xatolik");
+            onDone();
+          }}
+        >
+          <div className="field">
+            <label>Administrator paroli</label>
+            <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus autoComplete="current-password" required />
+          </div>
+          {err && <div className="msg err">{err}</div>}
+          <button className="btn pri" disabled={busy} style={{ width: "100%", justifyContent: "center" }}>{busy ? "Kuting…" : "Kirish"}</button>
+        </form>
+      )}
     </div>
   );
 }

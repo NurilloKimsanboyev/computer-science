@@ -2494,6 +2494,7 @@ main p, main li, main td, main h2, main h3 { overflow-wrap: break-word; }
 .auth-foot { margin: 18px 0 0; text-align: center; font-size: .88rem; color: var(--muted); line-height: 1.9; }
 .auth-foot button { border: 0; background: transparent; color: var(--brand); font-weight: 700; cursor: pointer; padding: 0; font-size: inherit; }
 .auth-foot a { color: var(--brand); font-weight: 600; }
+.auth-trust { list-style: none; margin: 18px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--panel2); display: grid; gap: 8px; font-size: .86rem; color: var(--muted); line-height: 1.5; }
 @media (max-width: 900px) {
   .auth2 { grid-template-columns: 1fr; border-radius: 22px; }
   .auth-hero { padding: 26px 22px; }

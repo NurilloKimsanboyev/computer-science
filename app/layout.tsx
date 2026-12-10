@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
+import { headers } from "next/headers";
 import "./globals.css";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Shell from "@/components/Shell";
@@ -71,12 +72,14 @@ const brandFont = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["800"], varia
 // Standart — kun (yorug') rejimi; foydalanuvchi tanlovi localStorage'da saqlanadi
 const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t='light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // middleware har so'rovga yangi nonce beradi (qat'iy CSP)
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="uz" data-theme="light" className={`${inter.variable} ${brandFont.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>
       <body>
         <Shell>{children}</Shell>

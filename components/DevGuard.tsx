@@ -47,21 +47,10 @@ export default function DevGuard() {
     // 3) DevTools ochiqligini aniqlash
     const desktop = matchMedia("(pointer: fine)").matches && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
     let strikes = 0;
-    // "debugger" faqat DevTools ochiq bo'lsa to'xtaydi — vaqt farqi bilan aniqlanadi (minifikator o'chirmasligi uchun Function orqali)
-    let trap: (() => void) | null = null;
-    try {
-      trap = new Function("debugger") as () => void;
-    } catch {
-      trap = null;
-    }
+    // Qat'iy CSP (eval taqiqlangan) sababli "debugger" tuzog'i ishlatilmaydi — faqat oyna o'lchami bo'yicha aniqlanadi
     const check = () => {
       let hit = false;
-      if (trap) {
-        const t = performance.now();
-        trap();
-        if (performance.now() - t > 120) hit = true;
-      }
-      if (!hit && desktop) {
+      if (desktop) {
         // oyna o'lchami farqi (yon yoki pastga yopishtirilgan panel); brauzer masshtabi hisobga olinadi
         const dpr = window.devicePixelRatio || 1;
         const zoom = dpr / (dpr >= 1.75 ? 2 : 1);

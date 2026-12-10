@@ -4,7 +4,7 @@ import { api } from "@/lib/account";
 import { fmtDate } from "@/lib/format";
 import { parseQuestions, questionsToText } from "@/lib/questionsParse";
 import { findSimilar } from "@/lib/similarity";
-import { A, formatPhone, isLate, Overview, S, Sub } from "@/lib/dashboardTypes";
+import { A, tgHandle, isLate, Overview, S, Sub } from "@/lib/dashboardTypes";
 
 const scopeStudents = (a: A, students: S[]) => students.filter((s) => s.approved && s.plan !== "self" && (!a.group_id || s.group_ids.includes(a.group_id)));
 
@@ -205,7 +205,7 @@ function Results({ a, data, onClose, reload }: { a: A; data: Overview; onClose: 
   const todo = scope.filter((s) => subOf(s)?.status === "submitted").length;
   const copyMissing = async () => {
     try {
-      await navigator.clipboard.writeText(missing.map((s) => `${s.name} — ${formatPhone(s.phone)}`).join("\n"));
+      await navigator.clipboard.writeText(missing.map((s) => `${s.name} — ${tgHandle(s)}`).join("\n"));
     } catch {}
   };
 
@@ -234,7 +234,7 @@ function Results({ a, data, onClose, reload }: { a: A; data: Overview; onClose: 
                 return (
                   <Fragment key={s.id}>
                     <tr className={sub ? "click" : ""} onClick={() => sub && setOpenId(openId === s.id ? null : s.id)}>
-                      <td><b>{s.name}</b><div className="small">{formatPhone(s.phone)}</div></td>
+                      <td><b>{s.name}</b><div className="small">{tgHandle(s)}</div></td>
                       <td>{s.group_ids.map((id) => data.groups.find((g) => g.id === id)?.name ?? "?").join(", ")}</td>
                       <td>
                         {!sub ? <span className="pill bad">topshirmagan</span> : sub.status === "graded" ? <span className="pill good">baholangan</span> : <span className="pill warn">baholanmagan ▾</span>}

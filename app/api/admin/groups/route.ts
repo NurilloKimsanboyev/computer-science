@@ -72,9 +72,9 @@ export async function DELETE(req: Request) {
     if (no) return no;
     const id = new URL(req.url).searchParams.get("id") ?? "";
     const store = getStore();
-    const phones = new Set((await store.list("roster", { eq: { group_id: id } })).map((r) => r.phone));
-    const students = await store.list("students");
-    if (students.some((s) => s.group_id === id || phones.has(s.phone))) return fail("Guruhda ro'yxatdan o'tgan talabalar bor. Avval ularni ro'yxatdan olib tashlang yoki o'chiring.", 409);
+    const members = await store.list("roster", { eq: { group_id: id } });
+    const students = await store.list("students", { eq: { group_id: id } });
+    if (members.length || students.length) return fail("Guruhda ro'yxatdan o'tgan talabalar bor. Avval ularni ro'yxatdan olib tashlang yoki o'chiring.", 409);
     await store.remove("assignments", { group_id: id });
     await store.remove("roster", { group_id: id });
     await store.remove("groups", { id });

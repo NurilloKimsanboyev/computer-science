@@ -91,10 +91,9 @@ export async function notifyTargets() {
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 const when = (iso?: string) =>
   new Date(Date.parse(iso || "") || Date.now()).toLocaleString("ru-RU", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-const phone = (p: string) => (p && /^\d{12}$/.test(p) ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : p || "—");
 
 export type PayInfo = { id: string; kind: string; months: number; amount: number; note: string; created_at?: string; status?: string; admin_note?: string };
-export type WhoInfo = { name: string; phone: string; tg_username?: string | null };
+export type WhoInfo = { name: string; tg_username?: string | null };
 
 export const payLabel = (p: { kind: string; months: number }, trackTitle?: string | null) =>
   p.kind === "track" ? `⭐ Kurs: ${trackTitle ?? "—"}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "sat" ? `🎓 SAT · ${p.months} oy` : /^speak\d+$/.test(p.kind) ? `🎤 Speaking · kuniga ${p.kind.slice(5)} ta · ${p.months} oy` : `⚡ Obuna · ${p.months} oy`;
@@ -113,7 +112,6 @@ export async function notifyNewPayment(p: PayInfo, who: WhoInfo, trackTitle?: st
     const text =
       `💳 <b>Yangi to'lov xabari</b>\n\n` +
       `👤 ${esc(who.name)}${who.tg_username ? ` (@${esc(who.tg_username)})` : ""}\n` +
-      `📞 ${esc(phone(who.phone))}\n` +
       `📦 ${esc(payLabel(p, trackTitle))}\n` +
       `💰 <b>${esc(fmtSum(p.amount))}</b>\n` +
       `📝 ${esc(p.note || "—")}\n` +
@@ -135,7 +133,7 @@ export async function notifyDecision(p: PayInfo, who: WhoInfo & { tg_id?: string
     const ok = p.status === "approved";
     const text =
       `${ok ? "✅ <b>To'lov tasdiqlandi</b>" : "❌ <b>To'lov rad etildi</b>"}\n\n` +
-      `👤 ${esc(who.name)} · 📞 ${esc(phone(who.phone))}\n` +
+      `👤 ${esc(who.name)}${who.tg_username ? ` (@${esc(who.tg_username)})` : ""}\n` +
       `📦 ${esc(payLabel(p, trackTitle))}\n` +
       `💰 <b>${esc(fmtSum(p.amount))}</b>\n` +
       (until ? `📅 Muddat: ${when(until).slice(0, 10)} gacha\n` : "") +

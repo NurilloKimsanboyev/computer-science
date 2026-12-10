@@ -22,8 +22,9 @@ export async function GET() {
     ]);
     const memb = new Map<string, Set<string>>();
     for (const r of roster) {
-      if (!memb.has(r.phone)) memb.set(r.phone, new Set());
-      memb.get(r.phone)!.add(r.group_id);
+      if (!r.student_id) continue;
+      if (!memb.has(r.student_id)) memb.set(r.student_id, new Set());
+      memb.get(r.student_id)!.add(r.group_id);
     }
     const doneCount = new Map<string, number>();
     for (const l of logs) if (l.done_at) doneCount.set(l.student_id, (doneCount.get(l.student_id) ?? 0) + 1);
@@ -35,14 +36,14 @@ export async function GET() {
       track_sections: await groupTrackSections(),
       tracks_lite: (await store.list("tracks")).map((t) => ({ id: t.id, title: t.title, emoji: t.emoji })),
       groups,
-      students: students.map(({ pin_hash, fail_count, lock_level, sv, ...s }) => ({
+      students: students.map(({ pin_hash, fail_count, lock_level, sv, phone, tg_id, ...s }) => ({
         ...s,
         approved: s.approved === true,
         plan: s.plan === "self" ? "self" : "group",
         paid_until: s.paid_until ?? null,
         lessons_done: doneCount.get(s.id) ?? 0,
-        group_ids: s.plan === "self" ? [] : [...new Set([...(memb.get(s.phone) ?? []), ...(s.group_id ? [s.group_id] : [])])],
-        locked: !!s.locked_until && Date.parse(s.locked_until) > Date.now(),
+        group_ids: s.plan === "self" ? [] : [...new Set([...(memb.get(s.id) ?? []), ...(s.group_id ? [s.group_id] : [])])],
+        telegram: !!tg_id, // Telegram'ga bog'langan (faqat shunday hisobga kirish mumkin)
         progress: sanitizeProgress(prog.get(s.id)?.data),
         progress_updated: prog.get(s.id)?.updated_at ?? null,
       })),

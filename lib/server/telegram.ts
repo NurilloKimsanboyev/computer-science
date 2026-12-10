@@ -86,7 +86,6 @@ export async function handleUpdate(u: Update): Promise<void> {
       status: "ok",
       tg_id: String(m.from.id),
       tg_name: name.slice(0, 80),
-      tg_username: m.from.username ?? null,
       confirmed_at: new Date().toISOString(),
     });
     await tgApi("sendMessage", {
@@ -94,6 +93,31 @@ export async function handleUpdate(u: Update): Promise<void> {
       parse_mode: "HTML",
       text: `✅ <b>${esc(name)}</b>, siz UniBilim'ga kirdingiz!\n\nBrauzerga qayting — sahifa o'zi yangilanadi.\n\n<i>Agar kirishni siz boshlamagan bo'lsangiz, bu xabarga e'tibor bermang va havolani hech kimga bermang.</i>`,
       reply_markup: siteButton(String(row.origin ?? "")),
+    });
+    return;
+  }
+
+  // O'qituvchining Telegram hisobini bog'lash (administrator bergan bir martalik havola)
+  const tinv = /^\/start\s+tinv_([a-f0-9]{32})$/.exec(text);
+  if (tinv) {
+    const store = getStore();
+    const t = await store.get("teachers", { invite_hash: sha(tinv[1]) });
+    if (!t || !t.invite_exp || Date.parse(String(t.invite_exp)) < Date.now()) {
+      await tgApi("sendMessage", { chat_id: chat, text: "⌛ Bu havola eskirgan yoki ishlatilgan. Administratordan yangisini so'rang." });
+      return;
+    }
+    const tgId = String(m.from.id);
+    const other = await store.get("teachers", { tg_id: tgId });
+    if (other && other.id !== t.id) {
+      await tgApi("sendMessage", { chat_id: chat, text: "Bu Telegram hisobi boshqa o'qituvchiga bog'langan." });
+      return;
+    }
+    await store.update("teachers", { id: t.id }, { tg_id: tgId, invite_hash: null, invite_exp: null, sv: (t.sv ?? 0) + 1 });
+    await tgApi("sendMessage", {
+      chat_id: chat,
+      parse_mode: "HTML",
+      text: `✅ <b>${esc(String(t.name))}</b>, Telegram hisobingiz o'qituvchi akkauntiga bog'landi.\n\nEndi /dashboard sahifasida «Telegram orqali kirish» tugmasi bilan kirasiz.`,
+      reply_markup: siteButton(siteOrigin() ? siteOrigin() + "/dashboard" : undefined, "🧑‍🏫 Panelni ochish"),
     });
     return;
   }
@@ -112,7 +136,7 @@ export async function handleUpdate(u: Update): Promise<void> {
       // shu Telegram boshqa hisobga ulangan bo'lsa — o'sha hisobdan ajratiladi
       const other = await store.get("students", { tg_id: String(m.from.id) });
       if (other && other.id !== row.student_id) await store.update("students", { id: other.id }, { tg_id: null });
-      await store.update("students", { id: row.student_id }, { tg_id: String(m.from.id), tg_username: m.from.username ?? null });
+      await store.update("students", { id: row.student_id }, { tg_id: String(m.from.id), tg_username: null });
     } catch (e) {
       await tgApi("sendMessage", { chat_id: chat, text: "Ulab bo'lmadi. Birozdan keyin qayta urinib ko'ring." });
       throw e;

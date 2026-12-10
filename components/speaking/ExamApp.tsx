@@ -796,7 +796,7 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
                 {copiedLink ? "✓ Havola nusxalandi" : "Havolani nusxalash"}
               </button>
             </div>
-            <p className="note">Tizimga kirish saqlanmaydi — brauzerda telefon raqamingiz va PIN bilan qayta kirasiz.</p>
+            <p className="note">Tizimga kirish saqlanmaydi — brauzerda Telegram orqali qayta kirasiz.</p>
           </div>
         )}
         {offer && (

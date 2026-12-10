@@ -1,10 +1,8 @@
 import { getStore } from "@/lib/server/store";
-import { hashPin, pinProblem } from "@/lib/server/auth";
 import { adminGuard, ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
-import { randomInt } from "crypto";
 import { extend } from "@/lib/plans";
 
-/** action: "approve" | "revoke" | "resetPin" | "extend" ({ days }, mustaqil o'quvchi obunasini qo'lda uzaytirish/qisqartirish) */
+/** action: "approve" | "revoke" | "logout" | "extend" ({ days }, mustaqil o'quvchi obunasini qo'lda uzaytirish/qisqartirish) */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const no = await adminGuard();
@@ -31,12 +29,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       await store.update("students", { id }, { paid_until });
       return ok({ paid_until });
     }
-    if (b?.action === "resetPin") {
-      let pin = "";
-      do pin = String(randomInt(0, 1_000_000)).padStart(6, "0");
-      while (pinProblem(pin, s.phone));
-      await store.update("students", { id }, { pin_hash: hashPin(pin), fail_count: 0, lock_level: 0, locked_until: null, sv });
-      return ok({ pin });
+    if (b?.action === "logout") {
+      // barcha qurilmalardagi sessiyalar bekor qilinadi (keyingi kirish yana Telegram orqali)
+      await store.update("students", { id }, { sv });
+      return ok();
     }
     return fail("Noma'lum amal.");
   } catch (e) {
@@ -52,7 +48,7 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
     const store = getStore();
     await store.remove("submissions", { student_id: id });
     await store.remove("progress", { student_id: id });
-    for (const t of ["payments", "lesson_log", "ai_usage"]) await store.remove(t, { student_id: id });
+    for (const t of ["payments", "lesson_log", "ai_usage", "roster", "english_progress", "check_usage", "lesson_attempts"]) await store.remove(t, { student_id: id });
     await store.remove("students", { id });
     return ok();
   } catch (e) {

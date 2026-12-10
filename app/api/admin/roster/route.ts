@@ -1,44 +1,39 @@
 import { getStore } from "@/lib/server/store";
-import { cleanName, normalizePhone } from "@/lib/server/auth";
 import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 
+const UUID = /^[0-9a-f-]{36}$/i;
+
 /**
- * Guruh ro'yxatiga raqamlar qo'shish. Body: { group_id, text }
- * Har qatorda bitta talaba: "Ali Valiyev 90 123 45 67" yoki "+998901234567 Ali Valiyev" yoki faqat raqam.
+ * Ustoz o'quvchini guruhga qo'shadi. Body: { group_id, student_ids: string[] }
+ * O'quvchi avval saytga Telegram orqali kirgan bo'lishi kerak (telefon raqamlari saqlanmaydi).
  */
 export async function POST(req: Request) {
   try {
     const no = await adminGuard();
     if (no) return no;
-    const b = await readJson(req, 200_000);
+    const b = await readJson(req, 20_000);
     const store = getStore();
     const group = await store.get("groups", { id: String(b?.group_id ?? "") });
     if (!group) return fail("Guruh topilmadi.", 404);
-    const lines = String(b?.text ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (!lines.length) return fail("Raqamlarni kiriting: har qatorda bitta talaba.");
-    if (lines.length > 500) return fail("Bir martada ko'pi bilan 500 ta qator.");
-    const added: string[] = [], same: string[] = [], bad: string[] = [];
-    for (const line of lines) {
-      const m = line.match(/\+?\d[\d\s\-()]{7,}\d/);
-      const phone = m ? normalizePhone(m[0]) : null;
-      if (!phone) { bad.push(line); continue; }
-      const name = cleanName(line.replace(m![0], "").replace(/[,;|\t]+/g, " ").replace(/^\s*\d+[.)]\s*/, "")) ?? "";
-      const cur = await store.get("roster", { group_id: group.id, phone });
-      if (cur) {
-        if (name && name !== cur.name) await store.update("roster", { id: cur.id }, { name });
-        same.push(phone);
-        continue;
-      }
-      await store.insert("roster", { group_id: group.id, phone, name });
-      added.push(phone);
+    const ids = [...new Set((Array.isArray(b?.student_ids) ? b.student_ids : []).map(String).filter((x: string) => UUID.test(x)))].slice(0, 200) as string[];
+    if (!ids.length) return fail("Qo'shiladigan o'quvchini tanlang.");
+    let added = 0, same = 0;
+    for (const id of ids) {
+      const s = await store.get("students", { id });
+      if (!s) continue;
+      if (await store.get("roster", { group_id: group.id, student_id: id })) { same++; continue; }
+      await store.insert("roster", { group_id: group.id, student_id: id, name: String(s.name ?? "") });
+      // guruhga qo'shilgan o'quvchi guruh rejasiga o'tadi; asosiy guruhi bo'lmasa — shu guruh
+      await store.update("students", { id }, { plan: "group", group_id: s.group_id ?? group.id, approved: true });
+      added++;
     }
-    return ok({ added: added.length, same: same.length, bad });
+    return ok({ added, same });
   } catch (e) {
     return serverError(e);
   }
 }
 
-/** Ro'yxatdan olib tashlash: ?id=  — talaba shu guruh darslari va topshiriqlarini ko'rmay qoladi (hisobi o'chmaydi). */
+/** Guruhdan olib tashlash: ?id=<roster id> — o'quvchi shu guruh darslari va topshiriqlarini ko'rmay qoladi (hisobi o'chmaydi). */
 export async function DELETE(req: Request) {
   try {
     const no = await adminGuard();
@@ -48,11 +43,11 @@ export async function DELETE(req: Request) {
     const r = await store.get("roster", { id });
     if (!r) return ok();
     await store.remove("roster", { id });
-    // Asosiy guruhi shu bo'lgan talaba boshqa guruhiga (bo'lsa) o'tkaziladi, aks holda bu guruhga kirishi yopiladi
-    const s = await store.get("students", { phone: r.phone });
-    if (s && s.group_id === r.group_id) {
-      const rest = await store.list("roster", { eq: { phone: r.phone } });
-      await store.update("students", { id: s.id }, { group_id: rest[0]?.group_id ?? null });
+    const s = r.student_id ? await store.get("students", { id: r.student_id }) : null;
+    if (s) {
+      const rest = await store.list("roster", { eq: { student_id: s.id } });
+      if (!rest.length) await store.update("students", { id: s.id }, { group_id: null, plan: "self" });
+      else if (s.group_id === r.group_id) await store.update("students", { id: s.id }, { group_id: rest[0].group_id });
     }
     return ok();
   } catch (e) {

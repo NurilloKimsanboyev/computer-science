@@ -13,7 +13,7 @@ const TgIcon = () => (
 );
 
 /** «Telegram orqali kirish» — bir bosishda kirish (bot deep-link + poll) */
-export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void }) {
+export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) => void; staff?: boolean }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [state, setState] = useState<State>("idle");
   const [link, setLink] = useState("");
@@ -36,10 +36,11 @@ export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void
 
   const poll = async () => {
     if (Date.now() > until.current) return setState("expired");
-    const r = await api<{ status: string; student?: Student }>(`/api/auth/telegram/poll?t=${tokenRef.current}`, {});
-    if (r.ok && r.data.status === "ok" && r.data.student) {
+    const r = await api<{ status: string; student?: Student; staff?: Student }>(`/api/auth/telegram/poll?t=${tokenRef.current}`, {});
+    const who = r.data.student ?? r.data.staff;
+    if (r.ok && r.data.status === "ok" && who) {
       setState("ok");
-      onDone(r.data.student);
+      onDone(who);
       return;
     }
     if (r.ok && r.data.status === "expired") return setState("expired");
@@ -57,7 +58,7 @@ export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void
     // brauzer popup'ni to'smasligi uchun oyna bosish paytida ochiladi
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     const w = isMobile ? null : window.open("", "_blank");
-    const r = await api<{ token: string; url: string; ttl: number }>("/api/auth/telegram/start", {});
+    const r = await api<{ token: string; url: string; ttl: number }>("/api/auth/telegram/start", staff ? { for: "staff" } : {});
     if (!r.ok) {
       w?.close();
       setErr(r.data.error ?? "Telegram bilan bog'lanib bo'lmadi.");
@@ -79,7 +80,7 @@ export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void
     setState("idle");
   };
 
-  if (enabled === false) return null;
+  if (enabled === false) return <div className="msg err">Telegram orqali kirish hozircha sozlanmagan (serverda bot ma&apos;lumotlari yo&apos;q). Administratorga xabar bering.</div>;
 
   return (
     <div className="tg-login">
@@ -107,7 +108,6 @@ export default function TelegramLogin({ onDone }: { onDone: (s: Student) => void
       {state === "ok" && <div className="msg good">✅ Tasdiqlandi — kirilmoqda…</div>}
       {state === "expired" && <div className="msg err">⌛ Vaqt tugadi. Tugmani qaytadan bosing.</div>}
       {state === "err" && err && <div className="msg err">{err}</div>}
-      <div className="auth-or"><span>yoki telefon raqam va PIN bilan</span></div>
     </div>
   );
 }

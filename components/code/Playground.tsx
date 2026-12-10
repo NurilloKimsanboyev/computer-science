@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import type { CodeMode } from "@/lib/programming";
 import { askAi } from "@/components/ai/AiChat";
 import TraceView from "./TraceView";
+import Sandbox from "./Sandbox";
 import { buildTraceDoc, type TraceData } from "@/lib/pyTrace";
 
 /** Foydalanuvchi kodi </script> bilan sahifani "buzmasligi" uchun */
@@ -183,19 +184,18 @@ export default function Playground({ mode, starter, storeKey, height = 320 }: { 
           style={full ? undefined : { height }}
           aria-label="Kod"
         />
-        <iframe
+        <Sandbox
           key={run}
           className="pg-out"
           title="Natija"
-          sandbox="allow-scripts"
-          srcDoc={doc}
+          doc={doc}
           style={{ ...(full ? {} : { height }), background: mode === "web" ? "#fff" : "#0b1020" }}
         />
       </div>
       {tr?.st === "load" && (
         <>
           <div className="tr-loading" role="status">⏳ Python kodni qatorma-qator kuzatyapti… (birinchi marta 10–20 soniya)</div>
-          <iframe key={tr.n} ref={trFrame} title="Kuzatuvchi" sandbox="allow-scripts" srcDoc={trDoc} style={{ display: "none" }} />
+          <Sandbox key={tr.n} ref={trFrame} title="Kuzatuvchi" doc={trDoc} style={{ display: "none" }} />
         </>
       )}
       {tr?.st === "err" && <div className="msg err" style={{ marginTop: 10 }}>Qadamba-qadam ko&apos;rsatib bo&apos;lmadi: {tr.error}</div>}

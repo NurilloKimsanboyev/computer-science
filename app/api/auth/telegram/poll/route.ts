@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { getStore } from "@/lib/server/store";
-import { getStudent, hashPin, publicStudent, startStudentSession, throttle } from "@/lib/server/auth";
+import { getStudent, publicStudent, startStudentSession, startTeacherSession, throttle } from "@/lib/server/auth";
 import { fail, ok, serverError } from "@/lib/server/http";
-import { expired, pumpUpdates, randomHex, sha, TG_NONCE_COOKIE } from "@/lib/server/telegram";
+import { expired, pumpUpdates, sha, TG_NONCE_COOKIE } from "@/lib/server/telegram";
 
 /**
  * Brauzer har ~2 soniyada so'raydi. Bot tasdiqlagan bo'lsa va nonce cookie mos kelsa —
@@ -29,19 +29,30 @@ export async function POST(req: Request) {
 
     const tgId = String(row.tg_id);
     const now = new Date().toISOString();
+    // Ism vaqtincha saqlangan edi — endi kerak emas
+    await store.update("tg_logins", { token: t }, { tg_name: null, tg_username: null });
+
+    if (row.kind === "staff") {
+      // O'qituvchi: faqat administrator bog'lagan Telegram hisobi kira oladi
+      const teacher = await store.get("teachers", { tg_id: tgId });
+      if (!teacher) return fail("Bu Telegram hisobi hech bir o'qituvchiga bog'lanmagan. Administratordan bog'lash havolasini so'rang.", 403);
+      if (teacher.active === false) return fail("Akkauntingiz to'xtatilgan. Administratorga murojaat qiling.", 403);
+      await startTeacherSession(teacher);
+      return ok({ status: "ok", staff: { role: "teacher", name: teacher.name } });
+    }
     let s = await store.get("students", { tg_id: tgId });
     if (!s) {
       const cur = await getStudent();
       if (cur && !cur.tg_id) {
         // tizimdagi o'quvchi o'z hisobiga Telegram'ni bog'laydi
-        [s] = await store.update("students", { id: cur.id }, { tg_id: tgId, tg_username: row.tg_username ?? null, last_seen: now });
+        [s] = await store.update("students", { id: cur.id }, { tg_id: tgId, tg_username: null, last_seen: now });
       } else {
         s = await store.insert("students", {
-          name: String(row.tg_name || "O'quvchi").slice(0, 80),
-          phone: `tg${tgId}`, // telefon so'ralmaydi; noyoblik uchun Telegram ID
-          pin_hash: hashPin(randomHex(16)), // PIN bilan kirib bo'lmaydi
+          name: String(row.tg_name || "O'quvchi").slice(0, 60), // faqat ism-familiya; telefon saqlanmaydi
+          phone: null,
+          pin_hash: null,
           tg_id: tgId,
-          tg_username: row.tg_username ?? null,
+          tg_username: null, // faqat ism-familiya saqlanadi
           group_id: null,
           approved: true,
           plan: "self",
@@ -55,7 +66,6 @@ export async function POST(req: Request) {
       }
     } else {
       const patch: Record<string, unknown> = { last_seen: now };
-      if (row.tg_username && row.tg_username !== s.tg_username) patch.tg_username = row.tg_username;
       await store.update("students", { id: s.id }, patch);
     }
     if (!s) return fail("Hisobni ochib bo'lmadi.", 500);

@@ -2,24 +2,16 @@
 const PROD = process.env.NODE_ENV === "production";
 
 // Xavfsizlik sarlavhalari — har bir sahifa va API javobiga qo'shiladi.
-// CSP ataylab "yumshoq": kod maydoni (Pyodide, foydalanuvchi JS'i) va Telegram vidjeti buzilmasligi uchun
-// script-src cheklanmagan, lekin boshqa saytga joylash (clickjacking), plaginlar va formani begona manzilga yuborish yopilgan.
-const csp = [
-  "frame-ancestors 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  PROD ? "upgrade-insecure-requests" : "",
-].filter(Boolean).join("; ");
-
+// Content-Security-Policy middleware.ts da (har so'rovga yangi nonce bilan) qo'yiladi.
+// Clickjacking'dan himoya CSP frame-ancestors orqali (X-Frame-Options o'rniga — /run sandbox sayt ichida ochilishi kerak).
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
-  { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), browsing-topics=(), interest-cohort=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-site" },
+  { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+  { key: "Origin-Agent-Cluster", value: "?1" },
   ...(PROD ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }] : []),
 ];
 

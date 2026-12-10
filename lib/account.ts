@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-export type Me = { id: string; name: string; phone: string; approved: boolean; plan: "group" | "self"; paid_until: string | null; pro_until?: string | null; group: { id: string; name: string } | null; groups?: { id: string; name: string }[] };
+export type Me = { id: string; name: string; tg_username?: string | null; approved: boolean; plan: "group" | "self"; paid_until: string | null; pro_until?: string | null; group: { id: string; name: string } | null; groups?: { id: string; name: string }[] };
 
 export const homeOf = (m: Me) => (m.plan === "self" ? "/learn" : "/assignments");
 

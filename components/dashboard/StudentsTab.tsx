@@ -6,7 +6,7 @@ import { lessonSections } from "@/lib/lessons";
 import { quizzes } from "@/lib/quiz";
 import { ago, daysSince, fmtDate } from "@/lib/format";
 import { isPaid } from "@/lib/plans";
-import { assignedTo, bestWpm, formatPhone, isLate, lessonPct, Overview, quizSummary, S, studentTaskStats } from "@/lib/dashboardTypes";
+import { assignedTo, bestWpm, tgHandle, isLate, lessonPct, Overview, quizSummary, S, studentTaskStats } from "@/lib/dashboardTypes";
 
 type SortKey = "name" | "group" | "last" | "progress" | "tasks";
 
@@ -26,7 +26,7 @@ export default function StudentsTab({ data, reload }: { data: Overview; reload: 
   const rows = useMemo(() => {
     const list = all
       .filter((s) => !group || (group === "__self" ? s.plan === "self" : group === "__group" ? s.plan !== "self" : s.group_ids.includes(group)))
-      .filter((s) => !q || `${s.name} ${s.phone}`.toLowerCase().includes(q.toLowerCase()))
+      .filter((s) => !q || `${s.name} ${s.tg_username ?? ""}`.toLowerCase().includes(q.toLowerCase()))
       .filter((s) => !onlyIdle || daysSince(s.last_seen) >= 3)
       .map((s) => ({ s, pct: lessonPct(s.progress), quiz: quizSummary(s.progress), wpm: bestWpm(s.progress), t: studentTaskStats(s, data.assignments, data.submissions) }));
     const dir = sort.asc ? 1 : -1;
@@ -78,7 +78,7 @@ export default function StudentsTab({ data, reload }: { data: Overview; reload: 
               <tbody>
                 {pending.map((s) => (
                   <tr key={s.id}>
-                    <td><b>{s.name}</b><div className="small">{formatPhone(s.phone)} · {gnames(s)} · {fmtDate(s.created_at)}</div></td>
+                    <td><b>{s.name}</b><div className="small">{tgHandle(s)} · {gnames(s)} · {fmtDate(s.created_at)}</div></td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       <button className="btn pri" style={{ padding: "4px 12px" }} disabled={busy} onClick={() => act(() => api(`/api/admin/students/${s.id}`, { action: "approve" }, "PATCH"))}>✓ Tasdiqlash</button>{" "}
                       <button className="btn" style={{ padding: "4px 12px", color: "var(--d)" }} disabled={busy} onClick={() => { if (window.confirm(`${s.name} rad etilsinmi? Hisob o'chiriladi.`)) act(() => api(`/api/admin/students/${s.id}`, undefined, "DELETE")); }}>✕ Rad etish</button>
@@ -100,7 +100,7 @@ export default function StudentsTab({ data, reload }: { data: Overview; reload: 
       </div>
 
       <div className="tbar">
-        <input placeholder="🔍 Ism yoki telefon" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder="🔍 Ism yoki @telegram" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={group} onChange={(e) => setGroup(e.target.value)}>
           <option value="">Hamma talabalar</option>
           <option value="__group">Faqat guruh talabalari</option>
@@ -130,8 +130,8 @@ export default function StudentsTab({ data, reload }: { data: Overview; reload: 
             {rows.map(({ s, pct, quiz, wpm, t }) => (
               <tr key={s.id} className="click" onClick={() => setOpen(s)}>
                 <td>
-                  <b>{s.name}</b> {s.locked && <span className="pill bad">bloklangan</span>}
-                  <div className="small">{formatPhone(s.phone)}</div>
+                  <b>{s.name}</b>
+                  <div className="small">{tgHandle(s)}</div>
                 </td>
                 <td>
                   {s.plan === "self" ? (
@@ -186,10 +186,10 @@ function StudentModal({ s, data, gname, onClose, reload }: { s: S; data: Overvie
   const mine = assignedTo(s, data.assignments);
   const subs = data.submissions.filter((x) => x.student_id === s.id);
 
-  const resetPin = async () => {
-    if (!window.confirm(`${s.name} uchun yangi PIN yaratilsinmi? Eski PIN ishlamaydi va barcha qurilmalardan chiqarib yuboriladi.`)) return;
-    const r = await api(`/api/admin/students/${s.id}`, { action: "resetPin" }, "PATCH");
-    setMsg(r.ok ? `Yangi PIN: ${r.data.pin} — talabaga shaxsan yuboring.` : r.data.error ?? "Xatolik");
+  const logoutAll = async () => {
+    if (!window.confirm(`${s.name} barcha qurilmalardan chiqarib yuborilsinmi? Keyingi kirish yana Telegram orqali bo'ladi.`)) return;
+    const r = await api(`/api/admin/students/${s.id}`, { action: "logout" }, "PATCH");
+    setMsg(r.ok ? "Barcha sessiyalar bekor qilindi." : r.data.error ?? "Xatolik");
   };
   const revoke = async () => {
     if (!window.confirm(`${s.name} ning kirish huquqi olib tashlansinmi? U chiqarib yuboriladi va qayta tasdiqlanguncha kira olmaydi.`)) return;
@@ -211,14 +211,14 @@ function StudentModal({ s, data, gname, onClose, reload }: { s: S; data: Overvie
           <div>
             <h2 style={{ margin: 0 }}>{s.name}</h2>
             <p className="small" style={{ margin: "4px 0 0" }}>
-              {formatPhone(s.phone)} · {s.plan === "self" ? "🎓 Mustaqil o'quvchi" : gname} · ro'yxatdan o'tgan: {fmtDate(s.created_at)} · oxirgi kirish: {ago(s.last_seen)}
+              {tgHandle(s)} · {s.plan === "self" ? "🎓 Mustaqil o'quvchi" : gname} · ro'yxatdan o'tgan: {fmtDate(s.created_at)} · oxirgi kirish: {ago(s.last_seen)}
             </p>
           </div>
           <button className="btn" onClick={onClose}>✕ Yopish</button>
         </div>
         {msg && <div className="msg good" style={{ fontWeight: 700 }}>{msg}</div>}
         <div className="row" style={{ margin: "12px 0" }}>
-          <button className="btn" onClick={resetPin}>🔑 PIN tiklash</button>
+          <button className="btn" onClick={logoutAll}>🚪 Barcha qurilmalardan chiqarish</button>
           {s.approved ? (
             <button className="btn" onClick={revoke}>🚫 Kirishni to'xtatish</button>
           ) : (

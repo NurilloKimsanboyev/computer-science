@@ -2,15 +2,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/account";
 import { fmtDate } from "@/lib/format";
-import { formatPhone } from "@/lib/dashboardTypes";
 
-type T = { id: string; name: string; phone: string; active: boolean; created_at: string };
+type T = { id: string; name: string; active: boolean; telegram: boolean; created_at: string };
+type Invite = { url: string; expires: string };
 
 export default function TeachersTab() {
   const [items, setItems] = useState<T[]>([]);
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [invite, setInvite] = useState<{ name: string; inv: Invite } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     const r = await api<{ items: T[] }>("/api/admin/teachers");
@@ -23,52 +24,65 @@ export default function TeachersTab() {
   const act = async (t: T, action: string, extra: Record<string, unknown> = {}) => {
     const r = await api(`/api/admin/teachers/${t.id}`, { action, ...extra }, "PATCH");
     if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Xatolik" });
-    if (r.data.password) setMsg({ ok: true, t: `${t.name} uchun yangi parol: ${r.data.password} — shaxsan yuboring.` });
+    if (r.data.invite) { setInvite({ name: t.name, inv: r.data.invite }); setCopied(false); }
     load();
+  };
+  const copy = async () => {
+    if (!invite) return;
+    try { await navigator.clipboard.writeText(invite.inv.url); setCopied(true); } catch {}
   };
 
   return (
     <div style={{ maxWidth: 900 }}>
       <p className="small" style={{ marginTop: 0 }}>
-        O'qituvchilar o'z telefon raqami va parol bilan dashboardga kiradi (Ustoz paneli → "O'qituvchi"). Ular darslarni ocha oladi, topshiriq beradi,
-        baholaydi va materiallar qo'shadi — materiallar <b>by [F.I.Sh.]</b> bo'lib chiqadi. Sozlamalar, to'lovlar va o'chirish faqat administratorda.
+        O&apos;qituvchilar faqat <b>Telegram orqali</b> kiradi — telefon raqami va parol saqlanmaydi. O&apos;qituvchi qo&apos;shilganda bir martalik bog&apos;lash havolasi
+        yaratiladi (24 soat amal qiladi): uni o&apos;qituvchiga shaxsan yuboring, u havolani ochib botda «Start»ni bosadi. Keyin Ustoz paneli → «O&apos;qituvchi» → «Telegram orqali kirish».
+        Materiallar <b>by [F.I.Sh.]</b> bo&apos;lib chiqadi. Sozlamalar, to&apos;lovlar va o&apos;chirish faqat administratorda.
       </p>
       <form className="tbar" onSubmit={async (e) => {
         e.preventDefault();
         setMsg(null);
-        const r = await api("/api/admin/teachers", { name, phone });
+        const r = await api("/api/admin/teachers", { name });
         if (!r.ok) return setMsg({ ok: false, t: r.data.error ?? "Xatolik" });
-        setMsg({ ok: true, t: `${r.data.teacher.name} qo'shildi. Kirish: ${formatPhone(r.data.teacher.phone)}, parol: ${r.data.password} — buni faqat hozir ko'rasiz, o'qituvchiga shaxsan yuboring.` });
+        setInvite({ name: r.data.teacher.name, inv: r.data.invite });
+        setCopied(false);
         setName("");
-        setPhone("");
         load();
       }}>
-        <input placeholder="F.I.Sh. (masalan: Karimova Dilnoza)" value={name} onChange={(e) => setName(e.target.value)} required style={{ minWidth: 260 }} />
-        <input placeholder="Telefon: 90 123 45 67" value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" />
-        <button className="btn pri">＋ O'qituvchi qo'shish</button>
+        <input placeholder="Ism-familiya (masalan: Karimova Dilnoza)" value={name} onChange={(e) => setName(e.target.value)} required style={{ minWidth: 260 }} />
+        <button className="btn pri">＋ O&apos;qituvchi qo&apos;shish</button>
       </form>
       {msg && <div className={`msg ${msg.ok ? "good" : "err"}`} style={{ fontWeight: 600 }}>{msg.t}</div>}
+      {invite && (
+        <div className="msg good" style={{ display: "grid", gap: 8 }}>
+          <b>🔗 {invite.name} uchun Telegram bog&apos;lash havolasi</b>
+          <code style={{ wordBreak: "break-all" }}>{invite.inv.url}</code>
+          <span className="small">Bir marta ishlaydi, {fmtDate(invite.inv.expires)} gacha amal qiladi. Faqat shu o&apos;qituvchiga shaxsan yuboring — havolani ochgan Telegram hisobi panelga kira oladi.</span>
+          <div><button className="btn" onClick={copy}>{copied ? "✓ Nusxalandi" : "📋 Nusxalash"}</button> <button className="btn" onClick={() => setInvite(null)}>Yopish</button></div>
+        </div>
+      )}
       <div className="tblwrap">
         <table className="tbl">
-          <thead><tr><th>F.I.Sh.</th><th>Telefon</th><th>Holat</th><th>Qo'shilgan</th><th></th></tr></thead>
+          <thead><tr><th>Ism-familiya</th><th>Telegram</th><th>Holat</th><th>Qo&apos;shilgan</th><th></th></tr></thead>
           <tbody>
             {items.map((t) => (
               <tr key={t.id}>
                 <td><b>{t.name}</b></td>
-                <td>{formatPhone(t.phone)}</td>
-                <td>{t.active ? <span className="pill good">faol</span> : <span className="pill bad">to'xtatilgan</span>}</td>
+                <td>{t.telegram ? <span className="pill good">bog&apos;langan</span> : <span className="pill warn">bog&apos;lanmagan</span>}</td>
+                <td>{t.active ? <span className="pill good">faol</span> : <span className="pill bad">to&apos;xtatilgan</span>}</td>
                 <td>{fmtDate(t.created_at)}</td>
                 <td style={{ whiteSpace: "nowrap" }}>
-                  <button className="btn" style={{ padding: "4px 10px" }} title="F.I.Sh.ni o'zgartirish" onClick={() => { const n = window.prompt("Yangi F.I.Sh.:", t.name); if (n) act(t, "rename", { name: n }); }}>✏️</button>{" "}
-                  <button className="btn" style={{ padding: "4px 10px" }} onClick={() => { if (window.confirm(`${t.name} uchun yangi parol yaratilsinmi? Eski parol ishlamaydi.`)) act(t, "resetPassword"); }}>🔑 Parol</button>{" "}
+                  <button className="btn" style={{ padding: "4px 10px" }} title="Ism-familiyani o'zgartirish" onClick={() => { const n = window.prompt("Yangi ism-familiya:", t.name); if (n) act(t, "rename", { name: n }); }}>✏️</button>{" "}
+                  <button className="btn" style={{ padding: "4px 10px" }} title="Yangi bog'lash havolasi" onClick={() => { if (t.telegram && !window.confirm(`${t.name} allaqachon bog'langan. Yangi havola yaratilsinmi? Havolani ochgan Telegram hisobi eskisining o'rnini egallaydi.`)) return; act(t, "invite"); }}>🔗 Havola</button>{" "}
+                  {t.telegram && <><button className="btn" style={{ padding: "4px 10px" }} title="Telegram hisobini uzish" onClick={() => { if (window.confirm(`${t.name} ning Telegram hisobi uzilsinmi? U paneldan chiqarib yuboriladi.`)) act(t, "unlink"); }}>✂️</button>{" "}</>}
                   {t.active
-                    ? <button className="btn" style={{ padding: "4px 10px" }} onClick={() => act(t, "deactivate")}>🚫 To'xtatish</button>
+                    ? <button className="btn" style={{ padding: "4px 10px" }} onClick={() => act(t, "deactivate")}>🚫 To&apos;xtatish</button>
                     : <button className="btn" style={{ padding: "4px 10px" }} onClick={() => act(t, "activate")}>✓ Faollashtirish</button>}{" "}
                   <button className="btn" style={{ padding: "4px 10px", color: "var(--d)" }} onClick={async () => { if (window.confirm(`${t.name} o'chirilsinmi? Qo'shgan materiallari saqlanib qoladi.`)) { await api(`/api/admin/teachers/${t.id}`, undefined, "DELETE"); load(); } }}>🗑️</button>
                 </td>
               </tr>
             ))}
-            {items.length === 0 && <tr><td colSpan={5} style={{ textAlign: "center", color: "var(--muted)", padding: 24 }}>Hali o'qituvchi qo'shilmagan.</td></tr>}
+            {items.length === 0 && <tr><td colSpan={5} style={{ textAlign: "center", color: "var(--muted)", padding: 24 }}>Hali o&apos;qituvchi qo&apos;shilmagan.</td></tr>}
           </tbody>
         </table>
       </div>

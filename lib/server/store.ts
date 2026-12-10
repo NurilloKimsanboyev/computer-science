@@ -145,7 +145,7 @@ class FileStore implements Store {
     return this.run(true, (db) => {
       const t = (db[table] ??= []);
       const r: Row = { id: randomUUID(), created_at: new Date().toISOString(), ...clone(row) };
-      if (table === "students" && t.some((x) => x.phone === r.phone)) throw Object.assign(new Error("duplicate"), { code: "23505" });
+      if (table === "students" && r.tg_id && t.some((x) => x.tg_id === r.tg_id)) throw Object.assign(new Error("duplicate"), { code: "23505" });
       if (table === "groups" && t.some((x) => x.code === r.code)) throw Object.assign(new Error("duplicate"), { code: "23505" });
       t.push(r);
       return r;

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "@/lib/account";
 import { fmtDate } from "@/lib/format";
 import { fmtSum, isPaid } from "@/lib/plans";
-import { formatPhone, Overview, Pay } from "@/lib/dashboardTypes";
+import { tgHandle, Overview, Pay } from "@/lib/dashboardTypes";
 
 export default function PaymentsTab({ data, reload }: { data: Overview; reload: () => void }) {
   const [filter, setFilter] = useState<"pending" | "all">("pending");
@@ -50,7 +50,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
         obuna avtomatik uzayadi (tugamagan bo'lsa, oxiridan qo'shiladi). Pul tushmagan bo'lsa — <b>✕ Rad etish</b>.
       </p>
       {expiring.length > 0 && (
-        <div className="msg">⏰ 3 kun ichida obunasi tugaydi: {expiring.map((s) => `${s.name} (${formatPhone(s.phone)})`).join(", ")}</div>
+        <div className="msg">⏰ 3 kun ichida obunasi tugaydi: {expiring.map((s) => `${s.name} (${tgHandle(s)})`).join(", ")}</div>
       )}
       <div className="tbar">
         <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)}>
@@ -68,7 +68,7 @@ export default function PaymentsTab({ data, reload }: { data: Overview; reload: 
               return (
                 <tr key={p.id}>
                   <td>{fmtDate(p.created_at)}</td>
-                  <td><b>{s?.name ?? "o'chirilgan"}</b><div className="small">{s ? formatPhone(s.phone) : ""}{s?.paid_until ? ` · hozir: ${fmtDate(s.paid_until)} gacha` : ""}</div></td>
+                  <td><b>{s?.name ?? "o'chirilgan"}</b><div className="small">{s ? tgHandle(s) : ""}{s?.paid_until ? ` · hozir: ${fmtDate(s.paid_until)} gacha` : ""}</div></td>
                   <td>{p.kind === "track" ? `⭐ ${trackTitle(p.track_id)}` : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "sat" ? `🎓 SAT · ${p.months} oy` : /^speak\d+$/.test(p.kind ?? "") ? `🎤 Speaking · kuniga ${p.kind!.slice(5)} ta · ${p.months} oy` : `Obuna · ${p.months} oy`}<div className="small">{fmtSum(p.amount)}</div></td>
                   <td style={{ maxWidth: 280, whiteSpace: "pre-wrap" }}>{p.note}</td>
                   <td style={{ whiteSpace: "nowrap" }}>

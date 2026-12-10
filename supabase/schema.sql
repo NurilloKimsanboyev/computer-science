@@ -438,3 +438,38 @@ create table if not exists english_progress (
   updated_at  timestamptz not null default now()
 );
 alter table english_progress enable row level security;
+
+-- ============ v20: Kirish faqat Telegram orqali, telefon raqamlari saqlanmaydi ============
+-- Butun blokni bir marta, shu tartibda ishga tushiring.
+
+-- 1) Guruh a'zoligi telefon o'rniga o'quvchi ID bo'yicha (ustoz o'quvchini o'zi qo'shadi).
+--    Avval mavjud yozuvlar telefon orqali o'quvchiga bog'lanadi, keyin telefon ustuni o'chiriladi.
+alter table roster add column if not exists student_id uuid references students(id) on delete cascade;
+update roster r set student_id = s.id from students s where r.student_id is null and s.phone = r.phone;
+delete from roster where student_id is null;
+alter table roster drop constraint if exists roster_group_id_phone_key;
+drop index if exists roster_group_phone;
+alter table roster drop column if exists phone;
+create unique index if not exists roster_group_student on roster(group_id, student_id);
+
+-- 2) O'quvchilar: telefon va PIN endi ishlatilmaydi — barcha raqamlar o'chiriladi.
+alter table students alter column phone drop not null;
+alter table students alter column pin_hash drop not null;
+update students set phone = null, pin_hash = null, fail_count = 0, lock_level = 0, locked_until = null;
+-- Telegram'siz (telefon bilan ochilgan) hisoblarning sessiyalari bekor qilinadi
+update students set sv = sv + 1 where tg_id is null;
+-- Telegram username ham saqlanmaydi: faqat ism-familiya va kirish uchun Telegram ID
+update students set tg_username = null;
+update tg_logins set tg_name = null, tg_username = null;
+
+-- 3) O'qituvchilar: Telegram orqali kirish, telefon va parol saqlanmaydi
+alter table teachers add column if not exists tg_id text unique;
+alter table teachers add column if not exists invite_hash text;
+alter table teachers add column if not exists invite_exp timestamptz;
+alter table teachers alter column phone drop not null;
+alter table teachers alter column pass_hash drop not null;
+update teachers set phone = null, pass_hash = null, sv = sv + 1;
+
+-- 4) Kirish so'rovi kim uchun: o'quvchi yoki o'qituvchi; eski so'rovlar tozalanadi
+alter table tg_logins add column if not exists kind text not null default 'student';
+delete from tg_logins where created_at < now() - interval '1 day';
