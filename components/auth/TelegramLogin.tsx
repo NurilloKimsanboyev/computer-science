@@ -4,6 +4,7 @@ import { api } from "@/lib/account";
 
 type Student = Record<string, unknown>;
 type State = "idle" | "start" | "wait" | "ok" | "expired" | "err";
+const PENDING = "ub-tg-pending";
 
 const TgIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
@@ -25,7 +26,23 @@ export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) 
 
   useEffect(() => {
     api<{ enabled: boolean }>("/api/auth/telegram/start").then((r) => setEnabled(!!r.data.enabled));
-    return () => { if (timer.current) clearTimeout(timer.current); };
+    // Telefonda Telegram'ga o'tib qaytganda sahifa qayta yuklangan bo'lishi mumkin — kutilayotgan kirishni davom ettiramiz
+    try {
+      const p = JSON.parse(localStorage.getItem(PENDING) || "null");
+      if (p && /^[a-f0-9]{32}$/.test(p.token) && p.until > Date.now() && !!p.staff === !!staff) {
+        tokenRef.current = p.token;
+        until.current = p.until;
+        setLink(p.url || "");
+        setLeft(Math.round((p.until - Date.now()) / 1000));
+        setState("wait");
+        timer.current = setTimeout(poll, 300);
+      } else localStorage.removeItem(PENDING);
+    } catch {}
+    // boshqa ilovadan qaytganda darhol tekshirish
+    const onVis = () => { if (!document.hidden && tokenRef.current && Date.now() < until.current) { if (timer.current) clearTimeout(timer.current); poll(); } };
+    document.addEventListener("visibilitychange", onVis);
+    return () => { if (timer.current) clearTimeout(timer.current); document.removeEventListener("visibilitychange", onVis); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -39,11 +56,13 @@ export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) 
     const r = await api<{ status: string; student?: Student; staff?: Student }>(`/api/auth/telegram/poll?t=${tokenRef.current}`, {});
     const who = r.data.student ?? r.data.staff;
     if (r.ok && r.data.status === "ok" && who) {
+      try { localStorage.removeItem(PENDING); } catch {}
+      tokenRef.current = "";
       setState("ok");
       onDone(who);
       return;
     }
-    if (r.ok && r.data.status === "expired") return setState("expired");
+    if (r.ok && r.data.status === "expired") { try { localStorage.removeItem(PENDING); } catch {} tokenRef.current = ""; return setState("expired"); }
     if (!r.ok && r.status !== 429) {
       setErr(r.data.error ?? "Xatolik yuz berdi.");
       return setState("err");
@@ -66,6 +85,7 @@ export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) 
     }
     tokenRef.current = r.data.token;
     until.current = Date.now() + r.data.ttl;
+    try { localStorage.setItem(PENDING, JSON.stringify({ token: r.data.token, until: until.current, url: r.data.url, staff: !!staff })); } catch {}
     setLeft(Math.round(r.data.ttl / 1000));
     setLink(r.data.url);
     if (w) w.location.href = r.data.url;
@@ -77,6 +97,8 @@ export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) 
 
   const cancel = () => {
     if (timer.current) clearTimeout(timer.current);
+    tokenRef.current = "";
+    try { localStorage.removeItem(PENDING); } catch {}
     setState("idle");
   };
 
@@ -97,7 +119,7 @@ export default function TelegramLogin({ onDone, staff }: { onDone: (s: Student) 
           <div className="tg-pulse" aria-hidden><TgIcon /></div>
           <div className="tg-wait-txt">
             <b>Telegram&apos;da «Start» tugmasini bosing</b>
-            <span>Bot tasdiqlashi bilan shu sahifa o&apos;zi kiradi. Qolgan vaqt: {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
+            <span>Bot tasdiqlagach shu sahifa o&apos;zi kiradi. Telefonda bo&apos;lsangiz, botdagi «Saytga kirish» tugmasini bosing. Qolgan vaqt: {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>
           </div>
           <div className="tg-wait-act">
             <a className="btn pri" href={link} target="_blank" rel="noopener noreferrer">Telegram&apos;ni ochish</a>

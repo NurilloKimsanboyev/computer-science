@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 
 export type Me = { id: string; name: string; tg_username?: string | null; approved: boolean; plan: "group" | "self"; paid_until: string | null; pro_until?: string | null; group: { id: string; name: string } | null; groups?: { id: string; name: string }[] };
 
+/** Kirishdan keyin qaytiladigan sahifa (Telegram orqali kirish boshqa oynada yakunlansa ham) */
+export const LOGIN_NEXT_KEY = "ub-login-next";
 export const homeOf = (m: Me) => (m.plan === "self" ? "/learn" : "/assignments");
 
 // undefined = hali yuklanmagan, null = tizimga kirmagan

@@ -88,11 +88,19 @@ export async function handleUpdate(u: Update): Promise<void> {
       tg_name: name.slice(0, 80),
       confirmed_at: new Date().toISOString(),
     });
+    // Bir martalik «Saytga kirish» havolasi: telefonda sayt yangi oynada ochilsa ham kirish shu yerda yakunlanadi
+    const origin = String(row.origin ?? "") || siteOrigin();
+    const { finishCode } = await import("./tgLogin");
+    const staff = row.kind === "staff";
+    const url = `${origin}/kirish/tasdiq?t=${login[1]}&c=${finishCode(login[1])}`;
     await tgApi("sendMessage", {
       chat_id: chat,
       parse_mode: "HTML",
-      text: `✅ <b>${esc(name)}</b>, siz UniBilim'ga kirdingiz!\n\nBrauzerga qayting — sahifa o'zi yangilanadi.\n\n<i>Agar kirishni siz boshlamagan bo'lsangiz, bu xabarga e'tibor bermang va havolani hech kimga bermang.</i>`,
-      reply_markup: siteButton(String(row.origin ?? "")),
+      text:
+        `✅ <b>${esc(name)}</b>, kirish tasdiqlandi!\n\n` +
+        `Pastdagi «${staff ? "Panelga kirish" : "Saytga kirish"}» tugmasini bosing. Kompyuterda kirgan bo'lsangiz, brauzerdagi sahifa o'zi yangilanadi.\n\n` +
+        `<i>Tugma 10 daqiqa va faqat bir marta ishlaydi. Kirishni siz boshlamagan bo'lsangiz, tugmani bosmang va hech kimga yubormang.</i>`,
+      reply_markup: /^https:\/\//.test(url) ? { inline_keyboard: [[{ text: staff ? "🧑‍🏫 Panelga kirish" : "✅ Saytga kirish", url }]] } : siteButton(origin),
     });
     return;
   }

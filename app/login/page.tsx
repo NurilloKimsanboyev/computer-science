@@ -3,7 +3,7 @@ import { LogoTile } from "@/components/Logo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { homeOf, setMe, useMe } from "@/lib/account";
+import { homeOf, LOGIN_NEXT_KEY, setMe, useMe } from "@/lib/account";
 import TelegramLogin from "@/components/auth/TelegramLogin";
 import { BRAND } from "@/lib/brand";
 
@@ -25,7 +25,9 @@ export default function LoginPage() {
     // ?next=/dars — kirgandan keyin o'sha sahifaga qaytish (faqat sayt ichidagi manzil)
     const q = new URLSearchParams(window.location.search);
     const n = q.get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\")) setNext(n);
+    const okN = n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : null;
+    if (okN) setNext(okN);
+    try { if (okN) localStorage.setItem(LOGIN_NEXT_KEY, okN); else localStorage.removeItem(LOGIN_NEXT_KEY); } catch {}
     setWhy(q.get("why"));
   }, []);
 
