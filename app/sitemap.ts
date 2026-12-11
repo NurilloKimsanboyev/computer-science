@@ -8,7 +8,7 @@ import { VUNITS } from "@/lib/english/vocab";
 
 export const revalidate = 3600;
 
-const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash", "/sat", "/sat/diagnostic", "/english"];
+const MAIN = ["", "/yonalish", "/hardware", "/builder", "/typing", "/typing/learn", "/typing/test", "/typing/games", "/shortcuts", "/files", "/office", "/internet", "/security", "/install", "/networks", "/programming", "/programming/playground", "/ai", "/ai/lab", "/lugat", "/quiz", "/courses", "/yonalish/tanlash", "/sat", "/sat/diagnostic", "/english", "/tanlov"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

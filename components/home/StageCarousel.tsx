@@ -167,7 +167,7 @@ export default function StageCarousel({ items }: { items: CarItem[] }) {
                 <b className="car-t">{t.title}</b>
                 {t.summary ? <span className="car-d">{t.summary}</span> : null}
                 <span className="car-foot">
-                  <span>{t.count} dars{t.access === "paid" ? " · ⭐" : ""}</span>
+                  <span>{t.count} dars</span>
                   <span className="car-go">Boshlash →</span>
                 </span>
               </Link>

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ track: st
   const { track } = await params;
   const t = (await catalog()).find((x) => x.slug === track);
   if (!t) return {};
-  const d = desc(`${t.summary || t.title} — ${t.lessons.length} ta dars, ${t.access === "paid" ? "obuna bilan" : "bepul"}, o'zbek tilida.`);
+  const d = desc(`${t.summary || t.title} — ${t.lessons.length} ta dars, o'zbek tilida.`);
   return { title: `${t.title} — online kurs`, description: d, alternates: { canonical: `/yonalish/${t.slug}` }, openGraph: { title: t.title, description: d, url: `/yonalish/${t.slug}` } };
 }
 
@@ -46,7 +46,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
       }) }} />
       <h1>{t.emoji} {t.title}</h1>
       {t.summary && <p style={{ color: "var(--muted)" }}>{t.summary}</p>}
-      <p className="small">{t.lessons.length} ta dars · {t.level}{t.author_name ? ` · by ${t.author_name}` : ""} · {t.access === "paid" ? "⭐ Obuna bilan" : "✅ Bepul"}</p>
+      <p className="small">{t.lessons.length} ta dars · {t.level}{t.author_name ? ` · by ${t.author_name}` : ""}</p>
       {t.access === "paid" && !v.all && !t.lessons.every((l) => canSee(v, l.href)) && (
         <div className="paywall">
           <div>

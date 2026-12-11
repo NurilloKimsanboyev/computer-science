@@ -7,7 +7,7 @@ import InternalsExplorer from "@/components/photos/InternalsExplorer";
 import QuizCta from "@/components/QuizCta";
 import Overview3D from "@/components/hardware/Overview3D";
 
-export const metadata = { title: "Kompyuter qismlari: protsessor, RAM, SSD, videokarta — 3D", description: "Kompyuter qanday tuzilgan: protsessor, operativ xotira, SSD/HDD, videokarta va asosiy plata 3D modellarda, o'zbek tilida, bepul.", alternates: { canonical: "/hardware" } };
+export const metadata = { title: "Kompyuter qismlari: protsessor, RAM, SSD, videokarta — 3D", description: "Kompyuter qanday tuzilgan: protsessor, operativ xotira, SSD/HDD, videokarta va asosiy plata 3D modellarda, o'zbek tilida.", alternates: { canonical: "/hardware" } };
 
 export default function HardwareIndex() {
   return (

@@ -5,7 +5,7 @@ import CatalogView from "./CatalogView";
 import LearnPath from "@/components/LearnPath";
 import HashFocus from "@/components/HashFocus";
 
-export const metadata = { title: "Barcha kurslar va yo'nalishlar", description: "Kompyuter savodxonligidan dasturlashgacha: bepul va amaliy IT kurslar katalogi, oddiydan murakkabga tartibda.", alternates: { canonical: "/yonalish" } };
+export const metadata = { title: "Barcha kurslar va yo'nalishlar", description: "Kompyuter savodxonligidan dasturlashgacha: amaliy IT kurslar katalogi, oddiydan murakkabga tartibda.", alternates: { canonical: "/yonalish" } };
 export const dynamic = "force-dynamic";
 
 export default async function Catalog() {

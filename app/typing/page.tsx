@@ -7,7 +7,7 @@ import { gate } from "@/lib/server/gate";
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Tez yozish (typing) — klaviatura trenajyori", description: "10 barmoq bilan tez yozishni o'rganing: darslar, tezlik testi (WPM) va o'yinlar. O'zbek va ingliz tillarida, bepul.", alternates: { canonical: "/typing" } };
+export const metadata = { title: "Tez yozish (typing) — klaviatura trenajyori", description: "10 barmoq bilan tez yozishni o'rganing: darslar, tezlik testi (WPM) va o'yinlar. O'zbek va ingliz tillarida.", alternates: { canonical: "/typing" } };
 
 const posture = [
   ["🪑", "O'tirish", "Orqa tik, yelkalar bo'sh, oyoqlar polda."],

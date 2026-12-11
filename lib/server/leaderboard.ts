@@ -12,6 +12,14 @@ const TZ_MS = 5 * 3600_000; // Asia/Tashkent (UTC+5, yozgi vaqt yo'q)
 export const dayKey = (t = Date.now()) => new Date(t + TZ_MS).toISOString().slice(0, 10);
 
 /** Joriy hafta kunlari: dushanbadan bugungacha (Toshkent vaqti) */
+/** O'tgan haftaning 7 kuni (dushanba–yakshanba) */
+export function lastWeekDays(t = Date.now()): string[] {
+  const d = new Date(t + TZ_MS);
+  const dow = (d.getUTCDay() + 6) % 7;
+  const mon = t - (dow + 7) * 86400_000;
+  return Array.from({ length: 7 }, (_, i) => dayKey(mon + i * 86400_000));
+}
+
 export function weekDays(t = Date.now()): string[] {
   const d = new Date(t + TZ_MS);
   const dow = (d.getUTCDay() + 6) % 7; // 0 = dushanba
@@ -34,10 +42,14 @@ async function dayRows(game: LbGame, day: string): Promise<Row[]> {
 
 /** Saralangan reyting (har o'quvchidan eng yaxshi natija) */
 export async function board(game: LbGame, period: LbPeriod): Promise<LbRow[]> {
-  const key = `${game}:${period}:${dayKey()}`;
+  return boardFor(game, period === "day" ? [dayKey()] : weekDays());
+}
+
+/** Berilgan kunlar bo'yicha reyting (masalan, o'tgan hafta) */
+export async function boardFor(game: LbGame, days: string[]): Promise<LbRow[]> {
+  const key = `${game}:${days[0]}:${days[days.length - 1]}:${dayKey()}`;
   const c = cache.get(key);
   if (c && Date.now() - c.at < TTL) return c.rows;
-  const days = period === "day" ? [dayKey()] : weekDays();
   const lists = await Promise.all(days.map((d) => dayRows(game, d)));
   const best = new Map<string, LbRow>();
   for (const r of lists.flat()) {

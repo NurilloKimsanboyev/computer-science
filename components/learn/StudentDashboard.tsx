@@ -8,6 +8,8 @@ import { dayKey } from "@/lib/progressMerge";
 import { lessonSections, type LessonSection } from "@/lib/lessons";
 import { LEARN_PATH, EXTRA_STAGE, pathPos } from "@/lib/learnPath";
 import { fmtDate } from "@/lib/format";
+import DailyFact from "@/components/home/DailyFact";
+import { factIndexFor } from "@/lib/facts";
 
 /* =====================================================================
    O'quvchi dashboardi — zamonaviy EdTech andozalari asosida:
@@ -171,6 +173,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
 
       <div className="ld-grid">
         <div className="ld-main">
+          <DailyFact index={factIndexFor()} compact />
           {/* ---------- davom etish ---------- */}
           {next && nextSec ? (
             <section className="ld-card ld-continue" style={{ ["--sc" as string]: nextColor }}>

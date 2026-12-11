@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ArenaPreview, { type PreviewId } from "@/components/typing/games/arena/Preview";
 
-export type Special = { title: string; count: number; summary: string } | null;
+export type Special = { title: string; count: number; summary: string; href?: string } | null;
 
 type Widget =
   | { kind: "typing"; text: string; foot: string }
@@ -51,7 +51,7 @@ const scenes = (sp: Special): Scene[] => [
     title: "Sun'iy intellektni noldan o'rganing",
     sub: "Maktab o'quvchilari uchun: infografika, tajribalar va gapiruvchi SI ustoz",
     media: "Kurs sizning sur'atingizga moslashadi", progress: 38,
-    widget: { kind: "list", items: ["Gapiruvchi SI ustoz", "Test va qayta o'rganish", "XP va reytinglar"], foot: "Dastlabki 2 ta dars bepul" },
+    widget: { kind: "list", items: ["Gapiruvchi SI ustoz", "Test va qayta o'rganish", "XP va reytinglar"], foot: "Har dars oxirida — bilim tekshiruvi" },
     ai: "Sun'iy intellekt sehr emas — u misollardan o'rganadi. Birinchi darsda buni o'zingiz sinab ko'rasiz!",
   },
   {
@@ -64,12 +64,12 @@ const scenes = (sp: Special): Scene[] => [
     ai: "Xato chiqdimi? Qo'rqmang, hamma shundan boshlagan. Qaysi qatorda ekanini ko'rsating, birga topamiz.",
   },
   {
-    key: "special", href: "/subscribe#maxsus-kurslar", label: "Maxsus kurslar", color: "#8B5CF6",
-    pill: "⭐ Maxsus kurs", time: sp ? `${sp.count} dars` : "chuqur kurs",
+    key: "special", href: sp?.href ?? "/yonalish", label: "Chuqur kurslar", color: "#8B5CF6",
+    pill: "📚 Chuqurlashtirilgan kurs", time: sp ? `${sp.count} dars` : "chuqur kurs",
     title: sp?.title ?? "Chuqurlashtirilgan kurslar",
     sub: sp?.summary || "Asosiy darslardan keyin — chuqurroq va ko'proq amaliyot bilan",
     media: "Ko'proq mashq va misollar", progress: 82,
-    widget: { kind: "list", items: ["Chuqurroq mavzular", "Ko'proq amaliy mashq", "Bir marta ochsangiz, doim sizda"], foot: "Obuna yoki bir martalik xarid" },
+    widget: { kind: "list", items: ["Chuqurroq mavzular", "Ko'proq amaliy mashq", "Har dars oxirida test va AI savol-javob"], foot: "Asosiy darslardan keyingi qadam" },
     ai: "Bu kurslarda nazariyadan ko'ra amaliyot ko'proq. Mashqda qiynalsangiz, menga yozing — birga hal qilamiz.",
   },
 ];

@@ -154,7 +154,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <Link href="/yonalish" className="cs-back">← Barcha yo&apos;nalishlar</Link>
       <Link href={course.href} className="cs-head">
         <span className="cs-em" aria-hidden>{course.emoji}</span>
-        <span className="cs-tt"><b>{course.title}</b><small>{course.paid ? "⭐ Maxsus kurs" : "Bepul kurs"} · {course.lessons.length} dars</small></span>
+        <span className="cs-tt"><b>{course.title}</b><small>{course.lessons.length} dars</small></span>
       </Link>
       <div className="cs-prog">
         <span>{cDone} / {cCount} dars o&apos;zlashtirildi</span><b>{cPct}%</b>

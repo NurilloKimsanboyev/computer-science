@@ -36,7 +36,7 @@ export default function OgImage() {
           <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.05, color: "#1E2A5A" }}>Ko&apos;rib tushuning,</div>
           <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.05, color: "#2563EB" }}>sinab o&apos;rganing.</div>
         </div>
-        <div style={{ display: "flex", fontSize: 28, color: "#475569" }}>Kompyuter savodxonligidan dasturlash va sun&apos;iy intellektgacha — o&apos;zbek tilida, bepul</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#475569" }}>Kompyuter savodxonligidan dasturlash va sun&apos;iy intellektgacha — o&apos;zbek tilida</div>
       </div>
     ),
     size,

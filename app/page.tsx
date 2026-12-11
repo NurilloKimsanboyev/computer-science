@@ -6,7 +6,11 @@ import HeroShowcase, { type Special } from "@/components/home/HeroShowcase";
 import { TgMark } from "@/components/TelegramCard";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
 import { trackText } from "@/lib/trackDesc";
-import { goalCards } from "@/lib/server/goals";
+import { goalCards, goalPaths } from "@/lib/server/goals";
+import LearnMap from "@/components/home/LearnMap";
+import DailyFact from "@/components/home/DailyFact";
+import WeeklyTeaser from "@/components/home/WeeklyTeaser";
+import { factIndexFor } from "@/lib/facts";
 import { GOALS } from "@/lib/goals";
 import GoalPicker from "@/components/home/GoalPicker";
 import Faq from "@/components/home/Faq";
@@ -31,9 +35,10 @@ const Ico = ({ d, size = 22 }: { d: React.ReactNode; size?: number }) => (
 
 /** Hero ostida aylanib o'tuvchi yorliqlar */
 const perks = [
-  "Har bir bo'limda 2 ta dars bepul",
+  "Har dars oxirida test va AI savol-javob",
+  "O'zlashtirish foizi — nimani bilganingiz aniq ko'rinadi",
   "O'qituvchi ko'magida jonli darslar",
-  "⭐ Maxsus chuqurlashtirilgan kurslar",
+  "Ingliz tili 0 dan va SAT tayyorgarligi",
   "🤖 Sun'iy intellekt kursi — 0 dan",
   "Tushunmasangiz, AI ustoz yordam beradi",
   "3D simulyator va interaktiv mashqlar",
@@ -52,15 +57,15 @@ const steps = [
   { t: "Maqsad tanlaysiz", d: "Nimani o'rganmoqchi ekaningizni tanlaysiz — qaysi kursdan boshlashni ko'rsatamiz." },
   { t: "Qisqa darsni o'qiysiz", d: "Har dars 10–15 daqiqa: oddiy tushuntirish, infografika va misollar o'z tilingizda." },
   { t: "Mashq va test qilasiz", d: "Bilimni shu yerning o'zida sinaysiz. Tushunmasangiz, AI ustoz tushuntirib beradi." },
-  { t: "Natijangiz saqlanadi", d: "Bepul hisob ochsangiz, qayerda to'xtaganingiz eslab qolinadi — telefonda boshlab, kompyuterda davom etasiz." },
+  { t: "Bilimingiz tekshiriladi", d: "Dars oxirida test va AI bilan savol-javob: qanchalik o'zlashtirganingiz foizda ko'rinadi, tushunmagan joyingiz qayta tushuntiriladi. Natijangiz saqlanadi — telefonda boshlab, kompyuterda davom etasiz." },
 ];
 
 const faq = [
   { q: "Darslar qaysi tilda?", a: "O'zbek tilida, yangi lotin alifbosida (Ö, Ğ, Ş, Ç). Kirill yozuvi qulayroq bo'lsa, yuqoridagi UZ tugmasidan almashtiring." },
-  { q: "Darslar pullikmi?", a: "Har bir bo'limning dastlabki 2 ta darsi bepul — ularni ro'yxatdan o'tmasdan ham ko'rasiz. Qolgan darslar va ⭐ maxsus kurslar oylik obuna bilan ochiladi." },
-  { q: "Maxsus kursni qanday ochaman?", a: "Ikki yo'li bor. Oylik obuna olsangiz, hamma maxsus kurslar ochiladi. Yoki bitta kursni bir marta sotib olasiz va u doim sizda qoladi. To'lovni tekshirganimizdan keyin kurs o'zi ochiladi." },
+  { q: "Kompyuterni umuman bilmasam ham bo'ladimi?", a: "Bo'ladi. Yo'nalishlar oddiydan murakkabga tartiblangan: birinchisi kompyuterni noldan o'rganishdan boshlanadi. Qayerdan boshlashni bilmasangiz, «Bilmayman — maslahat kerak» tugmasi 4 ta savol bilan mos yo'lni tavsiya qiladi." },
+  { q: "Darsni tushunmasam nima qilaman?", a: "Har bir darsda AI ustozga savol berishingiz mumkin — u o'zbek tilida, oddiy misollar bilan tushuntiradi. Dars oxiridagi tekshiruvda xato qilgan mavzularingiz qayta tushuntiriladi." },
+  { q: "O'rganganimni qanday bilaman?", a: "Dars oxirida test va AI bilan savol-javob bo'ladi, keyin o'rganganingizni qisqacha yozasiz. Shularga qarab o'zlashtirish foizi chiqadi — darsni shunchaki ochish foiz bermaydi." },
   { q: "Telefondan foydalansa bo'ladimi?", a: "Bo'ladi. Darslar, testlar va kod maydoni telefonda ham ishlaydi. Faqat 3D yig'ish va uzun kod yozish uchun kompyuter qulayroq." },
-  { q: "Obuna narxi qancha?", a: "Narxlar «Obuna» sahifasida yozilgan. Obuna tugasa ham har bir bo'limning dastlabki 2 ta darsi ochiq qoladi." },
 ];
 
 const short = (s: string, n = 78) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
@@ -74,8 +79,9 @@ export default async function Home() {
   }
   const lessonsTotal = tracks.reduce((n, t) => n + t.lessons.length, 0);
   const paid = tracks.find((t) => t.access === "paid" && t.lessons.length > 0);
-  const special: Special = paid ? { title: paid.title, count: paid.lessons.length, summary: short(trackText(paid) ?? "", 60) } : null;
+  const special: Special = paid ? { title: paid.title, count: paid.lessons.length, summary: short(trackText(paid) ?? "", 60), href: paid.href } : null;
   const goals = goalCards(tracks);
+  const paths = goalPaths(tracks);
   const named = GOALS.filter((g) => goals.some((c) => c.id === g.id)).map((g) => g.short);
   const fields = named.length > 1 ? `${named.slice(0, -1).join(", ")} va ${named[named.length - 1]}` : named[0] ?? "kompyuter va IT";
   const car: CarItem[] = tracks.map((t) => ({ slug: t.slug, title: t.title, emoji: t.emoji, href: t.href, access: t.access, count: t.lessons.length, summary: short(trackText(t) ?? "") }));
@@ -88,9 +94,8 @@ export default async function Home() {
           <h1>Ko&apos;rib tushuning,<br /><span>sinab o&apos;rganing.</span></h1>
           <p className="uh-lead">UniBilim — o&apos;zbek tilidagi onlayn o&apos;quv platformasi: {fields}. Noldan boshlab, qadamma-qadam — amaliyot va AI ustoz yordamida.</p>
           <div className="uh-cta">
-            <Link href="#maqsad" className="btn pri big">Bepul boshlash <Ico d={I.arrow} size={18} /></Link>
-            <Link href="/subscribe" className="btn big uh-cta-sub" title="Obuna: barcha darslar ochiq, AI ustozga ko'proq savol">⚡ Samarali</Link>
-            <Link href="/subscribe#maxsus" className="btn big uh-cta-pro" title="Chuqurlashtirilgan maxsus kurslar">💎 Maxsus chuqurlashtirilgan</Link>
+            <Link href="#maqsad" className="btn pri big">O&apos;rganishni boshlash <Ico d={I.arrow} size={18} /></Link>
+            <Link href="#amaliyot" className="btn big">Sinab ko&apos;rish</Link>
           </div>
           <div className="uh-marq" aria-label="Afzalliklar">
             <ul className="uh-marq-track">
@@ -112,8 +117,14 @@ export default async function Home() {
         <div><b>24/7</b><span>AI ustoz</span></div>
       </section>
 
+      {/* ============ BILASIZMI? — KUNLIK FAKT ============ */}
+      <DailyFact index={factIndexFor()} />
+
       {/* ============ NIMANI O'RGANMOQCHISIZ — MAQSAD BO'YICHA YO'L ============ */}
       <GoalPicker goals={goals} />
+
+      {/* ============ O'RGANISH YO'LI XARITASI ============ */}
+      {paths.length > 0 && <LearnMap goals={paths} />}
 
       {/* ============ QAYERDAN BOSHLAYSIZ — 3D KARUSEL ============ */}
       {car.length > 0 && (
@@ -147,6 +158,9 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* ============ HAFTALIK TANLOV ============ */}
+      <WeeklyTeaser />
 
       {/* ============ QANDAY O'QIYSIZ ============ */}
       <section className="uh-sec uh-how">
@@ -182,7 +196,7 @@ export default async function Home() {
           <h2>Birinchi darsni bugun oching</h2>
           <p>Kuniga 15 daqiqa ham yetarli. Yoshingiz qanday bo'lmasin — boshlash uchun hech qachon kech emas.</p>
         </div>
-        <Link href="/yonalish" className="uh-final-btn">Bepul boshlash →</Link>
+        <Link href="/yonalish" className="uh-final-btn">Birinchi darsni ochish →</Link>
       </section>
 
       {/* ============ FOOTER ============ */}

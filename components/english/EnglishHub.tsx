@@ -32,7 +32,7 @@ export default function EnglishHub() {
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Ingliz tili</div>
       <header className="en-hero">
         <div>
-          <span className="en-badge">Ochiq material · bepul</span>
+          <span className="en-badge">0 dan · o&apos;zbek tilida</span>
           <h1>Ingliz tili: 0 dan yuqori darajagacha</h1>
           <p>Grammatika A1 → C2 darajalar bo&apos;yicha va eng ko&apos;p ishlatiladigan so&apos;zlar — o&apos;zbekcha tushuntirish, mashqlar, takrorlash tizimi va AI bilan savol-javob. Har kuni oz-ozdan, lekin muntazam.</p>
           {p.level && <p className="small">Darajangiz (test bo&apos;yicha): <b>{p.level} — {LEVEL_UZ[p.level]}</b></p>}

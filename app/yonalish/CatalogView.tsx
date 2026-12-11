@@ -14,7 +14,6 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [level, setLevel] = useState("");
-  const [openOnly, setOpenOnly] = useState(false);
   // bosh sahifadagi maqsad kartasidan kelinganda: /yonalish?cat=Toifa
   useEffect(() => {
     const c = new URLSearchParams(window.location.search).get("cat");
@@ -26,7 +25,6 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
     for (const t of items) {
       if (cat && t.category !== cat) continue;
       if (level && t.level !== level) continue;
-      if (openOnly && t.access !== "open") continue;
       if (!norm(q)) {
         out.push({ t, hits: [] });
         continue;
@@ -36,7 +34,7 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
       if (head || hits.length) out.push({ t, hits: hits.slice(0, 5) });
     }
     return out;
-  }, [items, q, cat, level, openOnly]);
+  }, [items, q, cat, level]);
 
   const shownCats = cats.filter((c) => res.some((r) => r.t.category === c));
   const link = (t: T) => (t.kind === "builtin" ? t.href : `/yonalish/${t.slug}`);
@@ -52,9 +50,6 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
           <option value="">Har qanday daraja</option>
           {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
-        <label className="row" style={{ gap: 6, cursor: "pointer" }}>
-          <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} /> Faqat bepul
-        </label>
       </div>
       <div className="cat-filter">
         <button className={`btn${cat === "" ? " pri" : ""}`} style={{ padding: "4px 12px" }} onClick={() => setCat("")}>Hammasi</button>
@@ -77,7 +72,7 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
                   title={t.title}
                   text={trackText(t)}
                   meta={<span key="meta">{t.lessons.length} dars{t.level ? ` · ${t.level}` : ""}</span>}
-                  badge={<span key="badge" className={`tag${t.access === "paid" ? " star" : ""}`}>{t.access === "paid" ? "Obuna bilan" : "Bepul"}</span>}
+                  badge={t.category ? <span key="badge" className="tag">{t.category}</span> : undefined}
                 />
                 {hits.length > 0 && (
                   <div className="sc-hits">

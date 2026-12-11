@@ -1,4 +1,5 @@
 import { CATEGORY_ICON, GOALS, type GoalCard } from "@/lib/goals";
+import { pathPos, LEARN_PATH } from "@/lib/learnPath";
 import type { CatalogTrack } from "./tracks";
 
 const PALETTE = ["#0D9488", "#9333EA", "#CA8A04", "#4F46E5", "#E11D48"];
@@ -54,6 +55,35 @@ export function goalCards(tracks: CatalogTrack[]): GoalCard[] {
       courses: list.length,
       lessons: list.reduce((n, t) => n + t.lessons.length, 0),
     });
+  }
+  return out;
+}
+
+/* ───────── O'rganish yo'li xaritasi: har soha bo'yicha noldan kasbiy darajagacha ───────── */
+export type MapStep = { title: string; emoji: string; href: string; level: string; sub: string; lessons: number; hrefs: string[]; en?: string };
+export type MapGoal = { id: string; title: string; color: string; steps: MapStep[] };
+
+export function goalPaths(tracks: CatalogTrack[]): MapGoal[] {
+  const out: MapGoal[] = [];
+  for (const g of GOALS) {
+    const mine = tracks
+      .filter((t) => t.lessons.length && ((g.categories ?? []).includes(t.category) || (g.include ?? []).includes(t.slug)))
+      .sort((a, b) => pathPos(a.slug).rank - pathPos(b.slug).rank);
+    const fromTracks: MapStep[] = mine.map((t) => {
+      const si = pathPos(t.slug).si;
+      return {
+        title: t.title,
+        emoji: t.emoji,
+        href: t.href,
+        level: si >= 0 ? LEARN_PATH[si].short : t.level || "Qo'shimcha",
+        sub: (t.summary || "").split(/(?<=[.!?])\s/)[0].slice(0, 90),
+        lessons: t.lessons.length,
+        hrefs: t.lessons.map((l) => l.href),
+      };
+    });
+    const extra = (g.path ?? []).map((p) => ({ title: p.title, emoji: p.emoji, href: p.href, level: p.level, sub: p.sub, lessons: 0, hrefs: [], en: p.en, before: !!p.before }));
+    const steps = [...extra.filter((x) => x.before), ...fromTracks, ...extra.filter((x) => !x.before)].map(({ before: _b, ...x }: any) => x as MapStep);
+    if (steps.length >= 2) out.push({ id: g.id, title: g.title, color: g.color, steps });
   }
   return out;
 }

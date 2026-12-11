@@ -11,7 +11,7 @@ const PERKS = [
   { i: "📈", t: "Progress saqlanadi", d: "Telefonda boshlab, kompyuterda davom ettirasiz." },
   { i: "🏆", t: "Reyting va o'yinlar", d: "Typing o'yinlarida boshqalar bilan bellashasiz." },
   { i: "🤖", t: "AI ustoz", d: "Tushunmagan joyingizni istalgan vaqtda so'rang." },
-  { i: "⭐", t: "Maxsus kurslar", d: "Chuqurroq o'rganmoqchi bo'lsangiz, obuna bilan ochiladi." },
+  { i: "🎯", t: "Bilim tekshiruvi", d: "Har dars oxirida test va AI savol-javob — o'zlashtirish foizingiz ko'rinadi." },
 ];
 
 export default function LoginPage() {
@@ -57,7 +57,7 @@ export default function LoginPage() {
         {why === "guest" && (
           <div className="auth-gate" role="status">
             <b>🔐 Davom etish uchun tizimga kiring</b>
-            <span>Har bir bo&apos;limning dastlabki 2 ta darsi bepul. Davom etish va natijalaringizni saqlash uchun tizimga kiring — kirganingizdan keyin shu darsga qaytasiz.</span>
+            <span>Davom etish va natijalaringizni saqlash uchun tizimga kiring — kirganingizdan keyin shu darsga qaytasiz.</span>
           </div>
         )}
 
