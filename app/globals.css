@@ -2766,7 +2766,7 @@ main p, main li, main td, main h2, main h3 { overflow-wrap: break-word; }
 .uh-age i { font-style: normal; font-size: 1.1rem; }
 
 .uh-hero-r { position: relative; min-height: 440px; }
-.uh-lesson { position: absolute; top: 24px; left: 6%; width: 76%; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 30px 60px -36px rgba(30, 42, 90, .45); }
+.uh-lesson { position: absolute; top: 24px; left: 6%; width: 76%; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 30px 60px -36px rgba(30, 42, 90, .65); }
 .uh-lesson b { font-size: 1.18rem; color: var(--ink); }
 .uh-lesson-top { display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; }
 .uh-pill { padding: 3px 9px; border-radius: 999px; background: #10B98122; color: #059669; font-weight: 700; }
@@ -2968,7 +2968,7 @@ main p, main li, main td, main h2, main h3 { overflow-wrap: break-word; }
 .hs-tabs { position: absolute; z-index: 4; top: 0; left: 6%; right: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .hs-tab { position: relative; overflow: hidden; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: 600 .8rem/1.2 inherit; font-family: inherit; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
 .hs-tab:hover { color: var(--text); }
-.hs-tab.on { color: #fff; background: var(--tc); border-color: var(--tc); box-shadow: 0 10px 22px -12px var(--tc); }
+.hs-tab.on { color: #fff; background: var(--tc); border-color: var(--tc); box-shadow: 0 10px 14px -8px var(--tc); }
 .hs-fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #ffffffb3; transform-origin: left; }
 .hsx .uh-lesson { top: 54px; transition: box-shadow .4s; }
 .hsx .uh-streak { display: none; }
@@ -3746,7 +3746,7 @@ a.card:hover .emoji { animation: none; }
 .lm-levels span + span::before { content: "→"; margin-right: 4px; color: var(--muted); }
 .lm-road { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 22px 26px; counter-reset: lm; }
 .lm-node { position: relative; animation: df-in .4s ease backwards; }
-.lm-node:not(:last-child)::after { content: "→"; position: absolute; right: -21px; top: 34px; font-weight: 800; color: color-mix(in srgb, var(--gc) 70%, var(--muted)); }
+.lm-node:not(:last-child)::after { content: "→"; position: absolute; right: -21px; top: 65px; font-weight: 800; color: color-mix(in srgb, var(--gc) 70%, var(--muted)); }
 .lm-card { height: 100%; display: grid; justify-items: start; gap: 10px; padding: 14px; text-decoration: none; color: var(--text); border-radius: 18px; border: 1px solid var(--line); background: var(--panel); transition: transform .15s, box-shadow .15s, border-color .15s; }
 .lm-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--gc); }
 .lm-dot { position: relative; width: 54px; height: 54px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--panel2); font-size: 1.4rem; }
@@ -3767,7 +3767,7 @@ a.card:hover .emoji { animation: none; }
 .lm-pin { position: absolute; right: 10px; top: -11px; z-index: 2; font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: var(--gc); color: #fff; box-shadow: var(--shadow); white-space: nowrap; }
 .lm-goal { display: grid; justify-items: center; align-content: center; gap: 6px; padding: 14px; border-radius: 18px; border: 2px dashed color-mix(in srgb, #F59E0B 60%, transparent); background: color-mix(in srgb, #F59E0B 8%, var(--panel)); text-align: center; }
 .lm-flag { font-size: 2rem; }
-@media (max-width: 560px) { .lm-road { grid-template-columns: 1fr; } .lm-node:not(:last-child)::after { content: "↓"; right: auto; left: 30px; top: auto; bottom: -20px; } }
+@media (max-width: 560px) { .lm-road { grid-template-columns: 1fr; } .lm-node:not(:last-child)::after { content: "↓"; right: auto; left: 145px; top: auto; bottom: -20px; } }
 @media (prefers-reduced-motion: reduce) { .lm-node, .lm-node.here .lm-dot, .df-badge span, .df-body { animation: none; } }
 
 /* ═════════ Haftalik tanlov ═════════ */
