@@ -4,11 +4,18 @@ import { VOCAB_A1 } from "./a1";
 import { VOCAB_A2 } from "./a2";
 import { VOCAB_B1 } from "./b1";
 import { VOCAB_B2 } from "./b2";
+import { DEFS_A } from "./defs-a";
+import { DEFS_B } from "./defs-b";
+
+/** Inglizcha izohlar: "so'z|turkum" → ta'rif */
+export const DEFS = new Map(
+  (DEFS_A + DEFS_B).split("\n").filter((l) => l.includes("|")).map((l) => { const [w, pos, ...d] = l.split("|"); return [`${w.trim()}|${pos.trim()}`, d.join("|").trim()] as const; })
+);
 
 const parse = (raw: string): Word[] =>
   raw.trim().split("\n").map((l) => {
     const [w, pos, uz, ex] = l.split("|").map((x) => x.trim());
-    return { w, pos, uz, ex };
+    return { w, pos, uz, ex, def: DEFS.get(`${w}|${pos}`) };
   });
 
 const build = (src: { title: string; raw: string }[], level: Level, start: number): VUnit[] =>

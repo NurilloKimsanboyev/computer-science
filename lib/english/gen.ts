@@ -34,7 +34,16 @@ export function gap(key: string): GQ | null {
   const o = shuffle([w.w, ...others]);
   return { k: "mc", q: `Bo'sh joyga mos so'z: *${w.ex.replace(re, "_____")}*`, o, a: o.indexOf(w.w), why: `${w.w} — ${w.uz}.` };
 }
+/** inglizcha izoh (English–English) → so'zni tanlash */
+export function defToEn(key: string): GQ | null {
+  const w = wordByKey.get(key)!;
+  if (!w.def) return null;
+  const others = pick(ALL_WORDS.filter((x) => x.key !== key && x.pos === w.pos && x.w !== w.w), 3).map((x) => x.w);
+  if (others.length < 3) return null;
+  const o = shuffle([w.w, ...others]);
+  return { k: "mc", q: `Qaysi so'z? *${w.def}*`, o, a: o.indexOf(w.w), why: `${w.w} — ${w.uz}. Misol: *${w.ex}*` };
+}
 export function mixedQuestions(keys: string[], n: number): GQ[] {
-  return pick(keys, n).map((k, i) => (i % 3 === 0 ? uzToEn(k) : i % 3 === 1 ? gap(k) ?? enToUz(k) : enToUz(k)));
+  return pick(keys, n).map((k, i) => (i % 4 === 0 ? uzToEn(k) : i % 4 === 1 ? gap(k) ?? enToUz(k) : i % 4 === 2 ? defToEn(k) ?? enToUz(k) : enToUz(k)));
 }
 export { shuffle, pick };

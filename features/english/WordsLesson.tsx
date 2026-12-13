@@ -162,6 +162,7 @@ export default function WordsLesson({ id }: { id: string }) {
                       {s && <span className="wc-box" title={`${s.b + 1}-quti`}>{Array.from({ length: 6 }, (_, b) => <i key={b} className={b <= s.b ? "on" : ""} />)}</span>}
                     </div>
                     <div className="wc-uz">{x.uz}</div>
+                    {x.def && <div className="wc-def" data-no-translit><span className="en-tag" title="English–English">EN</span>{x.def}</div>}
                     <Sentence text={x.ex} target={x.w} className="wc-ex" />
                   </div>
                 </article>
@@ -201,6 +202,7 @@ export default function WordsLesson({ id }: { id: string }) {
               <div className="fc-face back">
                 <div className="fc-ic sm">{iconOf(w) ?? ""}</div>
                 <b className="fc-uz">{w.uz}</b>
+                {w.def && <p className="fc-def"><span className="en-tag">EN</span>{w.def}</p>}
                 <div onClick={(e) => e.stopPropagation()}><Sentence text={w.ex} target={w.w} /></div>
               </div>
             </div>

@@ -10,7 +10,7 @@ import { dayLog, dueWords, grammarLeft, wordsLeft } from "@/lib/english/progress
 const WD = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
 import { GRAMMAR } from "@/lib/english/plan";
 import { VOCAB_PLANNED, VUNITS, wordKey } from "@/lib/english/vocab";
-import { GRAMMAR_GOALS, LEVEL_UZ, MAX_GRAMMAR_PER_DAY, MAX_WORDS_PER_DAY, WORD_GOALS } from "@/lib/english/types";
+import { GRAMMAR_GOALS, LEVEL_UZ, LEVELS, MAX_GRAMMAR_PER_DAY, MAX_WORDS_PER_DAY, WORD_GOALS } from "@/lib/english/types";
 import { SelectField } from "@/components/ui/select-field";
 
 export default function EnglishHub() {
@@ -147,7 +147,7 @@ export default function EnglishHub() {
       <section id="lugat" className="en-sec">
         <h2>🔤 Lug&apos;at</h2>
         <p className="small">Eng ko&apos;p ishlatiladigan so&apos;zlar, mavzular bo&apos;yicha 20 tadan. Har so&apos;z: ma&apos;nosi, so&apos;z turkumi, misol va talaffuz (🔊).</p>
-        {(["A1", "A2"] as const).map((lv) => (
+        {LEVELS.filter((lv) => VUNITS.some((u) => u.level === lv)).map((lv) => (
           <div key={lv} className="en-lvl">
             <div className="en-lvl-h"><span className="chip">{lv}</span><b>{LEVEL_UZ[lv]}</b></div>
             <div className="en-vunits">

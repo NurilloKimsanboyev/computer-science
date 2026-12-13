@@ -29,7 +29,8 @@ export type GUnit = {
   quiz: GQ[];
 };
 
-export type Word = { w: string; pos: string; uz: string; ex: string };
+/** def — inglizcha izoh (English–English) */
+export type Word = { w: string; pos: string; uz: string; ex: string; def?: string };
 export type VUnit = { id: string; n: number; level: Level; title: string; words: Word[] };
 
 /* ───────── o'quvchi holati ───────── */
