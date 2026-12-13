@@ -582,9 +582,46 @@ a.card:hover .emoji { animation: float 1s ease-in-out infinite; }
 .bq-opt { justify-content: flex-start; text-align: left; }
 .bq-opt.right { border-color: rgba(34,197,94,.8); background: rgba(34,197,94,.15); }
 .bq-opt.wrong { border-color: rgba(239,68,68,.8); background: rgba(239,68,68,.12); }
-.trk-mod { margin: 18px 0 6px; font-weight: 700; color: var(--muted); }
-.trk-l { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 8px; }
-.trk-l.locked { opacity: .5; }
+/* ===== Bo'lim sahifasi: modul sarlavhasi va dars qatorlari ===== */
+.trk-mod { display: flex; align-items: center; gap: 10px; margin: 28px 0 10px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.trk-mod::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.trk-l {
+  position: relative; display: flex; gap: 14px; align-items: center; margin-bottom: 8px; padding: 14px 16px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04); cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease, background-color .18s ease;
+}
+.trk-l:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: 0 10px 28px -16px color-mix(in srgb, var(--brand) 55%, transparent); transform: translateY(-1px); }
+.trk-l:active { transform: translateY(0) scale(.995); }
+.trk-l:focus-visible { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.trk-n { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-soft); color: var(--brand); font-weight: 750; font-size: .92rem; font-variant-numeric: tabular-nums; transition: background-color .18s ease, color .18s ease; }
+.trk-l:hover .trk-n { background: var(--brand); color: var(--on-brand); }
+.trk-t { flex: 1; min-width: 0; font-weight: 550; line-height: 1.35; }
+.trk-tail { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; color: var(--muted); transition: color .18s ease, background-color .18s ease, transform .18s ease; }
+.trk-l:hover .trk-tail { color: var(--brand); background: var(--brand-soft); transform: translateX(3px); }
+.trk-spin { width: 18px; height: 18px; border-radius: 999px; border: 2.5px solid color-mix(in srgb, var(--brand) 25%, transparent); border-top-color: var(--brand); animation: trkSpin .7s linear infinite; }
+@keyframes trkSpin { to { transform: rotate(360deg); } }
+.trk-l:has(.trk-spin) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 5%, var(--panel)); }
+.trk-l.locked { background: var(--panel2); box-shadow: none; }
+.trk-l.locked .trk-n { background: var(--line); color: var(--muted); }
+.trk-l.locked .trk-t { color: var(--muted); }
+.trk-badge { flex: none; font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+@media (max-width: 560px) { .trk-l { padding: 12px; gap: 10px; } .trk-badge { display: none; } }
+
+/* Dars sahifasi yuklanish skeleti */
+.lsk { display: grid; gap: 14px; max-width: 900px; }
+.lsk-b { border-radius: 12px; background: linear-gradient(90deg, var(--line) 0%, color-mix(in srgb, var(--line) 35%, transparent) 50%, var(--line) 100%); background-size: 200% 100%; animation: lskShim 1.3s ease-in-out infinite; }
+.lsk-crumb { height: 14px; width: 260px; }
+.lsk-title { height: 46px; width: 70%; border-radius: 14px; margin-bottom: 4px; }
+.lsk-row { display: flex; gap: 8px; }
+.lsk-chip { height: 26px; width: 92px; border-radius: 999px; }
+.lsk-line { height: 14px; width: 100%; }
+.lsk-line.mid { width: 82%; } .lsk-line.short { width: 58%; }
+.lsk-card { height: 220px; border-radius: 18px; margin: 6px 0; }
+.lsk-card.sm { height: 130px; }
+.lsk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@keyframes lskShim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .lsk-b, .trk-spin { animation-duration: 3s; } .trk-l, .trk-l:hover { transform: none; } }
 .cat-filter { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 20px; }
 
 /* Navbar: hisob menyusi */
@@ -682,7 +719,6 @@ a.card:hover { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); 
 .step3, .faq details { box-shadow: var(--shadow); }
 .paywall { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 16px 0 20px; padding: 16px 18px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--brand-soft); }
 .paywall p { margin: 4px 0 0; color: var(--muted); font-size: .92rem; max-width: 560px; }
-a.trk-l.locked { opacity: .75; }
 .navhead.locked, .navlink.locked { color: var(--muted); opacity: .8; }
 .navhead.locked:hover, .navlink.locked:hover { opacity: 1; }
 .nav-star { font-size: .75rem; margin-left: 4px; }
@@ -3862,3 +3898,4 @@ label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: pointer; }
 /* shadcn elementlarining o'z fokus halqasi bor — umumiy outline'ni takrorlamaslik */
 [data-slot="select-item"]:focus-visible, [data-slot="dropdown-menu-item"]:focus-visible,
 [data-slot="select-trigger"]:focus-visible, [data-slot="dropdown-menu-content"]:focus-visible, [data-slot="select-content"]:focus-visible { outline: none; }
+div.trk-l { cursor: default; } div.trk-l:hover { transform: none; border-color: var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }

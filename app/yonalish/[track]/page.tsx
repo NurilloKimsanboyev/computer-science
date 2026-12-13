@@ -5,6 +5,7 @@ import { catalog } from "@/lib/server/tracks";
 import { desc, SITE_URL } from "@/lib/utils/seo";
 import { BRAND } from "@/lib/utils/brand";
 import { canSee, visibleKeys } from "@/lib/server/gate";
+import LessonLinkRow from "@/features/learn/LessonLinkRow";
 
 export const dynamic = "force-dynamic";
 
@@ -63,9 +64,9 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
             n++;
             const open = canSee(v, l.href);
             return open ? (
-              <Link key={l.href} href={l.href} className="trk-l"><b>{n}.</b> {l.title}</Link>
+              <LessonLinkRow key={l.href} href={l.href} n={n} title={l.title} />
             ) : (
-              <Link key={l.href} href={`/subscribe?track=${t.slug}`} className="trk-l locked" title="Obuna bilan ochiladi">🔒 <b>{n}.</b> {l.title}</Link>
+              <LessonLinkRow key={l.href} href={`/subscribe?track=${t.slug}`} n={n} title={l.title} locked />
             );
           })}
         </div>
