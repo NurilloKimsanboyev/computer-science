@@ -87,4 +87,4 @@ export function reviewWord(s: WordState | undefined, ok: boolean, d = today()): 
   const b = ok ? Math.min(BOX_DAYS.length - 1, cur.b + 1) : 0;
   return { b, due: addDays(d, BOX_DAYS[b]), ok: cur.ok + (ok ? 1 : 0), no: cur.no + (ok ? 0 : 1) };
 }
-export const levelFromScore = (pct: number): Level => (pct < 40 ? "A1" : pct < 75 ? "A2" : "B1");
+export const levelFromScore = (pct: number): Level => (pct < 35 ? "A1" : pct < 60 ? "A2" : pct < 82 ? "B1" : "B2");

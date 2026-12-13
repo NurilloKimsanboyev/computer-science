@@ -45,6 +45,7 @@ export function middleware(req: NextRequest) {
   const policy = csp(nonce);
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
+  headers.set("x-pathname", path); // hreflang havolalari uchun (layout)
   headers.set("Content-Security-Policy", policy); // Next.js o'z skriptlariga shu nonce'ni qo'yadi
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", policy);

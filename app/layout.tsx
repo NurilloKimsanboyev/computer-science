@@ -50,8 +50,10 @@ const jsonLd = {
       name: BRAND.name,
       url: SITE_URL,
       logo: `${SITE_URL}/logo.svg`,
-      description: BRAND.description,
+      description: BRAND.about,
+      slogan: BRAND.motto,
       areaServed: "UZ",
+      knowsAbout: ["Kompyuter savodxonligi", "Tez yozish (typing)", "Microsoft Excel", "Dasturlash", "Python", "JavaScript", "Sun'iy intellekt", "Kompyuter tarmoqlari", "Kiberxavfsizlik", "Ingliz tili", "CEFR Multilevel Speaking", "SAT"],
       inLanguage: ["uz", "ru", "en"],
       sameAs: [BRAND.telegram],
     },
@@ -75,10 +77,16 @@ const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t='light'}do
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // middleware har so'rovga yangi nonce beradi (qat'iy CSP)
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const h = await headers();
+  const nonce = h.get("x-nonce") ?? undefined;
+  // hreflang: sahifaning o'zbekcha (asosiy) versiyasi; ru/en interfeys tarjimasi shu manzilda ishlaydi
+  const path = h.get("x-pathname") ?? "/";
+  const href = `${SITE_URL}${path === "/" ? "" : path}`;
   return (
     <html lang="uz" data-theme="light" className={`${inter.variable} ${brandFont.variable}`} suppressHydrationWarning>
       <head>
+        <link rel="alternate" hrefLang="uz" href={href} />
+        <link rel="alternate" hrefLang="x-default" href={href} />
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script nonce={nonce} suppressHydrationWarning type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>

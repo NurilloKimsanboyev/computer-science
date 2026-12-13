@@ -8,6 +8,11 @@ const TIME_TXT: Record<string, string> = {
   past: "O'tmishda tugagan harakat — aniq vaqt bor",
   future: "Hali bo'lmagan — kelajakdagi reja yoki qaror",
   perfect: "O'tmishda bo'lgan, natijasi hozir muhim",
+  pastcont: "O'tmishda davom etayotgan harakat (to'lqin) va uni bo'lgan qisqa voqea (nuqta)",
+  perfcont: "O'tmishda boshlangan va hozirgacha davom etayotgan harakat",
+  pastperf: "O'tmishdagi voqeadan ham oldinroq bo'lgan voqea",
+  futcont: "Kelajakdagi ma'lum paytda davom etayotgan harakat",
+  futperf: "Kelajakdagi nuqtagacha tugagan bo'ladigan harakat",
 };
 
 function Timeline({ kind }: { kind: string }) {
@@ -25,6 +30,11 @@ function Timeline({ kind }: { kind: string }) {
         {kind === "now" && <path d={`M${nowX - 60} 56 q15 -22 30 0 t30 0 t30 0 t30 0`} className="wave" />}
         {kind === "past" && <><circle cx="130" cy="56" r="9" className="pt" /><text x="130" y="30" className="lbl" textAnchor="middle">yesterday</text></>}
         {kind === "future" && <><path d={`M${nowX} 56 Q${nowX + 70} 10 ${nowX + 140} 56`} className="arc" /><circle cx={nowX + 140} cy="56" r="9" className="pt" /><text x={nowX + 140} y="30" className="lbl" textAnchor="middle">tomorrow</text></>}
+        {kind === "pastcont" && <><path d="M70 56 q15 -22 30 0 t30 0 t30 0 t30 0 t30 0" className="wave" /><circle cx="160" cy="56" r="9" className="pt" /><text x="160" y="26" className="lbl" textAnchor="middle">phone rang</text></>}
+        {kind === "perfcont" && <><path d={`M110 56 q15 -22 30 0 t30 0 t30 0 t30 0 t${nowX - 230} 0`} className="wave" /><circle cx="110" cy="56" r="6" className="pt" /><text x="110" y="30" className="lbl" textAnchor="middle">since…</text><text x={nowX - 10} y="30" className="lbl" textAnchor="end">for 2 hours</text></>}
+        {kind === "pastperf" && <><circle cx="80" cy="56" r="9" className="pt" /><text x="80" y="28" className="lbl" textAnchor="middle">had left</text><circle cx="190" cy="56" r="7" className="pt" style={{ animationDelay: ".3s" }} /><text x="190" y="28" className="lbl" textAnchor="middle">I arrived</text><path d="M80 56 Q135 14 190 56" className="arc" /></>}
+        {kind === "futcont" && <><path d={`M${nowX + 70} 56 q15 -22 30 0 t30 0 t30 0 t30 0`} className="wave" /><line x1={nowX + 130} y1="36" x2={nowX + 130} y2="76" className="now" /><text x={nowX + 130} y="28" className="lbl" textAnchor="middle">at 10 tomorrow</text></>}
+        {kind === "futperf" && <><circle cx={nowX + 80} cy="56" r="8" className="pt" /><path d={`M${nowX + 80} 56 Q${nowX + 120} 14 ${nowX + 170} 56`} className="arc" /><line x1={nowX + 170} y1="36" x2={nowX + 170} y2="76" className="now" /><text x={nowX + 170} y="28" className="lbl" textAnchor="middle">by June</text></>}
         {kind === "perfect" && <><circle cx="140" cy="56" r="8" className="pt" /><path d={`M140 56 Q200 4 ${nowX} 56`} className="arc" /><text x="200" y="22" className="lbl" textAnchor="middle">natija hozir</text></>}
       </svg>
       <figcaption>{TIME_TXT[kind]}</figcaption>

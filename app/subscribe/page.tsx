@@ -93,7 +93,7 @@ function Subscribe() {
     return () => clearInterval(t);
   }, [pays, load]);
 
-  if (me === undefined || !cfg) return <p className="small">Yuklanmoqda…</p>;
+  if (me === undefined || !cfg) return <SubscribeFallback loading />;
 
   const owned = new Set(u?.owned ?? []);
   const subOn = isPaid(paidUntil);
@@ -365,9 +365,23 @@ function Subscribe() {
   );
 }
 
+/** Server HTML'ida ham sarlavha bo'lsin (sahifa mazmuni brauzerda yuklanadi). */
+function SubscribeFallback({ loading = false }: { loading?: boolean }) {
+  return (
+    <div style={{ maxWidth: 1080 }}>
+      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
+      <h1>Obuna va maxsus kurslar</h1>
+      <p style={{ color: "var(--muted)", maxWidth: 680 }}>
+        Boshlash rejasida har bir bo&apos;limning dastlabki 2 ta darsi ochiq. Qolgan darslar va ⭐ maxsus kurslar Samarali yoki Maxsus rejada, yoki kursni alohida sotib olish bilan ochiladi.
+      </p>
+      {loading && <p className="small">Yuklanmoqda…</p>}
+    </div>
+  );
+}
+
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<SubscribeFallback />}>
       <Subscribe />
     </Suspense>
   );

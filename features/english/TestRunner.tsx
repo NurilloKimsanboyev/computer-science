@@ -67,7 +67,7 @@ export default function TestRunner({ kind }: { kind: Kind }) {
           <h2>{res.c} / {res.n} to&apos;g&apos;ri</h2>
           {res.level && (
             <p>
-              {res.level === "A1" ? "Tavsiya: A1 grammatikadan va lug'atning 1-unitidan boshlang." : res.level === "A2" ? "Tavsiya: A1 ni tez takrorlab, A2 mavzulariga o'ting; lug'atda o'zingizga notanish unitlardan boshlang." : "Natijangiz yuqori — A1–A2 materialini tez takrorlang. B1 darajasi tez orada qo'shiladi."}
+              {res.level === "A1" ? "Tavsiya: A1 grammatikadan va lug'atning 1-unitidan boshlang." : res.level === "A2" ? "Tavsiya: A1 ni tez takrorlab, A2 mavzulariga o'ting; lug'atda o'zingizga notanish unitlardan boshlang."  : res.level === "B1" ? "Tavsiya: A2 ni tez takrorlab, B1 grammatikasidan boshlang; lug'atda B1 unitlariga o'ting." : "Natijangiz yuqori — B1 ni tez takrorlab, B2 mavzulari va B2 lug'atiga o'ting."}
             </p>
           )}
           {kind === "vocab" && <p>Xato qilingan so&apos;zlar takrorlash orqali mustahkamlanadi.</p>}

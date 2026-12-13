@@ -7,5 +7,8 @@ export const BRAND = {
   motto: "Bilim. Amaliyot. Natija.",
   /** O'quvchilar uchun Telegram kanal: qo'shimcha materiallar va yangiliklar */
   telegram: "https://t.me/unibilimuz",
-  description: "Amaliy IT kurslar o'zbek tilida: kompyuter savodxonligi, tez yozish, Word va Excel, internet xavfsizligi, tarmoqlar, sun'iy intellekt va dasturlash 0 dan. 3D simulyator va interaktiv mashqlar bilan.",
+  /** Meta tavsif (qidiruv natijasi uchun, 160 belgidan oshmasin) */
+  description: "O'zbek tilida amaliy IT kurslar: kompyuter savodxonligi, Excel, dasturlash, AI, ingliz tili va SAT — 3D modellar, o'yinlar va interaktiv mashqlar bilan.",
+  /** To'liq tavsif (llms.txt, tuzilgan ma'lumot) */
+  about: "UniBilim — o'zbek tilidagi onlayn o'quv platformasi. Kompyuter savodxonligi, tez yozish (typing), Word, Excel va PowerPoint, internet va xavfsizlik, kompyuter tarmoqlari, sun'iy intellekt va dasturlash 0 dan o'rgatiladi; alohida bo'limlarda ingliz tili, Multilevel (CEFR) Speaking imtihoni simulyatori va SAT'ga tayyorlov bor. Darslar 3D modellar, infografikalar, kod maydoni, testlar va o'yinlar bilan amaliy tarzda o'tiladi.",
 };

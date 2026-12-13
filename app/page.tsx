@@ -188,6 +188,11 @@ export default async function Home() {
           </div>
         </div>
         <Faq items={faq} initial={1} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }).replace(/</g, "\\u003c") }} />
       </section>
 
       {/* ============ CTA ============ */}
