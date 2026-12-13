@@ -219,7 +219,10 @@ function Subscribe() {
               return (
                 <button key={p.daily} type="button" className={`spk-plan${on ? " on" : ""}${i === 1 ? " pop" : ""}`} onClick={() => setChoice({ kind: "speak", daily: p.daily, months: choice.kind === "speak" ? choice.months : 1 })}>
                   {i === 1 && <span className="plan-badge">Tavsiya</span>}
-                  <b className="spk-n">{p.daily}</b>
+                  <span className="spk-top">
+                    <b className="spk-n">{p.daily}</b>
+                    <span className="spk-month" title="30 kun davomida jami">jami <b>{p.daily * 30}</b> ta / oyiga</span>
+                  </span>
                   <span className="spk-l">ta imtihon / kuniga</span>
                   <span className="spk-p">{fmtSum(p.price)}<small> / 30 kun</small></span>
                 </button>

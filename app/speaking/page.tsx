@@ -50,7 +50,10 @@ export default async function SpeakingHub() {
           <div className="sp-plan-grid">
             {plans.map((p, i) => (
               <Link key={p.daily} href={`/subscribe?d=${p.daily}#speaking`} className={`sp-plan${i === 1 ? " pop" : ""}`}>
-                <b>{p.daily}</b>
+                <span className="sp-top">
+                  <b>{p.daily}</b>
+                  <em className="sp-month">jami <i>{p.daily * 30}</i> ta / oyiga</em>
+                </span>
                 <span>ta imtihon / kuniga</span>
                 <strong>{fmtSum(p.price)}</strong>
                 <small>30 kun</small>
