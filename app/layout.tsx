@@ -10,7 +10,14 @@ import VisitTracker from "@/components/layout/VisitTracker";
 import { BRAND } from "@/lib/utils/brand";
 import { KEYWORDS, SITE_URL } from "@/lib/utils/seo";
 
-export const metadata: Metadata = {
+/**
+ * Umumiy meta. og:title / og:description / twitter ataylab berilmagan: Next ularni har bir sahifaning
+ * o'z title va description'idan to'ldiradi (aks holda Telegram /speaking havolasida ham bosh sahifa matnini ko'rsatardi).
+ * canonical va og:url — joriy manzil (middleware x-pathname), sahifa o'zinikini bersa, o'shanisi ustun.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const path = (await headers()).get("x-pathname") ?? "/";
+  return {
   metadataBase: new URL(SITE_URL),
   title: { default: `${BRAND.name} — kompyuter savodxonligi va IT kurslar o'zbek tilida`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
@@ -19,24 +26,23 @@ export const metadata: Metadata = {
   authors: [{ name: BRAND.name, url: SITE_URL }],
   creator: BRAND.name,
   category: "education",
-  alternates: { canonical: "/" },
+  alternates: { canonical: path },
   openGraph: {
     type: "website",
     siteName: BRAND.name,
     locale: "uz_UZ",
     alternateLocale: ["ru_RU", "en_US"],
-    url: "/",
-    title: `${BRAND.name} — kompyuter savodxonligi va IT kurslar o'zbek tilida`,
-    description: BRAND.description,
+    url: path,
   },
-  twitter: { card: "summary_large_image", title: BRAND.name, description: BRAND.description },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION || undefined,
     yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
     other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined,
   },
-};
+  };
+}
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#3B82F6" }, { media: "(prefers-color-scheme: dark)", color: "#0b1020" }] };
 

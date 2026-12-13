@@ -29,7 +29,7 @@ export default function OgImage() {
             <div style={{ display: "flex", fontSize: 76, fontWeight: 800, letterSpacing: -2, color: "#1E2A5A" }}>
               Uni<span style={{ color: "#2563EB" }}>Bilim</span>
             </div>
-            <div style={{ fontSize: 22, letterSpacing: 4, color: "#64748b" }}>7 YOSHDAN 70 YOSHGACHA</div>
+            <div style={{ fontSize: 22, letterSpacing: 4, color: "#64748b" }}>{BRAND.motto.toUpperCase()}</div>
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

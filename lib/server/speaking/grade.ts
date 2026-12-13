@@ -5,7 +5,7 @@
 //  3) yangi modellarda "temperature" sozlamasi bekor qilingan — shuning uchun yuborilmaydi; barqarorlikni
 //     qat'iy tavsiflar jadvali, majburiy tool javobi va server tomonidagi cheklovlar ta'minlaydi;
 //  4) talaffuz formula bilan, ko'rsatkichlarga zid yuqori ballar server tomonidan cheklanadi.
-// Uzun testlar parallel bo'laklarga bo'linadi (tezroq, javob kesilmaydi).
+// Har bir javob alohida parallel so'rovda baholanadi (tezroq, javob kesilmaydi); umumiy xulosa — alohida so'rov.
 import { AI_MODEL } from "../ai";
 import { addGlobal, globalUsage, isAccountError, markDown } from "../aiBudget";
 import { getSettings } from "../settings";
@@ -107,7 +107,7 @@ async function callClaude(key: string, system: string, user: string, t: ReturnTy
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const send = () => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({
@@ -121,6 +121,14 @@ async function callClaude(key: string, system: string, user: string, t: ReturnTy
       }),
       signal: ctl.signal,
     });
+    let r = await send();
+    // Parallel so'rovlar limitga urilsa (429) yoki AI band bo'lsa (529) — bir marta qisqa kutib qayta yuboriladi
+    if (r.status === 429 || r.status === 529) {
+      const wait = Math.min(6, Math.max(1, Number(r.headers.get("retry-after")) || 2));
+      await r.body?.cancel().catch(() => {});
+      await new Promise((ok) => setTimeout(ok, wait * 1000));
+      r = await send();
+    }
     const j: any = await r.json().catch(() => ({}));
     if (!r.ok) {
       const m = j?.error?.message || `AI ${r.status}`;
@@ -163,23 +171,12 @@ function describe(item: ExamItem, m: AnswerMetrics, pronFixed: number | null): s
 const str = (v: unknown, n = 1200) => (typeof v === "string" ? v.slice(0, n) : undefined);
 const list = (v: unknown, k = 6, n = 300) => (Array.isArray(v) ? v.slice(0, k).map((x) => String(x).slice(0, n)).filter(Boolean) : undefined);
 
-/** Bitta so'rovga sig'adigan bo'laklar (javob uzunligi ~4500 tokendan oshmasin) */
-function chunk(items: ExamItem[]): ExamItem[][] {
-  const cost = (i: ExamItem) => (i.part === "p2" || i.part === "p3" ? 1300 : i.part === "p12" && i.n === 1 ? 850 : 700);
-  const out: ExamItem[][] = [];
-  let cur: ExamItem[] = [], sum = 0;
-  for (const it of items) {
-    if (cur.length && sum + cost(it) > 4500) {
-      out.push(cur);
-      cur = [];
-      sum = 0;
-    }
-    cur.push(it);
-    sum += cost(it);
-  }
-  if (cur.length) out.push(cur);
-  return out;
-}
+/**
+ * Har bir javob — alohida, parallel so'rov. Bir so'rovga bir nechta javob berilganda o'zbekcha izohlar
+ * (5 mezon asosi, xatolar, namunaviy javob) 6000 tokenga sig'may qolib, javob kesilardi.
+ * Bittadan baholash: javob qisqa (≈1–2 ming token), tezroq tugaydi va 60 soniyalik chegaraga sig'adi.
+ */
+const outTokens = (i: ExamItem) => (i.part === "p2" || i.part === "p3" ? 4000 : 3000);
 
 /** Imtihonni baholaydi. Xato bo'lsa — tushunarli xabar bilan Error. */
 export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; tokens: number }> {
@@ -199,17 +196,19 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
   const est = spoken.reduce((n, i) => n + (i.transcript?.length ?? 0) / 3 + 1500, 2500);
   if (g.tok + est > st.ai_global) throw new Error("Bugun AI'ning umumiy limiti tugadi. Ertaga admin paneldan qayta baholash mumkin.");
 
-  const parts = chunk(spoken);
+  const parts = spoken.map((i) => [i]);
   const single = parts.length <= 1;
   const t0 = Date.now();
   const run = async (items: ExamItem[], withSummary: boolean) => {
     const user = `${head} ${items.length} answer(s) to assess.\n\n${items.map((i) => describe(i, metrics.get(i.idx)!, pron.get(i.idx) ?? null)).join("\n\n")}`;
     const t = tool(withSummary, true);
-    let res = await callClaude(key, SYSTEM, user, t, 6000, 50_000);
+    const max = Math.max(...items.map(outTokens)) + (withSummary ? 1500 : 0);
+    let res = await callClaude(key, SYSTEM, user, t, max, 45_000);
     let tokens = res.tokens;
-    if ((res.cut || !Array.isArray(res.input?.answers)) && Date.now() - t0 < 25_000) {
-      console.warn("[speaking] AI javobi kesildi yoki noto'g'ri, qayta so'ralmoqda", { cut: res.cut });
-      res = await callClaude(key, SYSTEM, user + SHORT, t, 5000, 56_000 - (Date.now() - t0));
+    const left = 56_000 - (Date.now() - t0);
+    if ((res.cut || !Array.isArray(res.input?.answers)) && left > 12_000) {
+      console.warn("[speaking] AI javobi kesildi yoki noto'g'ri, qisqaroq qayta so'ralmoqda", { cut: res.cut, idx: items.map((i) => i.idx) });
+      res = await callClaude(key, SYSTEM, user + SHORT, t, max, left);
       tokens += res.tokens;
     }
     if (!Array.isArray(res.input?.answers)) throw new Error(res.cut ? "AI javobi juda uzun bo'lib, kesilib qoldi. Qayta baholab ko'ring." : "AI javobini o'qib bo'lmadi. Qayta baholab ko'ring.");
@@ -219,7 +218,7 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
     const user = `${head}\nWrite ONLY the overall summary for the whole test (Uzbek): 3–4 sentences, 3 strengths, 3 weaknesses and a 2-week practice plan (5–7 concrete steps).\n\n${spoken
       .map((i) => { const m = metrics.get(i.idx)!; return `${PART_NAMES[i.part]} q${i.n} — ${m.words} words, ${m.wpm} wpm, coverage ${m.coverage}: """${(i.transcript || "").slice(0, 1200)}"""`; })
       .join("\n")}`;
-    const r = await callClaude(key, SYSTEM, user, tool(true, false), 1500, 50_000);
+    const r = await callClaude(key, SYSTEM, user, tool(true, false), 2500, 50_000);
     return { summary: r.input?.summary, tokens: r.tokens };
   };
 
