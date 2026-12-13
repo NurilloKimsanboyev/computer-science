@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { catalog } from "@/lib/server/tracks";
-import { desc, SITE_URL } from "@/lib/seo";
-import { BRAND } from "@/lib/brand";
+import { desc, SITE_URL } from "@/lib/utils/seo";
+import { BRAND } from "@/lib/utils/brand";
 import { canSee, visibleKeys } from "@/lib/server/gate";
 
 export const dynamic = "force-dynamic";

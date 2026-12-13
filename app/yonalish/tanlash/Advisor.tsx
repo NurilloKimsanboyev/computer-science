@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { api } from "@/lib/account";
-import { askAi } from "@/components/ai/AiChat";
+import { api } from "@/lib/progress/account";
+import { askAi } from "@/features/ai/AiChat";
 
 type T = { slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; href: string; lessons: number };
 type W = Record<string, number>;

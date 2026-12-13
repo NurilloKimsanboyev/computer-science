@@ -1,4 +1,4 @@
-import type { Block } from "../blocks";
+import type { Block } from "@/lib/content/lessons/blocks";
 
 export type SeedLesson = { title: string; slug: string; module: string; blocks: Block[] };
 export type SeedPack = {

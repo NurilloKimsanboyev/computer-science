@@ -1,11 +1,11 @@
 import { getStore } from "./store";
-import { isPaid } from "@/lib/plans";
-import type { TierId } from "@/lib/aiTiers";
+import { isPaid } from "@/lib/config/plans";
+import type { TierId } from "@/lib/config/aiTiers";
 import { tashkentDay } from "./ai";
 
 /* =====================================================================
    AI xarajatini nazorat qilish:
-   1) o'quvchi rejimi (Bepul / Obuna / Maxsus)
+   1) o'quvchi rejimi (Boshlash / Samarali / Maxsus)
    2) butun sayt bo'yicha kunlik token hisoblagichi (settings jadvalida "ai_global:KUN" yozuvi)
    3) Anthropic hisobida mablag' tugasa — 10 daqiqa so'rov yubormaslik (bekorga urinmaslik)
    ===================================================================== */

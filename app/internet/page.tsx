@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { internetLessons } from "@/lib/topics";
-import QuizCta from "@/components/QuizCta";
+import { internetLessons } from "@/lib/content/lessons/topics";
+import QuizCta from "@/features/learn/QuizCta";
 
 export const metadata = { title: "Internet va brauzerdan to'g'ri foydalanish", description: "Brauzer, qidiruv, elektron pochta va bulutli xizmatlardan samarali foydalanish bo'yicha amaliy darslar.", alternates: { canonical: "/internet" } };
 

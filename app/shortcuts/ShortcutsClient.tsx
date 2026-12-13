@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import ShortcutList from "@/components/ShortcutList";
-import { allShortcuts, osTabs } from "@/lib/shortcuts";
+import ShortcutList from "@/features/shortcuts/ShortcutList";
+import { allShortcuts, osTabs } from "@/lib/content/lessons/shortcuts";
 
 export default function ShortcutsClient() {
   const sp = useSearchParams();

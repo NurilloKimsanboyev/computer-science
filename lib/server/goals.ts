@@ -1,5 +1,5 @@
-import { CATEGORY_ICON, GOALS, type GoalCard } from "@/lib/goals";
-import { pathPos, LEARN_PATH } from "@/lib/learnPath";
+import { CATEGORY_ICON, GOALS, type GoalCard } from "@/lib/content/catalog/goals";
+import { pathPos, LEARN_PATH } from "@/lib/content/catalog/learnPath";
 import type { CatalogTrack } from "./tracks";
 
 const PALETTE = ["#0D9488", "#9333EA", "#CA8A04", "#4F46E5", "#E11D48"];

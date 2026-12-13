@@ -6,7 +6,7 @@ import { tgEnabled, tgToken } from "../telegram";
 import { getAudio } from "./files";
 import { modelsHtml, reportHtml } from "./report";
 import { MODE_NAMES, PART_NAMES, type Exam } from "@/lib/speaking/types";
-import { toNew } from "@/lib/translit";
+import { toNew } from "@/lib/i18n/translit";
 
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 const uz = (s: string) => esc(toNew(s));

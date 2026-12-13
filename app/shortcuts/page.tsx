@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import ShortcutsClient from "./ShortcutsClient";
-import QuizCta from "@/components/QuizCta";
+import QuizCta from "@/features/learn/QuizCta";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

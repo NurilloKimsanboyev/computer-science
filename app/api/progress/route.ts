@@ -1,10 +1,10 @@
 import { getStore } from "@/lib/server/store";
 import { getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
-import { mergeProgress, sanitizeProgress } from "@/lib/progressMerge";
+import { mergeProgress, sanitizeProgress } from "@/lib/progress/progressMerge";
 import { limitNewVisits, strictProgress } from "@/lib/server/progressRules";
 import { canSee, visibleKeys } from "@/lib/server/gate";
-import type { Progress } from "@/lib/progressMerge";
+import type { Progress } from "@/lib/progress/progressMerge";
 
 const scoreLesson = (k: string) => (k.startsWith("test:") ? "/typing/test" : k.startsWith("build:") ? "/builder" : "/typing/games");
 

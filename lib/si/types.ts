@@ -1,5 +1,5 @@
 // "Sun'iy intellekt 0 dan" — maktab o'quvchilari uchun moslashuvchan (adaptive) kurs: turlar.
-import type { AnimSpec } from "@/lib/anim";
+import type { AnimSpec } from "@/lib/content/lessons/anim";
 
 /** Interaktiv tajribalar (components/si/widgets) */
 export type WidgetKind = "classify" | "neuron" | "nextword" | "cluster" | "rlgrid" | "pixels" | "prompt" | "factcheck";

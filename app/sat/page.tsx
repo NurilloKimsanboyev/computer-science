@@ -3,7 +3,7 @@ import { satAccess, canOpenLesson } from "@/lib/server/sat";
 import { UNITS, SECTION_NAME, isFreeLesson } from "@/lib/sat/plan";
 import { MOCKS } from "@/lib/sat/bank";
 import { LEVEL_NAME } from "@/lib/sat/types";
-import SatHub, { type HubUnit } from "@/components/sat/SatHub";
+import SatHub, { type HubUnit } from "@/features/sat/SatHub";
 
 export const metadata = {
   title: "SAT®ga tayyorlov: 0 dan yuqori darajagacha — o'zbek tilida",

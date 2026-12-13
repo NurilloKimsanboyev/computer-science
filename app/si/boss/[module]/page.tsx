@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { getStaff, getStudent } from "@/lib/server/auth";
 import { SI_MODULES } from "@/lib/si/course";
-import BossFight from "@/components/si/BossFight";
+import BossFight from "@/features/si/BossFight";
 
 type P = { params: Promise<{ module: string }> };
 export const dynamic = "force-dynamic";

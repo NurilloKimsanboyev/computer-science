@@ -1,6 +1,6 @@
 import { getStore } from "@/lib/server/store";
 import { adminGuard, ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
-import { extend } from "@/lib/plans";
+import { extend } from "@/lib/config/plans";
 
 /** action: "approve" | "revoke" | "logout" | "extend" ({ days }, mustaqil o'quvchi obunasini qo'lda uzaytirish/qisqartirish) */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {

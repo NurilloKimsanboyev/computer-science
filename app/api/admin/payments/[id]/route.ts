@@ -1,5 +1,5 @@
 import { getStore } from "@/lib/server/store";
-import { extend, speakDailyOf } from "@/lib/plans";
+import { extend, speakDailyOf } from "@/lib/config/plans";
 import { ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { notifyDecision } from "@/lib/server/notify";
 

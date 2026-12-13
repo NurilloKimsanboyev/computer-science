@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { Suspense, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { useMe } from "@/lib/account";
-import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
-import { unlockSections } from "@/lib/unlockCatalog";
-import { fmtSum } from "@/lib/plans";
+import { useMe } from "@/lib/progress/account";
+import { refreshUnlocks, useUnlocks } from "@/lib/content/catalog/unlocks";
+import { unlockSections } from "@/lib/content/catalog/unlockCatalog";
+import { fmtSum } from "@/lib/config/plans";
 
 function Locked() {
   const me = useMe();

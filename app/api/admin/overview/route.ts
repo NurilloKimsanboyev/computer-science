@@ -2,7 +2,7 @@ import { getStore, storeMode } from "@/lib/server/store";
 import { getStaff, isAdmin } from "@/lib/server/auth";
 import { groupTrackSections } from "@/lib/server/tracks";
 import { adminGuard, ok, serverError } from "@/lib/server/http";
-import { sanitizeProgress } from "@/lib/progressMerge";
+import { sanitizeProgress } from "@/lib/progress/progressMerge";
 
 export async function GET() {
   try {

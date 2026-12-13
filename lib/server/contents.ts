@@ -1,5 +1,5 @@
-import { cleanLink, parseVideo } from "@/lib/media";
-import { contentKeys } from "@/lib/contentTargets";
+import { cleanLink, parseVideo } from "@/lib/content/hardware/media";
+import { contentKeys } from "@/lib/content/catalog/contentTargets";
 
 export const MAX_BODY = 8000;
 

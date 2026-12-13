@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import TestRunner from "@/components/english/TestRunner";
+import TestRunner from "@/features/english/TestRunner";
 
 export const metadata = { title: "Ingliz tili testlari — daraja, grammatika, lug'at" };
 

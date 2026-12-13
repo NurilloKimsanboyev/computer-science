@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
-import { allLessons } from "@/lib/lessons";
+import { SITE_URL } from "@/lib/utils/seo";
+import { allLessons } from "@/lib/content/lessons/lessons";
 import { catalog } from "@/lib/server/tracks";
 import { allLessons as satLessons, isFreeLesson } from "@/lib/sat/plan";
 import { allGrammar } from "@/lib/english/plan";

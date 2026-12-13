@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { installGuides } from "@/lib/install";
+import { installGuides } from "@/lib/content/lessons/install";
 
 export const metadata = { title: "Windows o'rnatish (OS o'rnatish) bosqichma-bosqich", description: "Windows va operatsion tizimni o'zingiz o'rnatishni o'rganing: fleshka tayyorlash, BIOS, bo'limlar va drayverlar — bosqichma-bosqich.", alternates: { canonical: "/install" } };
 

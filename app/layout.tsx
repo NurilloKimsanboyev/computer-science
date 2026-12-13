@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { ReactNode } from "react";
 import { headers } from "next/headers";
+import "./ui.css";
 import "./globals.css";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import Shell from "@/components/Shell";
-import DevGuard from "@/components/DevGuard";
-import VisitTracker from "@/components/VisitTracker";
-import { BRAND } from "@/lib/brand";
-import { KEYWORDS, SITE_URL } from "@/lib/seo";
+import Shell from "@/components/layout/Shell";
+import DevGuard from "@/components/layout/DevGuard";
+import VisitTracker from "@/components/layout/VisitTracker";
+import { BRAND } from "@/lib/utils/brand";
+import { KEYWORDS, SITE_URL } from "@/lib/utils/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
-import HashFocus from "@/components/HashFocus";
-import SectionCard from "@/components/SectionCard";
-import { iconFor } from "@/lib/trackIcons";
+import HashFocus from "@/components/layout/HashFocus";
+import SectionCard from "@/components/shared/SectionCard";
+import { iconFor } from "@/lib/content/catalog/trackIcons";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { api, refreshMe, useMe } from "@/lib/account";
-import { refreshUnlocks, useUnlocks } from "@/lib/unlocks";
-import { fmtDate } from "@/lib/format";
-import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/plans";
+import { api, refreshMe, useMe } from "@/lib/progress/account";
+import { refreshUnlocks, useUnlocks } from "@/lib/content/catalog/unlocks";
+import { fmtDate } from "@/lib/utils/format";
+import { fmtSum, isPaid, PRO_FEATURES } from "@/lib/config/plans";
 
 type Pub = { price: number; card: string; holder: string; ai_enabled: boolean; pro_enabled: boolean; pro_price: number; pro_schedule: string; speak_enabled?: boolean; speak_plans?: { daily: number; price: number }[]; sat_enabled?: boolean; sat_price?: number };
 type Pay = { id: string; kind: "sub" | "track" | "pro" | "speak" | "sat"; daily?: number | null; track_title: string | null; months: number; amount: number; note: string; status: "pending" | "approved" | "rejected"; admin_note: string; created_at: string };
@@ -103,7 +103,7 @@ function Subscribe() {
   const speakPrice = choice.kind === "speak" ? speakPlans.find((x) => x.daily === choice.daily)?.price ?? 0 : 0;
   const speakOn = isPaid(speakSub.until);
   const amount = choice.kind === "sub" ? cfg.price * choice.months : choice.kind === "pro" ? cfg.pro_price * choice.months : choice.kind === "speak" ? speakPrice * choice.months : choice.kind === "sat" ? (cfg.sat_price ?? 0) * choice.months : pickTrack?.price ?? 0;
-  const label = choice.kind === "sub" ? `Obuna · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : choice.kind === "speak" ? `🎤 Speaking · kuniga ${choice.daily} ta · ${choice.months} oy` : choice.kind === "sat" ? `🎓 SAT®ga tayyorlov · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
+  const label = choice.kind === "sub" ? `Samarali · ${choice.months} oy` : choice.kind === "pro" ? `💎 Maxsus tarif · ${choice.months} oy` : choice.kind === "speak" ? `🎤 Speaking · kuniga ${choice.daily} ta · ${choice.months} oy` : choice.kind === "sat" ? `🎓 SAT®ga tayyorlov · ${choice.months} oy` : `${pickTrack?.emoji ?? ""} ${pickTrack?.title ?? "Kurs"}`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,12 +123,12 @@ function Subscribe() {
       <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
       <h1>Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
-        Har bir bo&apos;limning dastlabki 2 ta darsi bepul. Qolgan darslar va ⭐ maxsus kurslar oylik obuna yoki kursni alohida sotib olish bilan ochiladi.
+        Boshlash rejasida har bir bo&apos;limning dastlabki 2 ta darsi ochiq. Qolgan darslar va ⭐ maxsus kurslar Samarali yoki Maxsus rejada, yoki kursni alohida sotib olish bilan ochiladi.
       </p>
       {me && proOn ? (
         <div className="msg good">💎 Maxsus tarifingiz faol: {fmtDate(proUntil)} gacha. Barcha kurslar, jonli darslar va kengaytirilgan AI ochiq.</div>
       ) : me && subOn ? (
-        <div className="msg good">✅ Obunangiz faol: {fmtDate(paidUntil)} gacha. Barcha maxsus kurslar ochiq.</div>
+        <div className="msg good">✅ Samarali rejangiz faol: {fmtDate(paidUntil)} gacha. Barcha maxsus kurslar ochiq.</div>
       ) : null}
       {proOn && live && (
         <div className="panel pro-live">
@@ -141,9 +141,9 @@ function Subscribe() {
       <HashFocus />
       <div className={`plans${cfg.pro_enabled ? " has-pro" : ""}`}>
         <div className={`plan${choice.kind === "sub" ? " on" : ""}`}>
-          <span className="eyebrow">Oylik obuna</span>
+          <span className="eyebrow">Samarali · oylik obuna</span>
           <div className="plan-price">{fmtSum(cfg.price)}<small> / 30 kun</small></div>
-          <p className="small" style={{ margin: "0 0 10px" }}>Bepul hisobga nisbatan:</p>
+          <p className="small" style={{ margin: "0 0 10px" }}>Boshlash rejasiga nisbatan:</p>
           <ul className="ticks1">
             <li>Barcha darslar ochiq — ⭐ maxsus kurslar{paid.length ? ` (${paid.length} ta)` : ""} ham, yangi qo&apos;shilganlari ham</li>
             {cfg.ai_enabled && (
@@ -168,7 +168,7 @@ function Subscribe() {
             <span className="plan-badge">💎 Eng to&apos;liq</span>
             <span className="eyebrow">Maxsus tarif</span>
             <div className="plan-price">{fmtSum(cfg.pro_price)}<small> / 30 kun</small></div>
-            <p className="small" style={{ margin: "0 0 10px" }}>Obunadagi hamma narsa, va qo&apos;shimcha:</p>
+            <p className="small" style={{ margin: "0 0 10px" }}>Samarali rejadagi hamma narsa, va qo&apos;shimcha:</p>
             <ul className="ticks1">
               {PRO_FEATURES.map((f) => <li key={f}>{f}</li>)}
             </ul>
@@ -235,7 +235,7 @@ function Subscribe() {
               ))}
             </div>
           )}
-          <p className="small" style={{ marginTop: 10 }}>Oylik «Obuna» va «Maxsus» tarifda ham Speaking imtihonlari bor. Bir nechta obunangiz bo&apos;lsa, qaysi birida kunlik limit ko&apos;proq ajratilgan bo&apos;lsa, o&apos;sha amal qiladi.</p>
+          <p className="small" style={{ marginTop: 10 }}>«Samarali» va «Maxsus» rejada ham Speaking imtihonlari bor. Bir nechta obunangiz bo&apos;lsa, qaysi birida kunlik limit ko&apos;proq ajratilgan bo&apos;lsa, o&apos;sha amal qiladi.</p>
         </section>
       )}
 
@@ -349,7 +349,7 @@ function Subscribe() {
                     {pays.map((p) => (
                       <tr key={p.id}>
                         <td>{fmtDate(p.created_at)}</td>
-                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "speak" ? `🎤 Speaking · kuniga ${p.daily} ta · ${p.months} oy` : p.kind === "sat" ? `🎓 SAT · ${p.months} oy` : `Obuna · ${p.months} oy`}</td>
+                        <td>{p.kind === "track" ? p.track_title : p.kind === "pro" ? `💎 Maxsus tarif · ${p.months} oy` : p.kind === "speak" ? `🎤 Speaking · kuniga ${p.daily} ta · ${p.months} oy` : p.kind === "sat" ? `🎓 SAT · ${p.months} oy` : `Samarali · ${p.months} oy`}</td>
                         <td>{fmtSum(p.amount)}</td>
                         <td><span className={`pill ${STATUS[p.status][1]}`}>{STATUS[p.status][0]}</span>{p.admin_note && <div className="small">{p.admin_note}</div>}</td>
                       </tr>

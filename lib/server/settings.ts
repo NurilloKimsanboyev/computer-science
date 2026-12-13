@@ -1,5 +1,5 @@
 import { getStore } from "./store";
-import { cleanSettings, DEFAULT_SETTINGS, Settings } from "@/lib/plans";
+import { cleanSettings, DEFAULT_SETTINGS, Settings } from "@/lib/config/plans";
 
 let cache: { v: Settings; at: number } | null = null;
 

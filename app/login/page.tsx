@@ -1,11 +1,11 @@
 "use client";
-import { LogoTile } from "@/components/Logo";
+import { LogoTile } from "@/components/layout/Logo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { homeOf, LOGIN_NEXT_KEY, setMe, useMe } from "@/lib/account";
-import TelegramLogin from "@/components/auth/TelegramLogin";
-import { BRAND } from "@/lib/brand";
+import { homeOf, LOGIN_NEXT_KEY, setMe, useMe } from "@/lib/progress/account";
+import TelegramLogin from "@/features/auth/TelegramLogin";
+import { BRAND } from "@/lib/utils/brand";
 
 const PERKS = [
   { i: "📈", t: "Progress saqlanadi", d: "Telefonda boshlab, kompyuterda davom ettirasiz." },

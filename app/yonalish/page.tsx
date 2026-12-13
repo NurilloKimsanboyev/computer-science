@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { catalog } from "@/lib/server/tracks";
-import { CATEGORIES } from "@/lib/trackKeys";
+import { CATEGORIES } from "@/lib/content/catalog/trackKeys";
 import CatalogView from "./CatalogView";
-import LearnPath from "@/components/LearnPath";
-import HashFocus from "@/components/HashFocus";
+import LearnPath from "@/features/learn/LearnPath";
+import HashFocus from "@/components/layout/HashFocus";
 
 export const metadata = { title: "Barcha kurslar va yo'nalishlar", description: "Kompyuter savodxonligidan dasturlashgacha: amaliy IT kurslar katalogi, oddiydan murakkabga tartibda.", alternates: { canonical: "/yonalish" } };
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import LessonPage from "@/components/LessonPage";
-import PromptLab from "@/components/ai/PromptLab";
-import { aiBySlug, aiLessons } from "@/lib/aiLessons";
+import LessonPage from "@/features/learn/LessonPage";
+import PromptLab from "@/features/ai/PromptLab";
+import { aiBySlug, aiLessons } from "@/lib/content/lessons/aiLessons";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

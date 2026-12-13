@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HardwareVisual } from "@/components/visuals/HardwareVisuals";
-import PhotoGallery from "@/components/photos/PhotoGallery";
-import PartList from "@/components/hardware/PartList";
-import Part3D from "@/components/hardware/Part3D";
-import { hardware, hardwareBySlug } from "@/lib/hardware";
-import { deepFor } from "@/lib/partDeep";
+import { HardwareVisual } from "@/features/learn/visuals/HardwareVisuals";
+import PhotoGallery from "@/features/hardware/photos/PhotoGallery";
+import PartList from "@/features/hardware/PartList";
+import Part3D from "@/features/hardware/Part3D";
+import { hardware, hardwareBySlug } from "@/lib/content/hardware/hardware";
+import { deepFor } from "@/lib/content/hardware/partDeep";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

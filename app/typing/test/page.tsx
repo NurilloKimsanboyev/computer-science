@@ -1,5 +1,5 @@
 import Link from "next/link";
-import TestRunner from "@/components/typing/TestRunner";
+import TestRunner from "@/features/typing/TestRunner";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

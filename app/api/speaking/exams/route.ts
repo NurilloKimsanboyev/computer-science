@@ -1,7 +1,7 @@
 import { HttpError, listExams, startExam, usedToday, viewer } from "@/lib/server/speaking/exams";
 import { readJson } from "@/lib/server/http";
 import { throttle } from "@/lib/server/auth";
-import { TIER_LABEL } from "@/lib/aiTiers";
+import { TIER_LABEL } from "@/lib/config/aiTiers";
 import { handle, json } from "../http";
 
 /** Mening imtihonlarim (ustoz uchun — hammasi) va bugungi limit */

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LevelsClient from "@/components/typing/LevelsClient";
+import LevelsClient from "@/features/typing/LevelsClient";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

@@ -1,7 +1,7 @@
 import { getStore } from "@/lib/server/store";
 import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
-import { unlockKeys } from "@/lib/unlockCatalog";
-import { isDynKey } from "@/lib/trackKeys";
+import { unlockKeys } from "@/lib/content/catalog/unlockCatalog";
+import { isDynKey } from "@/lib/content/catalog/trackKeys";
 import { dynLessonExists } from "@/lib/server/tracks";
 
 /**

@@ -1,8 +1,8 @@
 import { getStaff, getStudent, throttle } from "@/lib/server/auth";
 import { fail, ipOf, ok, readJson, serverError } from "@/lib/server/http";
 import { canSee, visibleKeys } from "@/lib/server/gate";
-import { lockKeyFor } from "@/lib/unlockCatalog";
-import { isDynKey } from "@/lib/trackKeys";
+import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
+import { isDynKey } from "@/lib/content/catalog/trackKeys";
 import { getSettings } from "@/lib/server/settings";
 import {
   aiAvailable, askQuestions, checksLeft, getAttempt, gradeAnswers, levelOf, loadCheck, mkMastery, setAttempt, useCheck, writeMastery, type Loaded,

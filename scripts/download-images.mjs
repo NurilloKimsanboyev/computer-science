@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const data = JSON.parse(readFileSync(join(root, "lib/images.json"), "utf8"));
+const data = JSON.parse(readFileSync(join(root, "lib/content/hardware/images.json"), "utf8"));
 const out = join(root, "public/img");
 mkdirSync(out, { recursive: true });
 

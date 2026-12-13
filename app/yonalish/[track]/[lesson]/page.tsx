@@ -1,16 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { desc } from "@/lib/seo";
+import { desc } from "@/lib/utils/seo";
 import { notFound } from "next/navigation";
 import { getStore } from "@/lib/server/store";
 import { getStaff } from "@/lib/server/auth";
 import { gate } from "@/lib/server/gate";
 import { lessonOrder, lightLessons, pubOf } from "@/lib/server/tracks";
-import { dynKey } from "@/lib/trackKeys";
-import type { Block } from "@/lib/blocks";
-import BlockView from "@/components/blocks/BlockView";
-import { infographicFor } from "@/lib/infographics";
-import { withWidgets } from "@/lib/lessonWidgets";
+import { dynKey } from "@/lib/content/catalog/trackKeys";
+import type { Block } from "@/lib/content/lessons/blocks";
+import BlockView from "@/features/learn/blocks/BlockView";
+import { infographicFor } from "@/lib/content/lessons/infographics";
+import { withWidgets } from "@/lib/content/lessons/lessonWidgets";
 
 export const dynamic = "force-dynamic";
 

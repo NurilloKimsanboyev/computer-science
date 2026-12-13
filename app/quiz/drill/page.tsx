@@ -1,5 +1,5 @@
 import Link from "next/link";
-import KeyDrill from "@/components/KeyDrill";
+import KeyDrill from "@/features/typing/KeyDrill";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

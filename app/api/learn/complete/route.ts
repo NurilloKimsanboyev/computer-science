@@ -3,7 +3,7 @@ import { getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { canSee, visibleKeys } from "@/lib/server/gate";
 import { getSettings } from "@/lib/server/settings";
-import { lockKeyFor } from "@/lib/unlockCatalog";
+import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
 
 /** Darsning holati: qachon ochilgan, tugatilganmi, necha soniya qoldi (server soati bo'yicha). */
 export async function GET(req: Request) {

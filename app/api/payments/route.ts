@@ -4,7 +4,7 @@ import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
 import { accessIndex } from "@/lib/server/tracks";
 import { notifyNewPayment } from "@/lib/server/notify";
-import { isPaid, speakDailyOf, speakKind } from "@/lib/plans";
+import { isPaid, speakDailyOf, speakKind } from "@/lib/config/plans";
 
 /** Bir kunda (Toshkent vaqti) nechta to'lov xabari yuborish mumkin */
 const DAILY_LIMIT = 2;

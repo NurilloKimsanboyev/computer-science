@@ -1,6 +1,6 @@
 import { getStore } from "@/lib/server/store";
 import { adminGuard, ownerGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
-import { packageById } from "@/lib/packages";
+import { packageById } from "@/lib/content/lessons/packages";
 
 const pkgOf = (b: any) => {
   const pkg = b?.package ? String(b.package) : null;

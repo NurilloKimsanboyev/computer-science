@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allLessons, lessonById } from "@/lib/sat/plan";
 import { canOpenLesson, satAccess } from "@/lib/server/sat";
-import LessonPlayer from "@/components/sat/LessonPlayer";
+import LessonPlayer from "@/features/sat/LessonPlayer";
 
 export const dynamic = "force-dynamic";
 

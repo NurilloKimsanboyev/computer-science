@@ -1,7 +1,7 @@
 import { getStore } from "@/lib/server/store";
 import { getStaff, Staff } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
-import { cleanBlocks } from "@/lib/blocks";
+import { cleanBlocks } from "@/lib/content/lessons/blocks";
 import { cleanLessonMeta } from "@/lib/server/trackRules";
 import { invalidateTracks } from "@/lib/server/tracks";
 

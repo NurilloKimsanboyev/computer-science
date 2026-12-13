@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import LessonPage from "@/components/LessonPage";
-import PasswordTool from "@/components/PasswordTool";
-import { securityBySlug, securityLessons } from "@/lib/topics";
+import LessonPage from "@/features/learn/LessonPage";
+import PasswordTool from "@/features/security/PasswordTool";
+import { securityBySlug, securityLessons } from "@/lib/content/lessons/topics";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

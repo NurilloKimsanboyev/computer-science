@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSettings } from "@/lib/server/settings";
-import { fmtSum } from "@/lib/plans";
+import { fmtSum } from "@/lib/config/plans";
 
 export const metadata = {
   title: "Speaking imtihoni: Multilevel (CEFR) va IELTS",

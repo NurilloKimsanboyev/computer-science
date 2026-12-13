@@ -1,7 +1,7 @@
 import { getStore } from "@/lib/server/store";
 import { adminGuard, fail, ok, readJson, serverError } from "@/lib/server/http";
 import { validateConfig } from "@/lib/server/assignments";
-import { answerSlots } from "@/lib/assignmentRules";
+import { answerSlots } from "@/lib/dashboard/assignmentRules";
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

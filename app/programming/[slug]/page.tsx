@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import LessonPage from "@/components/LessonPage";
-import Playground from "@/components/code/Playground";
-import { progBySlug, progLessons } from "@/lib/programming";
+import LessonPage from "@/features/learn/LessonPage";
+import Playground from "@/features/code/Playground";
+import { progBySlug, progLessons } from "@/lib/content/lessons/programming";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

@@ -4,7 +4,7 @@
 //   1) o'zbekcha (uz) ovoz bo'lsa — o'sha;
 //   2) bo'lmasa turkcha (tr) ovoz: yangi lotin alifbosi (Ş Ç Ö Ğ) turkchaga juda yaqin o'qiladi,
 //      qolgan farqlar (x, q, j, raqamlar) quyida o'zbekcha talaffuzga moslanadi.
-import { toNew } from "@/lib/translit";
+import { toNew } from "@/lib/i18n/translit";
 import { uzSpeakable } from "./uzSpeech";
 export { numWords } from "./uzSpeech";
 

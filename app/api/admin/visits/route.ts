@@ -78,7 +78,7 @@ export async function GET(req: Request) {
         return {
           id,
           name: (s?.name as string) ?? "O'chirilgan hisob",
-          plan: s ? (s.pro_until && Date.parse(s.pro_until) > Date.now() ? "Maxsus" : s.paid_until && Date.parse(s.paid_until) > Date.now() ? "Obuna" : "Bepul") : "—",
+          plan: s ? (s.pro_until && Date.parse(s.pro_until) > Date.now() ? "Maxsus" : s.paid_until && Date.parse(s.paid_until) > Date.now() ? "Samarali" : "Boshlash") : "—",
           days: new Set(list.map((x) => x.day)).size,
           views: list.reduce((n, x) => n + (x.views ?? 0), 0),
           minutes: Math.round(list.reduce((n, x) => n + durSec(x), 0) / 60),

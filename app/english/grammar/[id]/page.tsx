@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { grammarById } from "@/lib/english/plan";
-import GrammarLesson from "@/components/english/GrammarLesson";
+import GrammarLesson from "@/features/english/GrammarLesson";
 
 export function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   return params.then(({ id }) => {

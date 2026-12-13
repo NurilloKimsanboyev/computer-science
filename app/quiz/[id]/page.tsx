@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Quiz from "@/components/Quiz";
-import { quizById, quizzes } from "@/lib/quiz";
+import Quiz from "@/features/learn/Quiz";
+import { quizById, quizzes } from "@/lib/content/lessons/quiz";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

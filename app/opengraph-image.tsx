@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BRAND } from "@/lib/brand";
+import { BRAND } from "@/lib/utils/brand";
 
 export const alt = `${BRAND.name} — o'zbek tilidagi amaliy IT maktabi`;
 export const size = { width: 1200, height: 630 };

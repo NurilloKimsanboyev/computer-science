@@ -1,6 +1,6 @@
 import { getStore } from "@/lib/server/store";
 import { fail, ok, ownerGuard, readJson, serverError } from "@/lib/server/http";
-import { cleanBlocks } from "@/lib/blocks";
+import { cleanBlocks } from "@/lib/content/lessons/blocks";
 import { seedPacks, SEED_AUTHOR } from "@/lib/seed";
 import { invalidateTracks } from "@/lib/server/tracks";
 

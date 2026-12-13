@@ -2,7 +2,7 @@ import { getStore } from "@/lib/server/store";
 import { groupIdsOf } from "@/lib/server/membership";
 import { getStudent } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
-import { answerSlots, MAX_ANSWER_CHARS, MAX_EDITS, MAX_TOTAL_CHARS } from "@/lib/assignmentRules";
+import { answerSlots, MAX_ANSWER_CHARS, MAX_EDITS, MAX_TOTAL_CHARS } from "@/lib/dashboard/assignmentRules";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

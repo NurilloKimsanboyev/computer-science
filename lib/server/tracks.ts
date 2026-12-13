@@ -1,9 +1,9 @@
 import { getStore, Row } from "./store";
-import { lessonSections } from "@/lib/lessons";
-import { pathPos } from "@/lib/learnPath";
-import { nav } from "@/lib/nav";
-import { dynKey } from "@/lib/trackKeys";
-import type { Block } from "@/lib/blocks";
+import { lessonSections } from "@/lib/content/lessons/lessons";
+import { pathPos } from "@/lib/content/catalog/learnPath";
+import { nav } from "@/lib/content/catalog/nav";
+import { dynKey } from "@/lib/content/catalog/trackKeys";
+import type { Block } from "@/lib/content/lessons/blocks";
 
 /** Kodda yozilgan (interaktiv) bo'limlar katalogda qaysi toifada turadi */
 const BUILTIN_CAT: Record<string, string> = {

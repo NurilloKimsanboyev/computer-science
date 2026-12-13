@@ -5,11 +5,11 @@ import { getSettings } from "@/lib/server/settings";
 import { canSee, visibleKeys } from "@/lib/server/gate";
 import { askClaude, cleanMessages, LAB_PROMPT, lessonContext, REVIEW_PROMPT, SYSTEM_PROMPT, tashkentDay } from "@/lib/server/ai";
 import { addGlobal, aiDown, estTokens, globalUsage, isAccountError, markDown, tierFor } from "@/lib/server/aiBudget";
-import { CTX, TIER_LABEL, type Tier, type TierId } from "@/lib/aiTiers";
-import { lockKeyFor } from "@/lib/unlockCatalog";
+import { CTX, TIER_LABEL, type Tier, type TierId } from "@/lib/config/aiTiers";
+import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
 
 /* =====================================================================
-   AI ustoz. Har bir o'quvchiga rejimiga qarab (Bepul / Obuna / Maxsus)
+   AI ustoz. Har bir o'quvchiga rejimiga qarab (Boshlash / Samarali / Maxsus)
    kunlik savollar soni va token byudjeti; butun sayt bo'yicha kunlik
    token chegarasi; katta so'rovlar qisqartiriladi; javob uzunligi cheklanadi.
    ===================================================================== */
@@ -29,7 +29,7 @@ async function who(): Promise<Who | string> {
 }
 
 const upgradeHint = (tier: TierId, t: Record<TierId, Tier>) =>
-  tier === "free" ? ` Obuna bo'lsangiz kuniga ${t.sub.msgs} ta savol berishingiz mumkin.` : tier === "sub" ? ` Maxsus kurs o'quvchilariga kuniga ${t.pro.msgs} ta savol.` : "";
+  tier === "free" ? ` Samarali rejada kuniga ${t.sub.msgs} ta savol berishingiz mumkin.` : tier === "sub" ? ` Maxsus rejada kuniga ${t.pro.msgs} ta savol.` : "";
 
 /**
  * Bitta o'quvchining so'rovlari ketma-ket bajariladi: bir vaqtda ikkita savol yuborilsa,

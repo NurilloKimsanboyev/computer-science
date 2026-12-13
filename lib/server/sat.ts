@@ -1,7 +1,7 @@
 // SAT®ga tayyorlov kursi: kirish huquqi va progressni saqlash
 import { getStore } from "./store";
 import { getStaff, getStudent } from "./auth";
-import { isPaid } from "@/lib/plans";
+import { isPaid } from "@/lib/config/plans";
 import { allLessons, isFreeLesson } from "@/lib/sat/plan";
 import { cleanSat, mergeSat } from "@/lib/sat/progress";
 import { emptySat, type SatProgress } from "@/lib/sat/types";

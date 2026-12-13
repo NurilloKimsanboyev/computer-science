@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Keyboard from "@/components/typing/Keyboard";
-import Summary from "@/components/typing/Summary";
-import { ranks, typingLessons } from "@/lib/typing";
+import Keyboard from "@/features/typing/Keyboard";
+import Summary from "@/features/typing/Summary";
+import { ranks, typingLessons } from "@/lib/content/lessons/typing";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

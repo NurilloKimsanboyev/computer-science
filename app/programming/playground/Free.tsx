@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import Playground from "@/components/code/Playground";
-import type { CodeMode } from "@/lib/programming";
+import Playground from "@/features/code/Playground";
+import type { CodeMode } from "@/lib/content/lessons/programming";
 
 const START: Record<CodeMode, string> = {
   js: `// Bu yerda istalgan JavaScript kodini yozing

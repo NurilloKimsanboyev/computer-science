@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BuilderClient from "@/components/sim/BuilderClient";
+import BuilderClient from "@/features/builder/BuilderClient";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

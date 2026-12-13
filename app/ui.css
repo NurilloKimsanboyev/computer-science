@@ -1,0 +1,72 @@
+/*
+ * shadcn/ui + Tailwind CSS v4.
+ * All Tailwind classes use the `tw:` prefix (e.g. `tw:flex`) so they never clash with the
+ * legacy class names in globals.css (.grid, .card, .row ...).
+ * Preflight (Tailwind's CSS reset) is intentionally NOT imported, so the existing
+ * hand-written styles in globals.css keep working. Only the theme tokens and the
+ * utility classes are loaded. shadcn colour tokens are mapped onto the site's own
+ * variables, so light/dark ([data-theme]) switch automatically.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+@import "tw-animate-css";
+
+@source "../components";
+@source "../features";
+@source "../app";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--panel);
+  --card-foreground: var(--text);
+  --popover: var(--panel);
+  --popover-foreground: var(--text);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--panel2);
+  --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted);
+  --accent: var(--panel2);
+  --accent-foreground: var(--text);
+  --destructive: #dc2626;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--brand);
+  --radius: 14px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), Inter, "Segoe UI", system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-soft: var(--brand-soft);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Without preflight, shadcn's default border colour must be set explicitly. */
+@layer base {
+  [data-slot] { border-color: var(--border); border-style: solid; border-width: 0; }
+}

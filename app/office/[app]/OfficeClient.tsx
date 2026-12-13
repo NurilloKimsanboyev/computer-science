@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import OfficeDemo, { OfficeExplorer } from "@/components/office/OfficeDemo";
-import Stepper, { Step } from "@/components/Stepper";
-import ShortcutList from "@/components/ShortcutList";
-import FormulaDemo from "@/components/FormulaDemo";
-import type { OfficeApp } from "@/lib/office";
-import type { Sc } from "@/lib/shortcuts";
+import OfficeDemo, { OfficeExplorer } from "@/features/office/OfficeDemo";
+import Stepper, { Step } from "@/components/shared/Stepper";
+import ShortcutList from "@/features/shortcuts/ShortcutList";
+import FormulaDemo from "@/components/shared/FormulaDemo";
+import type { OfficeApp } from "@/lib/content/lessons/office";
+import type { Sc } from "@/lib/content/lessons/shortcuts";
 
 export default function OfficeClient({ app, shortcuts }: { app: OfficeApp; shortcuts: Sc[] }) {
   const [g, setG] = useState(0);

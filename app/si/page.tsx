@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getStaff, getStudent } from "@/lib/server/auth";
-import CourseMap from "@/components/si/CourseMap";
+import CourseMap from "@/features/si/CourseMap";
 
 export const metadata: Metadata = {
   title: "Sun'iy intellekt 0 dan — maktab o'quvchilari uchun kurs",

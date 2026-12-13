@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import LessonRunner from "@/components/typing/LessonRunner";
-import { lessonById, typingLessons } from "@/lib/typing";
+import LessonRunner from "@/features/typing/LessonRunner";
+import { lessonById, typingLessons } from "@/lib/content/lessons/typing";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

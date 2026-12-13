@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import type { Term } from "@/lib/glossary";
-import { matches } from "@/lib/translit";
+import type { Term } from "@/lib/content/lessons/glossary";
+import { matches } from "@/lib/i18n/translit";
+import { SelectField } from "@/components/ui/select-field";
 
 export default function GlossaryView({ items, groups }: { items: Term[]; groups: string[] }) {
   const [q, setQ] = useState("");
@@ -24,10 +25,10 @@ export default function GlossaryView({ items, groups }: { items: Term[]; groups:
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish: jild, folder, папка…" aria-label="Atamalarni qidirish" />
         </label>
-        <select value={g} onChange={(e) => setG(e.target.value)} data-translit>
+        <SelectField value={g} onChange={(e) => setG(e.target.value)} data-translit>
           <option value="">Barcha bo&apos;limlar</option>
           {groups.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
+        </SelectField>
       </div>
       <p className="small">{list.length} ta atama</p>
       <div style={{ overflowX: "auto" }}>

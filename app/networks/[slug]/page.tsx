@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import LessonPage from "@/components/LessonPage";
-import { networkLessons, networkBySlug } from "@/lib/topics2";
+import LessonPage from "@/features/learn/LessonPage";
+import { networkLessons, networkBySlug } from "@/lib/content/lessons/topics2";
 import { gate } from "@/lib/server/gate";
-import { netExtraSlugs } from "@/lib/topics3";
+import { netExtraSlugs } from "@/lib/content/lessons/topics3";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi
 export const dynamic = "force-dynamic";

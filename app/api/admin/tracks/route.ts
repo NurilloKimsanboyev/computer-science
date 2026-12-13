@@ -3,7 +3,7 @@ import { getStaff } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { ensureBuiltinTracks, invalidateTracks } from "@/lib/server/tracks";
 import { cleanTrack } from "@/lib/server/trackRules";
-import { lessonSections } from "@/lib/lessons";
+import { lessonSections } from "@/lib/content/lessons/lessons";
 
 /** Barcha yo'nalishlar (qoralamalar ham) va ularning darslari (bloklarsiz) */
 export async function GET() {

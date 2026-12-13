@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { biosKeys, installBySlug, installGuides } from "@/lib/install";
+import { biosKeys, installBySlug, installGuides } from "@/lib/content/lessons/install";
 import InstallClient from "./InstallClient";
-import Kbd from "@/components/Kbd";
-import QuizCta from "@/components/QuizCta";
+import Kbd from "@/components/shared/Kbd";
+import QuizCta from "@/features/learn/QuizCta";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

@@ -3,7 +3,7 @@ import { groupIdsOf } from "@/lib/server/membership";
 import { getStudent } from "@/lib/server/auth";
 import { fail, ok, serverError } from "@/lib/server/http";
 import { publicAssignment } from "@/lib/server/assignments";
-import { MAX_EDITS } from "@/lib/assignmentRules";
+import { MAX_EDITS } from "@/lib/dashboard/assignmentRules";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

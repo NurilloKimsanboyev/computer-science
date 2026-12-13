@@ -9,7 +9,7 @@
 import crypto from "node:crypto";
 import { getStore } from "./store";
 import { tgApi, tgBot, tgToken, siteOrigin } from "./telegram";
-import { fmtSum } from "@/lib/plans";
+import { fmtSum } from "@/lib/config/plans";
 
 type NotifyCfg = { admin_chat?: string; admin_name?: string; acct_chat?: string; acct_name?: string };
 const ROW = "notify";

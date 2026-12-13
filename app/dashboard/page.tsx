@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Dashboard from "@/components/dashboard/Dashboard";
+import Dashboard from "@/features/dashboard/Dashboard";
 
 export const metadata: Metadata = { title: "Ustoz paneli", robots: { index: false, follow: false } };
 

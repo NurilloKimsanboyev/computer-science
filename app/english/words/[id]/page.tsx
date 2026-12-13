@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { vunitById } from "@/lib/english/vocab";
-import WordsLesson from "@/components/english/WordsLesson";
+import WordsLesson from "@/features/english/WordsLesson";
 
 export function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   return params.then(({ id }) => {

@@ -1,5 +1,5 @@
 import sitemap from "@/app/sitemap";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL } from "@/lib/utils/seo";
 import { fail, ok, ownerGuard, serverError } from "@/lib/server/http";
 
 /** IndexNow kaliti: public/<kalit>.txt fayli bilan bir xil bo'lishi kerak */

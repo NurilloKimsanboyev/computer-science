@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getStore } from "./store";
 import { getStaff, getStudent, StudentRow } from "./auth";
-import { lockKeyFor, unlockSections } from "@/lib/unlockCatalog";
-import { isPaid } from "@/lib/plans";
+import { lockKeyFor, unlockSections } from "@/lib/content/catalog/unlockCatalog";
+import { isPaid } from "@/lib/config/plans";
 import { accessIndex, catalog, type PaidTrack } from "./tracks";
 
 /** Mehmonga har bir kursdan nechta dars ochiq (Vercel'da GUEST_PREVIEW_LESSONS bilan o'zgartirish mumkin) */

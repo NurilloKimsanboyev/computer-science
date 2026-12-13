@@ -1,8 +1,8 @@
-import { emptyProgress, Progress } from "../progressMerge";
-import { lessonHrefs } from "../lessons";
-import { quizzes } from "../quiz";
-import { typingLessons } from "../typing";
-import { isDynKey } from "../trackKeys";
+import { emptyProgress, Progress } from "@/lib/progress/progressMerge";
+import { lessonHrefs } from "@/lib/content/lessons/lessons";
+import { quizzes } from "@/lib/content/lessons/quiz";
+import { typingLessons } from "@/lib/content/lessons/typing";
+import { isDynKey } from "@/lib/content/catalog/trackKeys";
 
 /**
  * Brauzerdan kelgan progress faqat TAXMINIY faollik. Shunga qaramay server uni

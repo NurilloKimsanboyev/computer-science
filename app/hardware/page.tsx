@@ -1,11 +1,11 @@
 import Link from "next/link";
-import DataFlow from "@/components/DataFlow";
-import Stepper from "@/components/Stepper";
-import Reveal from "@/components/Reveal";
-import { bootSteps, hardware } from "@/lib/hardware";
-import InternalsExplorer from "@/components/photos/InternalsExplorer";
-import QuizCta from "@/components/QuizCta";
-import Overview3D from "@/components/hardware/Overview3D";
+import DataFlow from "@/components/shared/DataFlow";
+import Stepper from "@/components/shared/Stepper";
+import Reveal from "@/components/shared/Reveal";
+import { bootSteps, hardware } from "@/lib/content/hardware/hardware";
+import InternalsExplorer from "@/features/hardware/photos/InternalsExplorer";
+import QuizCta from "@/features/learn/QuizCta";
+import Overview3D from "@/features/hardware/Overview3D";
 
 export const metadata = { title: "Kompyuter qismlari: protsessor, RAM, SSD, videokarta — 3D", description: "Kompyuter qanday tuzilgan: protsessor, operativ xotira, SSD/HDD, videokarta va asosiy plata 3D modellarda, o'zbek tilida.", alternates: { canonical: "/hardware" } };
 

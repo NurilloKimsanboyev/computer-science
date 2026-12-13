@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { securityLessons } from "@/lib/topics";
-import QuizCta from "@/components/QuizCta";
+import { securityLessons } from "@/lib/content/lessons/topics";
+import QuizCta from "@/features/learn/QuizCta";
 
 export const metadata = { title: "Kiberxavfsizlik: parol, fishing, himoya", description: "Internetda xavfsiz bo'lish: kuchli parol, ikki bosqichli himoya, fishing va firibgarlikni tanish — oddiy tilda.", alternates: { canonical: "/security" } };
 

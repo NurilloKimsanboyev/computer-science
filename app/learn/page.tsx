@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useMe, type Me } from "@/lib/account";
-import { refreshUnlocks, useUnlocks, type Unlocks } from "@/lib/unlocks";
-import { lessonSections } from "@/lib/lessons";
-import { dayKey, type Progress } from "@/lib/progressMerge";
-import StudentDashboard from "@/components/learn/StudentDashboard";
+import { useMe, type Me } from "@/lib/progress/account";
+import { refreshUnlocks, useUnlocks, type Unlocks } from "@/lib/content/catalog/unlocks";
+import { lessonSections } from "@/lib/content/lessons/lessons";
+import { dayKey, type Progress } from "@/lib/progress/progressMerge";
+import StudentDashboard from "@/features/learn/StudentDashboard";
 
 /** Faqat lokal ishlab chiqish uchun: /learn?demo=1 — namunaviy ma'lumot bilan dashboard (serverda o'chiq) */
 function demoData(): { me: Me; u: Unlocks; p: Progress } {

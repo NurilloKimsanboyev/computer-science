@@ -1,4 +1,4 @@
-import EnglishHub from "@/components/english/EnglishHub";
+import EnglishHub from "@/features/english/EnglishHub";
 export const metadata = {
   title: "Ingliz tili 0 dan: grammatika va lug'at — o'zbek tilida",
   description: "Ingliz tili grammatikasi A1 dan boshlab va eng ko'p ishlatiladigan so'zlar: o'zbekcha tushuntirish, mashqlar, kunlik reja, takrorlash tizimi, testlar va AI bilan savol-javob.",

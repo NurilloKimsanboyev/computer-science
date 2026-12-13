@@ -1,20 +1,20 @@
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
-import { Logo } from "@/components/Logo";
-import StageCarousel, { type CarItem } from "@/components/home/StageCarousel";
-import HeroShowcase, { type Special } from "@/components/home/HeroShowcase";
-import { TgMark } from "@/components/TelegramCard";
+import { BRAND } from "@/lib/utils/brand";
+import { Logo } from "@/components/layout/Logo";
+import StageCarousel, { type CarItem } from "@/features/home/StageCarousel";
+import HeroShowcase, { type Special } from "@/features/home/HeroShowcase";
+import { TgMark } from "@/components/shared/TelegramCard";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
-import { trackText } from "@/lib/trackDesc";
+import { trackText } from "@/lib/content/catalog/trackDesc";
 import { goalCards, goalPaths } from "@/lib/server/goals";
-import LearnMap from "@/components/home/LearnMap";
-import DailyFact from "@/components/home/DailyFact";
-import WeeklyTeaser from "@/components/home/WeeklyTeaser";
-import { factIndexFor } from "@/lib/facts";
-import { GOALS } from "@/lib/goals";
-import GoalPicker from "@/components/home/GoalPicker";
-import Faq from "@/components/home/Faq";
-import Welcome from "@/components/home/Welcome";
+import LearnMap from "@/features/home/LearnMap";
+import DailyFact from "@/features/home/DailyFact";
+import WeeklyTeaser from "@/features/home/WeeklyTeaser";
+import { factIndexFor } from "@/lib/content/lessons/facts";
+import { GOALS } from "@/lib/content/catalog/goals";
+import GoalPicker from "@/features/home/GoalPicker";
+import Faq from "@/features/home/Faq";
+import Welcome from "@/features/home/Welcome";
 
 export const dynamic = "force-dynamic";
 

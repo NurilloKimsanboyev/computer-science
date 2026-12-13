@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { packages, type Hours } from "@/lib/packages";
-import { unlockSections } from "@/lib/unlockCatalog";
+import { packages, type Hours } from "@/lib/content/lessons/packages";
+import { unlockSections } from "@/lib/content/catalog/unlockCatalog";
 import CoursesView, { type CourseData } from "./CoursesView";
 
 export const metadata = {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import PromptLab from "@/components/ai/PromptLab";
+import PromptLab from "@/features/ai/PromptLab";
 import { gate } from "@/lib/server/gate";
 
 export const metadata = { title: "Prompt laboratoriyasi" };

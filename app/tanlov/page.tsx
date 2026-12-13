@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ContestView from "@/components/contest/ContestView";
+import ContestView from "@/features/contest/ContestView";
 
 export const metadata: Metadata = {
   title: "Haftalik tanlov — tez yozish va ingliz tili",

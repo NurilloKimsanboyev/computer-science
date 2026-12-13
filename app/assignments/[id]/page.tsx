@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, useMe } from "@/lib/account";
-import { fmtDate } from "@/lib/format";
+import { api, useMe } from "@/lib/progress/account";
+import { fmtDate } from "@/lib/utils/format";
 
 type Detail = {
   assignment: { id: string; title: string; description: string; due_at: string | null; config: { max: number; hard_deadline: boolean; questions: { q: string }[] } };

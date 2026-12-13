@@ -8,8 +8,8 @@ import { tashkentDay } from "../ai";
 import { gradeExam } from "./grade";
 import { deliverExam, speakingTgEnabled } from "./tg";
 import { deleteAudio } from "./files";
-import { TIER_LABEL, type TierId } from "@/lib/aiTiers";
-import { isPaid } from "@/lib/plans";
+import { TIER_LABEL, type TierId } from "@/lib/config/aiTiers";
+import { isPaid } from "@/lib/config/plans";
 import { PART_NAMES, type Exam, type ExamItem, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
 
 export class HttpError extends Error {

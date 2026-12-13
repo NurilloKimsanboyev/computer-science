@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { api, useMe } from "@/lib/account";
-import { fmtDate } from "@/lib/format";
+import { api, useMe } from "@/lib/progress/account";
+import { fmtDate } from "@/lib/utils/format";
 
 type Item = {
   id: string;

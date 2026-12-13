@@ -1,5 +1,5 @@
 import Link from "next/link";
-import GamesIndex from "@/components/typing/games/GamesIndex";
+import GamesIndex from "@/features/typing/games/GamesIndex";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

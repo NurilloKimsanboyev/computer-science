@@ -8,11 +8,11 @@ import { getSettings } from "./settings";
 import { pubOf } from "./tracks";
 import { STATIC_CHECKS } from "@/lib/checks";
 import type { CheckDef, CheckQ } from "@/lib/checks/types";
-import { lessonSections } from "@/lib/lessons";
-import { isDynKey } from "@/lib/trackKeys";
-import { masteryOf, sanitizeProgress, type Mastery } from "@/lib/progressMerge";
+import { lessonSections } from "@/lib/content/lessons/lessons";
+import { isDynKey } from "@/lib/content/catalog/trackKeys";
+import { masteryOf, sanitizeProgress, type Mastery } from "@/lib/progress/progressMerge";
 import { strictProgress } from "./progressRules";
-import { TOOL_PAGES } from "@/lib/mastery";
+import { TOOL_PAGES } from "@/lib/progress/mastery";
 
 export type Level = "easy" | "mid" | "hard";
 export const levelOf = (score: number): Level => (score >= 80 ? "hard" : score >= 50 ? "mid" : "easy");

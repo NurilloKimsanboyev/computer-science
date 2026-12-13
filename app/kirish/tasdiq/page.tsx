@@ -2,7 +2,7 @@
 // Botdagi «Saytga kirish» havolasi shu sahifani ochadi: kirish POST bilan yakunlanadi va foydalanuvchi joyiga qaytadi.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { api, homeOf, LOGIN_NEXT_KEY as NEXT_KEY, setMe, useMe } from "@/lib/account";
+import { api, homeOf, LOGIN_NEXT_KEY as NEXT_KEY, setMe, useMe } from "@/lib/progress/account";
 
 export default function Page() {
   const me = useMe();

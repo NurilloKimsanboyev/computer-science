@@ -1,10 +1,10 @@
-import { hardware } from "@/lib/hardware";
-import { internetLessons, securityLessons } from "@/lib/topics";
-import { filesLessons, networkLessons } from "@/lib/topics2";
-import { progLessons } from "@/lib/programming";
-import { aiLessons } from "@/lib/aiLessons";
-import { lockKeyFor, unlockSections } from "@/lib/unlockCatalog";
-import { BRAND } from "@/lib/brand";
+import { hardware } from "@/lib/content/hardware/hardware";
+import { internetLessons, securityLessons } from "@/lib/content/lessons/topics";
+import { filesLessons, networkLessons } from "@/lib/content/lessons/topics2";
+import { progLessons } from "@/lib/content/lessons/programming";
+import { aiLessons } from "@/lib/content/lessons/aiLessons";
+import { lockKeyFor, unlockSections } from "@/lib/content/catalog/unlockCatalog";
+import { BRAND } from "@/lib/utils/brand";
 
 export type ChatMsg = { role: "user" | "assistant"; content: string };
 

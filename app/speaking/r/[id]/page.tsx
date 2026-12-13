@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import ResultView from "@/components/speaking/ResultView";
+import ResultView from "@/features/speaking/ResultView";
 import { canSee, getExam, viewer } from "@/lib/server/speaking/exams";
 import { tgEnabled } from "@/lib/server/telegram";
 import { demoExam } from "@/lib/speaking/demo";

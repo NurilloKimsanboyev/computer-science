@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import LessonPage from "@/components/LessonPage";
-import RecoveryGuide from "@/components/RecoveryGuide";
-import { FsTable, RecoveryOdds, RootsTable } from "@/components/FilesExtras";
-import { filesLessons, filesBySlug } from "@/lib/topics2";
+import LessonPage from "@/features/learn/LessonPage";
+import RecoveryGuide from "@/features/recovery/RecoveryGuide";
+import { FsTable, RecoveryOdds, RootsTable } from "@/features/files/FilesExtras";
+import { filesLessons, filesBySlug } from "@/lib/content/lessons/topics2";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getStaff, getStudent } from "@/lib/server/auth";
 import { GUEST_PREVIEW } from "@/lib/server/gate";
 import { SI_LESSONS, lessonById } from "@/lib/si/course";
-import LessonPlayer from "@/components/si/LessonPlayer";
+import LessonPlayer from "@/features/si/LessonPlayer";
 
 type P = { params: Promise<{ lesson: string }> };
 

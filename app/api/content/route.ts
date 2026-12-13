@@ -3,8 +3,8 @@ import { getStudent } from "@/lib/server/auth";
 import { fail, ok, serverError } from "@/lib/server/http";
 import { canSee, visibleKeys } from "@/lib/server/gate";
 import { byOrder, publicContent } from "@/lib/server/contents";
-import { contentKeys } from "@/lib/contentTargets";
-import { lockKeyFor } from "@/lib/unlockCatalog";
+import { contentKeys } from "@/lib/content/catalog/contentTargets";
+import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
 
 /** Dars yoki bo'lim sahifasidagi qo'shimcha materiallar. Yopiq darsniki berilmaydi. */
 export async function GET(req: Request) {

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import WordRain from "@/components/typing/games/WordRain";
-import Race from "@/components/typing/games/Race";
-import Blitz from "@/components/typing/games/Blitz";
-import Arcade from "@/components/typing/games/Arcade";
-import Arena from "@/components/typing/games/arena/Arena";
+import WordRain from "@/features/typing/games/WordRain";
+import Race from "@/features/typing/games/Race";
+import Blitz from "@/features/typing/games/Blitz";
+import Arcade from "@/features/typing/games/Arcade";
+import Arena from "@/features/typing/games/arena/Arena";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

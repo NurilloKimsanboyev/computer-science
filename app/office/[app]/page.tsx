@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { officeApps, officeBySlug, slugToShortcutTab } from "@/lib/office";
-import { allShortcuts } from "@/lib/shortcuts";
+import { officeApps, officeBySlug, slugToShortcutTab } from "@/lib/content/lessons/office";
+import { allShortcuts } from "@/lib/content/lessons/shortcuts";
 import OfficeClient from "./OfficeClient";
-import QuizCta from "@/components/QuizCta";
+import QuizCta from "@/features/learn/QuizCta";
 import { gate } from "@/lib/server/gate";
 
 // Dars guruhga ochilganini har safar serverda tekshiradi

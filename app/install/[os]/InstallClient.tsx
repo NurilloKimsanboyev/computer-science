@@ -1,7 +1,7 @@
 "use client";
-import Stepper, { Step } from "@/components/Stepper";
-import OsSim from "@/components/install/OsSim";
-import type { IStep } from "@/lib/install";
+import Stepper, { Step } from "@/components/shared/Stepper";
+import OsSim from "@/features/install/OsSim";
+import type { IStep } from "@/lib/content/lessons/install";
 
 export default function InstallClient({ steps }: { steps: IStep[] }) {
   const mapped: Step[] = steps.map((s) => ({

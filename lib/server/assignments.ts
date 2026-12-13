@@ -1,5 +1,5 @@
 import { getStore, type Row } from "./store";
-export { isDone } from "../assignmentRules";
+export { isDone } from "@/lib/dashboard/assignmentRules";
 
 export type Q = { q: string; ref: string };
 

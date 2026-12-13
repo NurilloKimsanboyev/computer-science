@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BREAK_MIN, HARD_THRESHOLD, MODULE_SPEC, mockById } from "@/lib/sat/bank";
 import { satAccess } from "@/lib/server/sat";
-import ExamRunner from "@/components/sat/ExamRunner";
+import ExamRunner from "@/features/sat/ExamRunner";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "SAT sinov imtihoni — real format", robots: { index: false } };

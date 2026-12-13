@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { trackText } from "@/lib/trackDesc";
-import SectionCard from "@/components/SectionCard";
-import { iconFor } from "@/lib/trackIcons";
+import { trackText } from "@/lib/content/catalog/trackDesc";
+import SectionCard from "@/components/shared/SectionCard";
+import { iconFor } from "@/lib/content/catalog/trackIcons";
 import { useEffect, useMemo, useState } from "react";
-import { matches, norm } from "@/lib/translit";
-import { LEVELS } from "@/lib/trackKeys";
+import { matches, norm } from "@/lib/i18n/translit";
+import { LEVELS } from "@/lib/content/catalog/trackKeys";
+import { SelectField } from "@/components/ui/select-field";
 
 type L = { title: string; href: string; module: string };
 type T = { slug: string; kind: "builtin" | "custom"; title: string; emoji: string; summary: string; category: string; level: string; access: "open" | "paid"; price: number; href: string; author_name: string; lessons: L[] };
@@ -46,10 +47,10 @@ export default function CatalogView({ items, cats }: { items: T[]; cats: string[
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish: Python, Excel, xavfsizlik, маркетинг…" aria-label="Yo'nalishlarni qidirish" />
         </label>
-        <select value={level} onChange={(e) => setLevel(e.target.value)} data-translit>
+        <SelectField value={level} onChange={(e) => setLevel(e.target.value)} data-translit>
           <option value="">Har qanday daraja</option>
           {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
-        </select>
+        </SelectField>
       </div>
       <div className="cat-filter">
         <button className={`btn${cat === "" ? " pri" : ""}`} style={{ padding: "4px 12px" }} onClick={() => setCat("")}>Hammasi</button>

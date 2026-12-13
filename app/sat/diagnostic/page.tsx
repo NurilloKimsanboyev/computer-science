@@ -1,5 +1,5 @@
 import { DIAG } from "@/lib/sat/bank";
-import ExamRunner from "@/components/sat/ExamRunner";
+import ExamRunner from "@/features/sat/ExamRunner";
 
 export const metadata = {
   title: "SAT diagnostika testi — darajangizni aniqlang",

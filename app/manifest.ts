@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BRAND } from "@/lib/brand";
+import { BRAND } from "@/lib/utils/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

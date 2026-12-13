@@ -1,5 +1,5 @@
 import Link from "next/link";
-import QuizIndex from "@/components/QuizIndex";
+import QuizIndex from "@/features/learn/QuizIndex";
 
 export const metadata = { title: "Quiz va mashqlar — bilimingizni sinang", description: "Kompyuter, internet, xavfsizlik va dasturlash bo'yicha testlar va interaktiv mashqlar.", alternates: { canonical: "/quiz" } };
 

@@ -1,4 +1,4 @@
-import { CATEGORIES, LEVELS, slugify } from "@/lib/trackKeys";
+import { CATEGORIES, LEVELS, slugify } from "@/lib/content/catalog/trackKeys";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,59}$/;
 const RESERVED = new Set(["lab", "new", "admin", "api", "yonalish", "tanlash"]);

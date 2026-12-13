@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { filesLessons } from "@/lib/topics2";
-import QuizCta from "@/components/QuizCta";
+import { filesLessons } from "@/lib/content/lessons/topics2";
+import QuizCta from "@/features/learn/QuizCta";
 
 export const metadata = { title: "Fayllar va jildlar bilan ishlash", description: "Fayl, jild, kengaytma, nusxalash va tartiblash — kompyuterda ishlashning asosiy ko'nikmalari.", alternates: { canonical: "/files" } };
 

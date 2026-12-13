@@ -2,7 +2,7 @@
 // Telefonda ochilganda o'qishga qulay: bitta ustun, katta shrift, ochiq rang.
 import { CRITERIA } from "@/lib/speaking/rubric";
 import { MODE_NAMES, PART_NAMES, type AnswerAssessment, type CriterionKey, type Exam, type ExamItem } from "@/lib/speaking/types";
-import { toNew } from "@/lib/translit";
+import { toNew } from "@/lib/i18n/translit";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 // o'zbekcha matn yangi alifboda; qo'shtirnoq ichidagi inglizcha iqtiboslar o'zgarmaydi
