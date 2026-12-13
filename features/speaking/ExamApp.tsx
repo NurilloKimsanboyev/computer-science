@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { RotateCcw } from "lucide-react";
 import { api, fmt, store, when, withRetry } from "@/lib/speaking/client/util";
 import { isPermissionError, Mic, micError, micPermission } from "@/lib/speaking/client/audio";
 import MicGate from "./MicGate";
@@ -939,18 +940,26 @@ export default function ExamApp({ viewer, today, pastExams }: Props) {
               </tbody>
             </table>
           </div>
-          <div className="row">
+          <div className="times-foot">
+            <div className="times-sum">
+              <span className="ts-total">
+                Jami <b className="num">{TOTAL_MAX}</b> ball
+              </span>
+              <span className="ts-lv"><i>B1</i><span className="num">38–50</span></span>
+              <span className="ts-lv"><i>B2</i><span className="num">51–64</span></span>
+              <span className="ts-lv"><i>C1</i><span className="num">65–75</span></span>
+            </div>
             <button
+              type="button"
+              className="times-reset"
               onClick={() => {
                 setTimes(DEFAULT_TIMES);
                 store.set("mls_times", DEFAULT_TIMES);
               }}
             >
-              Standart vaqtlar
+              <RotateCcw size={15} strokeWidth={2.25} aria-hidden />
+              Standart vaqtlarni tiklash
             </button>
-            <span className="note">
-              Jami: <b className="num">{TOTAL_MAX}</b> ball · B1 — 38–50, B2 — 51–64, C1 — 65–75
-            </span>
           </div>
         </div>
         </details>
