@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { listExams, viewer } from "@/lib/server/speaking/exams";
 import { MODE_NAMES } from "@/lib/speaking/types";
 import { when } from "@/lib/speaking/client/util";
+import AdminTabs from "@/features/speaking/AdminTabs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Speaking — barcha natijalar", robots: { index: false } };
@@ -13,6 +14,7 @@ export default async function Page() {
   const rows = await listExams(v, 200);
   return (
     <div className="wrap">
+      <AdminTabs active="results" />
       <header className="top">
         <div className="brand">
           <h1>🎤 Speaking — barcha natijalar</h1>

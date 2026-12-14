@@ -13,17 +13,17 @@ import { asrSupported, inAppBrowser, probeAsr, Recognizer, type AsrResult } from
 import { buildSteps, DEFAULT_TIMES, INSTRUCTIONS, type Step, type Times } from "@/lib/speaking/client/steps";
 import { POINTS, TOTAL_MAX } from "@/lib/speaking/rubric";
 import { MODE_NAMES, PART_NAMES, type Bank, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
-import bankRaw from "@/lib/speaking/multilevel.json";
+import { DEFAULT_BANK } from "@/lib/speaking/bank";
 import PictureCard from "./Picture";
 import TelegramConnect from "./TelegramConnect";
 import { SelectField } from "@/components/ui/select-field";
-
-const bank = bankRaw as Bank;
 
 interface Props {
   viewer: { name: string; admin: boolean };
   today: { used: number; limit: number; tierLabel: string };
   pastExams: ExamSummary[];
+  /** Savollar banki (admin tahrirlagan bo'lsa — bazadan) */
+  bank?: Bank;
 }
 
 /** Bitta javobni serverga yuklash (UniBilim: Supabase Storage yoki lokal .data) */
@@ -107,7 +107,7 @@ function StepContent({ step }: { step: Step }) {
   );
 }
 
-export default function ExamApp({ viewer, today, pastExams }: Props) {
+export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<"setup" | "exam" | "paused" | "saving">("setup");
   const [paused, setPaused] = useState<{ reason: string; done: number; total: number; err?: string } | null>(null);
