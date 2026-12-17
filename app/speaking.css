@@ -438,3 +438,29 @@ body.in-exam .wrap>header{display:none}
 .mls .bk-sure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:color-mix(in srgb,var(--rec) 7%,transparent);border:1px solid color-mix(in srgb,var(--rec) 35%,transparent);font-size:13px}
 .mls .bk-sure>span{color:var(--rec);font-weight:600}
 .mls .bk-sure button{padding:8px 12px;font-size:13px}
+
+/* ===== Telefon (va Telegram Mini App): ixcham sozlash ekrani, doim ko'rinadigan «Boshlash» tugmasi ===== */
+.mls #exam { overscroll-behavior: contain; -webkit-touch-callout: none; }
+@media (max-width:640px){
+  .mls .wrap{gap:14px;padding-block:4px 24px}
+  .mls .brand h1{font-size:20px}
+  .mls .sp-sub,.mls .sp-long{display:none}                       /* uzun matnlar telefonda keraksiz: asosiy sahifada bor */
+  .mls input[type=text],.mls select,.mls td input{font-size:16px} /* iOS yaqinlashtirib yubormasin */
+  .mls button,.mls .btn{min-height:44px}
+  .mls .check{gap:10px;align-items:flex-start}
+  .mls .check input{width:20px;height:20px;flex:none;margin-top:1px}
+  .mls .prep-tips{font-size:13px;gap:4px}
+  .mls .prep-tips li{padding:6px 10px}
+  .mls .sp-form{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .mls .sp-form>*{min-width:0}
+  .mls .sp-form .label{margin-top:4px}
+  .mls .sp-form input[type=text]{width:100%}
+  /* Tugmalar kartaning pastida yopishib turadi: uzun sahifada ham «Imtihonni boshlash» doim qo'l ostida */
+  .mls .sp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;position:sticky;bottom:var(--mini-nav-h,0px);z-index:5;margin:0 -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+  html.tg-app .mls .sp-actions{padding-bottom:10px}
+  .mls .sp-actions #start{grid-column:1/-1;order:-1;min-height:50px;font-size:16px;justify-content:center}
+  .mls .sp-actions button{justify-content:center;padding-inline:8px;font-size:13px}
+  .mls .card{overflow-wrap:anywhere}
+  .mls table{font-size:13px}
+  .mls .tablewrap{margin-inline:-4px}
+}

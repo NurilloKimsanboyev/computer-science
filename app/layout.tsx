@@ -3,9 +3,11 @@ import { ReactNode } from "react";
 import { headers } from "next/headers";
 import "./ui.css";
 import "./globals.css";
+import "./mobile.css";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import Shell from "@/components/layout/Shell";
 import DevGuard from "@/components/layout/DevGuard";
+import TelegramMiniApp from "@/components/layout/TelegramMiniApp";
 import VisitTracker from "@/components/layout/VisitTracker";
 import { BRAND } from "@/lib/utils/brand";
 import { KEYWORDS, SITE_URL } from "@/lib/utils/seo";
@@ -78,8 +80,10 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", 
 // Logotip yozuvi: dumaloq uchli geometrik shrift — U belgisiga mos
 const brandFont = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["800"], variable: "--font-brand", display: "swap" });
 
-// Standart — kun (yorug') rejimi; foydalanuvchi tanlovi localStorage'da saqlanadi
-const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t='light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
+// Standart — kun (yorug') rejimi; foydalanuvchi tanlovi localStorage'da saqlanadi.
+// Telegram Mini App ichida (URL hash'ida tgWebApp... bor) <html class="tg-app"> qo'yiladi, mavzu Telegram'dan olinadi
+// va Telegram SDK yuklanadi (nonce'li skript yaratgan skript 'strict-dynamic' bilan ruxsat etiladi).
+const themeScript = `try{var d=document.documentElement,t=localStorage.getItem('theme'),h=location.hash,ss=sessionStorage;if(/[#&]tgWebApp(Data|Platform|Version)=/.test(h)||ss.getItem('kn-tg')==='1'){ss.setItem('kn-tg','1');d.classList.add('tg-app');if(!t){var m=/tgWebAppThemeParams=([^&]+)/.exec(h);if(m){try{var n=parseInt((JSON.parse(decodeURIComponent(m[1])).bg_color||'#ffffff').slice(1),16);t=(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)<128?'dark':'light';ss.setItem('kn-tg-theme',t)}catch(e){}}if(!t)t=ss.getItem('kn-tg-theme')}var sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(sc)}if(!t){t='light'}d.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // middleware har so'rovga yangi nonce beradi (qat'iy CSP)
@@ -100,6 +104,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Shell>{children}</Shell>
         <VisitTracker />
         <DevGuard />
+        <TelegramMiniApp />
       </body>
     </html>
   );

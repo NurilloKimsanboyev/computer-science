@@ -1,0 +1,42 @@
+/* ============ Telefon va Telegram Mini App uchun umumiy tuzatishlar ============
+   globals.css'dan keyin yuklanadi. Hech narsani buzmaydi: faqat telefon qulayligi va Mini App rejimi (html.tg-app). */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, summary, label, [role="button"] { -webkit-tap-highlight-color: transparent; }
+a, button, summary, label, input, select, textarea, [role="button"] { touch-action: manipulation; } /* ikki marta bosishda yaqinlashtirish kechikishi yo'q */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+@media (max-width: 640px) {
+  /* iOS: shrifti 16px dan kichik maydonga bosilsa sahifa o'zi yaqinlashib ketadi */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px; }
+  .topbar .iconbtn, .ub-top .iconbtn { width: 44px; height: 44px; }
+  .btn { min-height: 44px; }
+  main { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+
+/* ===== Telegram Mini App ===== */
+html.tg-app { --mini-nav-h: calc(60px + env(safe-area-inset-bottom)); overscroll-behavior-y: none; }
+html.tg-app .skip-link, html.tg-app .tb-nav, html.tg-app .searchbtn .kbd, html.tg-app .acct-label { display: none !important; }
+html.tg-app a[href^="/typing"] { display: none !important; }   /* Typing telefon klaviaturasida ma'nosiz — Mini App'da yo'q */
+html.tg-app .ub-top { padding: 8px 12px; gap: 8px; }
+html.tg-app main { padding-bottom: calc(var(--mini-nav-h) + 24px); }
+html.tg-app .ai-fab { bottom: calc(var(--mini-nav-h) + 12px); right: 12px; }
+html.tg-app .crumbs { display: none; }                          /* Telegram'ning o'z «Orqaga» tugmasi bor */
+
+.mini-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+}
+.mini-nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 48px; padding: 4px; border-radius: 12px; color: var(--muted);
+  transition: background-color .15s, color .15s;
+}
+.mini-nav a span { font-size: 20px; line-height: 1; filter: grayscale(1); opacity: .75; }
+.mini-nav a b { font: 700 11px/1.1 var(--font-inter), system-ui, sans-serif; }
+.mini-nav a.on { color: var(--brand); background: var(--brand-soft); }
+.mini-nav a.on span { filter: none; opacity: 1; }
+body.in-exam .mini-nav { display: none; }                       /* imtihon vaqtida to'liq ekran */

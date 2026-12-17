@@ -203,3 +203,32 @@ export async function pumpUpdates(): Promise<void> {
   })();
   return gp.__tgBusy;
 }
+
+/**
+ * Telegram Mini App (WebApp) initData imzosini tekshiradi:
+ * HMAC-SHA256(key = HMAC("WebAppData", bot_token), data = "k=v" qatorlari, kalit bo'yicha tartiblangan).
+ * Muddati o'tgan (maxAgeSec dan eski) yoki imzosi noto'g'ri bo'lsa — null.
+ */
+export function verifyWebAppInitData(initData: string, maxAgeSec = 24 * 3600): { id: string; name: string } | null {
+  const token = tgToken();
+  if (!token || !initData || initData.length > 4096) return null;
+  const p = new URLSearchParams(initData);
+  const hash = p.get("hash");
+  if (!hash || !/^[a-f0-9]{64}$/.test(hash)) return null;
+  p.delete("hash");
+  const data = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, v]) => `${k}=${v}`).join("\n");
+  const secret = crypto.createHmac("sha256", "WebAppData").update(token).digest();
+  const calc = crypto.createHmac("sha256", secret).update(data).digest("hex");
+  const a = Buffer.from(calc), b = Buffer.from(hash);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const at = Number(p.get("auth_date"));
+  if (!at || Date.now() / 1000 - at > maxAgeSec) return null;
+  try {
+    const u = JSON.parse(p.get("user") ?? "") as TgUser;
+    if (!u?.id || u.is_bot) return null;
+    const name = [u.first_name, u.last_name].filter(Boolean).join(" ").trim() || u.username || "O'quvchi";
+    return { id: String(u.id), name: name.slice(0, 80) };
+  } catch {
+    return null;
+  }
+}

@@ -5,6 +5,7 @@ import { searchIndex, SearchItem } from "@/lib/content/catalog/nav";
 import { matches, norm } from "@/lib/i18n/translit";
 import { GLOSSARY } from "@/lib/content/lessons/glossary";
 import { inScope, isLocked, useUnlocks } from "@/lib/content/catalog/unlocks";
+import { isMiniApp } from "@/lib/telegram/miniapp";
 
 /* Qidiruv oynasi (Ctrl + K yoki "/"): bo'limlar bo'yicha guruhlangan natijalar,
    so'nggi ko'rilganlar, tezkor havolalar va AKT atamalari. */
@@ -102,8 +103,9 @@ export default function CommandPalette({ onClose, extra }: { onClose: () => void
   const pool = useMemo(() => {
     const seen = new Set<string>();
     const all: SearchItem[] = [];
+    const mini = isMiniApp(); // Mini App'da Typing yo'q
     for (const it of [...extra, ...searchIndex.filter((s) => inScope(u, s.href.split("?")[0])), ...QUICK]) {
-      if (seen.has(it.href)) continue;
+      if (seen.has(it.href) || (mini && it.href.startsWith("/typing"))) continue;
       seen.add(it.href);
       all.push(it);
     }
@@ -115,7 +117,7 @@ export default function CommandPalette({ onClose, extra }: { onClose: () => void
     if (!t) {
       const byHref = new Map(pool.map((p) => [p.href, p]));
       const r = rec.map((h) => byHref.get(h)).filter((x): x is SearchItem => !!x).slice(0, 5).map((x) => ({ ...x, group: "So'nggi ko'rilganlar" }));
-      return [...r, ...QUICK.filter((x) => !r.some((y) => y.href === x.href)).map((x) => ({ ...x, group: "Tezkor o'tish" }))];
+      return [...r, ...QUICK.filter((x) => !r.some((y) => y.href === x.href) && !(isMiniApp() && x.href.startsWith("/typing"))).map((x) => ({ ...x, group: "Tezkor o'tish" }))];
     }
     const nq = norm(t);
     const score = (s: SearchItem) => {

@@ -16,6 +16,7 @@ import { MODE_NAMES, PART_NAMES, type Bank, type ExamSummary, type Mode, type Pa
 import { DEFAULT_BANK } from "@/lib/speaking/bank";
 import PictureCard from "./Picture";
 import TelegramConnect from "./TelegramConnect";
+import { getTg, openExternal } from "@/lib/telegram/miniapp";
 import { SelectField } from "@/components/ui/select-field";
 
 interface Props {
@@ -756,7 +757,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       <header className="top">
         <div className="brand">
           <h1>Multilevel Speaking imtihoni</h1>
-          <span>CEFR Multilevel (O‘zbekiston) · rasmiy formatdagi sinov imtihoni · AI baholash va namunaviy javoblar</span>
+          <span className="sp-sub">CEFR Multilevel (O‘zbekiston) · rasmiy formatdagi sinov imtihoni · AI baholash va namunaviy javoblar</span>
         </div>
         <div className="row">
           <span className="chip">{viewer.name}{viewer.admin ? " · ustoz" : ` · ${today.tierLabel}`}</span>
@@ -776,7 +777,11 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
               Imtihon ovozingizni yozadi, lekin AI baholashi uchun nutq matnga o‘girilishi kerak — bu faqat <b>Google Chrome</b>, <b>Microsoft Edge</b> yoki <b>Safari</b>’da ishlaydi.
               {inApp ? " Ilova ichidagi brauzer buni qo‘llab-quvvatlamaydi." : ""}
             </p>
-            {inApp?.android ? (
+            {inApp?.app === "Telegram" && getTg()?.openLink ? (
+              <button className="btn primary" onClick={() => openExternal(window.location.origin + window.location.pathname)}>
+                Brauzerda ochish →
+              </button>
+            ) : inApp?.android ? (
               <a
                 className="btn primary"
                 href={`intent://${typeof window !== "undefined" ? window.location.host + window.location.pathname : "unibilim.uz/speaking/multilevel"}#Intent;scheme=https;package=com.android.chrome;end`}
@@ -827,7 +832,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
         <div className="card stack">
           <div>
             <h2>Imtihonga tayyorgarlik</h2>
-            <p className="muted">
+            <p className="muted sp-long">
               Sozlamalarni tekshirib, “Imtihonni boshlash”ni bosing. Test to‘xtovsiz davom etadi: savollar o‘z vaqti bilan almashadi, orqaga qaytib bo‘lmaydi.
               Tugagach AI har bir javobni baholaydi: ball, daraja, xatolar va yuqori ball oladigan namunaviy javob. Natija Telegram’ga ham yuboriladi.
             </p>
@@ -840,7 +845,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
             <li>💾 Har bir javob darhol saqlanadi: aloqa uzilsa yoki telefon o‘chsa, qaytib kelib davom ettirasiz.</li>
             {touch && <li>🎧 Quloqchin bilan gapirsangiz, nutq aniqroq taniladi.</li>}
           </ul>
-          <div className="row">
+          <div className="row sp-form">
             <label htmlFor="cand" className="label">
               Ism
             </label>
@@ -859,7 +864,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
           <label className="check">
             <input type="checkbox" id="tts" checked={tts} onChange={(e) => setTts(e.target.checked)} /> Ko‘rsatma va savollarni ovozli o‘qish (imtihondagidek)
           </label>
-          <div className="row">
+          <div className="row sp-actions">
             <button id="mictest" onClick={() => void micTest()}>
               Mikrofonni tekshirish
             </button>

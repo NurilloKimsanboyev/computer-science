@@ -1,4 +1,5 @@
 "use client";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import ArenaPreview, { type PreviewId } from "@/features/typing/games/arena/Preview";
@@ -93,7 +94,8 @@ const len = (w: Widget) =>
 
 /** Hero o'ng tomoni: 4 daraja navbat bilan almashadi, matnlar «yozilayotgandek» chiqadi */
 export default function HeroShowcase({ special }: { special: Special }) {
-  const list = scenes(special);
+  const mini = useMiniApp(); // Mini App'da Typing o'yinlari slaydi yo'q
+  const list = scenes(special).filter((sc) => !(mini && sc.key === "games"));
   const router = useRouter();
   const [i, setI] = useState(0);
   const [k, setK] = useState(0); // yozilgan belgilar soni (vaqt o'lchovi)

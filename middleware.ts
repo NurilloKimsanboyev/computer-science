@@ -24,7 +24,8 @@ function csp(nonce: string): string {
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // faqat Telegram Web (Mini App iframe) ichida ochilishi mumkin; boshqa saytlar ichida — yo'q (clickjacking himoyasi)
+    "frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org",
     ...(PROD ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }

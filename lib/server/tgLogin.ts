@@ -37,7 +37,6 @@ export async function completeLogin(row: Row): Promise<LoginResult> {
   await store.update("tg_logins", { token: row.token }, { status: "used", tg_name: null, tg_username: null });
 
   const tgId = String(row.tg_id);
-  const now = new Date().toISOString();
 
   if (row.kind === "staff") {
     const teacher = await store.get("teachers", { tg_id: tgId });
@@ -47,6 +46,13 @@ export async function completeLogin(row: Row): Promise<LoginResult> {
     return { ok: true, staff: { role: "teacher", name: String(teacher.name) } };
   }
 
+  return loginStudentByTelegram(tgId, String(row.tg_name || "O'quvchi"));
+}
+
+/** Telegram ID bo'yicha talabani topadi (yoki ochadi) va sessiya boshlaydi — bot havolasi ham, Mini App ham shuni ishlatadi */
+export async function loginStudentByTelegram(tgId: string, tgName: string): Promise<LoginResult> {
+  const store = getStore();
+  const now = new Date().toISOString();
   let s = await store.get("students", { tg_id: tgId });
   if (!s) {
     const cur = await getStudent();
@@ -54,7 +60,7 @@ export async function completeLogin(row: Row): Promise<LoginResult> {
       [s] = await store.update("students", { id: cur.id }, { tg_id: tgId, tg_username: null, last_seen: now });
     } else {
       s = await store.insert("students", {
-        name: String(row.tg_name || "O'quvchi").slice(0, 60), // faqat ism-familiya; telefon saqlanmaydi
+        name: tgName.slice(0, 60), // faqat ism-familiya; telefon saqlanmaydi
         phone: null,
         pin_hash: null,
         tg_id: tgId,
