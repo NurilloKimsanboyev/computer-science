@@ -10,3 +10,7 @@ next-env.d.ts
 .env*.local
 .env
 _to_delete
+
+# worker
+worker/.venv
+__pycache__

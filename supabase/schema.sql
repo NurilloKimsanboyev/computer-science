@@ -473,3 +473,31 @@ update teachers set phone = null, pass_hash = null, sv = sv + 1;
 -- 4) Kirish so'rovi kim uchun: o'quvchi yoki o'qituvchi; eski so'rovlar tozalanadi
 alter table tg_logins add column if not exists kind text not null default 'student';
 delete from tg_logins where created_at < now() - interval '1 day';
+
+-- ============ v21: Fayl studiyasi — hujjat buyurtmalari ============
+create table if not exists doc_jobs (
+  id          uuid primary key default gen_random_uuid(),
+  student_id  uuid not null references students(id) on delete cascade,
+  status      text not null default 'draft',
+  tier        text not null default 'free',
+  mode        text not null,
+  lang        text not null default 'uz',
+  request     text not null default '',
+  files       jsonb not null default '[]'::jsonb,
+  plan        jsonb,
+  feedback    text not null default '',
+  revisions   int not null default 0,
+  result      jsonb,
+  error       text not null default '',
+  progress    text not null default '',
+  claim       text not null default '',
+  attempts    int not null default 0,
+  in_tok      int not null default 0,
+  out_tok     int not null default 0,
+  purged      boolean not null default false,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists doc_jobs_status on doc_jobs(status, updated_at);
+create index if not exists doc_jobs_student on doc_jobs(student_id, created_at);
+alter table doc_jobs enable row level security;
