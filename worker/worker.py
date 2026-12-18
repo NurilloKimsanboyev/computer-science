@@ -69,12 +69,24 @@ def run(job):
         report(job, "plan", plan=writer.make_plan(job, blocks))
         return
     writer.check_size(job, blocks)
-    sections = writer.write_sections(job, blocks, lambda text: report(job, "progress", progress=text))
-    report(job, "progress", progress="Word va PDF yig'ilmoqda")
+    say = lambda text: report(job, "progress", progress=text)  # noqa: E731
+    sections = writer.write_sections(job, blocks, say)
+    say("Word va PDF yig'ilmoqda")
+    limit = writer.target_pages(job)
     with tempfile.TemporaryDirectory() as tmp:
         docx, pdf, pages, notes = builder.build(Path(tmp), job["plan"], sections, job["lang"])
-        if pages > job["max_pages"]:
-            notes.append(f"Hujjat {pages} sahifa chiqdi (tarif chegarasi {job['max_pages']}).")
+        shrink = 1.0
+        # Hujjat so'ralgan sahifadan oshsa, bo'limlar qisqartirilib qayta yoziladi (faqat AI yozgan rejimda; ikki martagacha)
+        for _ in range(2):
+            if not (pdf and job["mode"] == "write" and pages > limit):
+                break
+            shrink *= max(0.4, limit / pages * 0.92)
+            say(f"Hujjat {pages} sahifa chiqdi, {limit} sahifaga qisqartirilmoqda")
+            sections = writer.write_sections(job, blocks, say, shrink=shrink)
+            say("Word va PDF qayta yig'ilmoqda")
+            docx, pdf, pages, notes = builder.build(Path(tmp), job["plan"], sections, job["lang"])
+        if pages > limit:
+            notes.append(f"Hujjat {pages} sahifa chiqdi (so'ralgan/tarif chegarasi {limit}).")
         if job["plan"].get("note"):
             notes.append(job["plan"]["note"])
         if any(f["name"].lower().endswith(("docx", "pdf")) for f in job["files"]):

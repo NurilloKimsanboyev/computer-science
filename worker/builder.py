@@ -12,11 +12,19 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TA
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
+from PIL import Image
 from pypdf import PdfReader
 
 import config
 
+try:
+    import figures
+except ImportError:  # matplotlib o'rnatilmagan: chizmalarsiz davom etamiz
+    figures = None
+
 TOC_TITLE = {"uz": "MUNDARIJA", "ru": "СОДЕРЖАНИЕ", "en": "CONTENTS"}
+FIG_LABEL = {"uz": "{n}-rasm.", "ru": "Рис. {n}.", "en": "Figure {n}."}
+CODE_FONT = "Courier New"
 BAD_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
@@ -52,7 +60,74 @@ def _page_number(section):
     p._p.append(fld)
 
 
-def build_docx(path, plan, sections, lang, toc_pages=None):
+def _code_block(doc, text):
+    """Dastur kodi: monospace, bo'sh joylar saqlanadi, och kulrang fon, qator oralig'i 1."""
+    lines = BAD_XML.sub("", str(text)).replace("\r", "").strip("\n").split("\n")[:300]
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.first_line_indent, pf.line_spacing = 0, 1
+    pf.space_before, pf.space_after = Pt(4), Pt(10)
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), "F3F4F6")
+    p._p.get_or_add_pPr().insert_element_before(
+        shd, "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:wordWrap", "w:overflowPunct", "w:topLinePunct", "w:autoSpaceDE",
+        "w:autoSpaceDN", "w:bidi", "w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing", "w:mirrorIndents",
+        "w:suppressOverlap", "w:jc", "w:textDirection", "w:textAlignment", "w:textboxTightWrap", "w:outlineLvl", "w:divId", "w:cnfStyle",
+        "w:rPr", "w:sectPr", "w:pPrChange",
+    )
+    for i, line in enumerate(lines):
+        line = line.expandtabs(4)
+        line = re.sub(r"^ +", lambda m: "\u00a0" * len(m.group()), line)  # chekinish yo'qolmasin
+        run = p.add_run(line)
+        run.font.name, run.font.size = CODE_FONT, Pt(10)
+        rf = run._r.get_or_add_rPr().get_or_add_rFonts()
+        for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+            rf.set(qn(a), CODE_FONT)
+        if i < len(lines) - 1:
+            run.add_break()
+
+
+def _figure(doc, b, workdir, st, content_mm, lang, number, stats):
+    """Chizmani PNG qilib chizadi (bir marta) va raqamlangan sarlavha bilan qo'yadi. Qaytaradi: yangi tartib raqami."""
+    if "_png" not in b:
+        b["_png"] = ""
+        out = Path(workdir) / f"fig_{abs(id(b))}.png"
+        if figures and figures.render(b, out):
+            b["_png"] = str(out)
+        else:
+            stats["figures_skipped"] += 1
+    if not b["_png"]:
+        return number
+    number += 1
+    with Image.open(b["_png"]) as im:
+        natural_mm = im.width / figures.DPI * 25.4
+        natural_mm = min(natural_mm, 200 * im.width / im.height)  # sahifadan baland bo'lib ketmasin (balandligi <= 200 mm)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    pf = p.paragraph_format
+    pf.first_line_indent, pf.line_spacing, pf.keep_with_next = 0, 1, True
+    pf.space_before, pf.space_after = Pt(8), Pt(4)
+    # matn kengligiga to'liq teng rasmni LibreOffice o'ngga surib, chegaradan chiqarib yuboradi: 5 mm zaxira qoldiramiz
+    p.add_run().add_picture(b["_png"], width=Mm(min(natural_mm, content_mm - 5)))
+    caption = doc.add_paragraph()
+    caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cf = caption.paragraph_format
+    cf.first_line_indent, cf.line_spacing, cf.space_after = 0, 1, Pt(12)
+    size = Pt(max(10, st["size"] - 2))
+    lab = caption.add_run(FIG_LABEL.get(lang, FIG_LABEL["uz"]).format(n=number) + " ")
+    lab.bold, lab.font.size = True, size
+    text = caption.add_run(clean(b.get("text")))
+    text.font.size = size
+    return number
+
+
+def build_docx(path, plan, sections, lang, toc_pages=None, stats=None):
+    stats = stats if stats is not None else {"figures_skipped": 0}
+    workdir = Path(path).parent
+    fig_no = 0
     st = plan["style"]
     doc = Document()
     sec = doc.sections[0]
@@ -128,6 +203,11 @@ def build_docx(path, plan, sections, lang, toc_pages=None):
                         run.font.size = Pt(max(9, st["size"] - 2))
                         run.bold = True if i == 0 else None
                 doc.add_paragraph()
+            elif kind == "code":
+                if clean(b.get("text")):
+                    _code_block(doc, b["text"])
+            elif kind == "figure":
+                fig_no = _figure(doc, b, workdir, st, (sec.page_width - sec.left_margin - sec.right_margin) / 36000, lang, fig_no, stats)
             elif clean(b.get("text")):
                 para(b["text"])
     doc.core_properties.title = clean(plan["title"])[:200]
@@ -157,20 +237,32 @@ def _norm(s):
     return re.sub(r"\W+", "", s).casefold()
 
 
+def _page_lines(text):
+    return [n for n in (_norm(l) for l in text.splitlines()) if n]
+
+
+def _heading_on(lines, key):
+    """Sarlavha sahifada ALOHIDA satr(lar) sifatida turishi kerak (2-3 qatorga o'rab ketishi mumkin).
+    Oddiy matn ichidagi shu so'zlar (masalan 'shakllar va jadvallar') hisobga olinmaydi.
+    Mundarija qatorlari oxirida sahifa raqami bor, shuning uchun ular ham mos kelmaydi."""
+    for i in range(len(lines)):
+        acc = ""
+        for j in range(i, min(i + 3, len(lines))):
+            acc += lines[j]
+            if acc == key:
+                return True
+            if not key.startswith(acc):
+                break
+    return False
+
+
 def heading_pages(pdf: Path, sections):
     """Mundarija uchun: har bir sarlavha nechanchi sahifada turganini PDF'dan topadi."""
-    pages = [(p.extract_text() or "") for p in PdfReader(str(pdf)).pages]
-    # mundarija sahifalaridan keyingi birinchi sahifadan boshlab izlaymiz (mundarija alohida sahifa bilan tugaydi)
-    start = 0
-    last = _norm(sections[-1]["heading"])
-    for i, text in enumerate(pages):
-        if last in _norm(text):
-            start = i + 1
-            break
-    out, at = [], start
+    pages = [_page_lines(p.extract_text() or "") for p in PdfReader(str(pdf)).pages]
+    out, at = [], 0
     for s in sections:
         key = _norm(s["heading"])
-        hit = next((i for i in range(at, len(pages)) if key in _norm(pages[i])), None)
+        hit = next((i for i in range(at, len(pages)) if _heading_on(pages[i], key)), None)
         if hit is None:
             return None
         out.append(hit + 1)
@@ -182,21 +274,28 @@ def build(workdir: Path, plan, sections, lang):
     """Qaytaradi: (docx, pdf | None, sahifalar soni, izohlar)."""
     docx = workdir / "out.docx"
     notes = []
-    build_docx(docx, plan, sections, lang)
+    stats = {"figures_skipped": 0}
+    build_docx(docx, plan, sections, lang, stats=stats)
     pdf = to_pdf(docx)
     if not pdf:
         if plan.get("toc"):
             plan = {**plan, "toc": False}
-            build_docx(docx, plan, sections, lang)
+            build_docx(docx, plan, sections, lang, stats=stats)
         notes.append("PDF hozircha tayyorlanmadi, Word fayli berildi.")
-        return docx, None, 0, notes
-    if plan.get("toc"):
+    elif plan.get("toc"):
         numbers = heading_pages(pdf, sections)
         if numbers:
-            build_docx(docx, plan, sections, lang, toc_pages=numbers)
+            build_docx(docx, plan, sections, lang, toc_pages=numbers, stats=stats)
+            pdf = to_pdf(docx)
+            check = heading_pages(pdf, sections) if pdf else None
+            if check and check != numbers:  # raqamlar kengligi sahifani siljitgan bo'lsa, bir marta tuzatamiz
+                build_docx(docx, plan, sections, lang, toc_pages=check, stats=stats)
+                pdf = to_pdf(docx)
         else:
             plan = {**plan, "toc": False}
-            build_docx(docx, plan, sections, lang)
+            build_docx(docx, plan, sections, lang, stats=stats)
+            pdf = to_pdf(docx)
             notes.append("Mundarija sahifa raqamlarini aniqlab bo'lmadi, shuning uchun mundarija qo'shilmadi.")
-        pdf = to_pdf(docx)
-    return docx, pdf, len(PdfReader(str(pdf)).pages), notes
+    if stats["figures_skipped"]:
+        notes.append(f"{stats['figures_skipped']} ta chizmani chizib bo'lmadi, matnda ularga havola bo'lsa e'tibor bermang.")
+    return docx, pdf, (len(PdfReader(str(pdf)).pages) if pdf else 0), notes
