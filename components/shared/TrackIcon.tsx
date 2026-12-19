@@ -24,6 +24,17 @@ function shape(k: IconKey, g: string): ReactNode {
           <path d="M28 32h8M32 28v8" stroke={f} strokeWidth="2.5" strokeLinecap="round" />
         </>
       );
+    case "window":
+      return (
+        <>
+          <rect x="6" y="10" width="52" height="40" rx="7" fill={f} />
+          <rect className="ti-key ti-d0" x="14" y="18" width="16" height="11" rx="2" fill={W} />
+          <rect className="ti-key ti-d1" x="34" y="18" width="16" height="11" rx="2" fill={W} opacity=".9" />
+          <rect className="ti-key ti-d2" x="14" y="32" width="16" height="11" rx="2" fill={W} opacity=".9" />
+          <rect className="ti-key ti-d3" x="34" y="32" width="16" height="11" rx="2" fill={W} opacity=".8" />
+          <rect x="22" y="53" width="20" height="4" rx="2" fill={f} />
+        </>
+      );
     case "keyboard":
       return (
         <>

@@ -5,6 +5,7 @@ export const BUILTIN_DESC: Record<string, string> = {
   office: "Word, Excel va PowerPoint: interaktiv lenta va yo'riqnomalar.",
   install: "USB tayyorlashdan birinchi sozlashgacha — Windows va Ubuntu.",
   files: "Fayl turlari, Explorer, arxivlash va o'chgan fayllarni tiklash.",
+  windows: "Yoqish-o'chirish, oynalar, dastur, sozlama, hisob, yangilanish va printer — 3D noutbukda.",
   builder: "PC va noutbukni 3D'da 0 dan yig'ing va xatolarni ko'ring.",
   typing: "Ko'r-ko'rona yozish, tezlik testi va o'yinlar.",
   internet: "Brauzer, elektron pochta, Wi-Fi va bulut xizmatlari.",

@@ -9,7 +9,7 @@ export const LEARN_PATH: { stage: string; short: string; sub: string; color: str
     short: "Boshlang'ich",
     sub: "Kompyuter bilan ilk tanishuv",
     color: "#F59E0B",
-    items: ["hardware", "typing", "shortcuts", "files", "builder"],
+    items: ["hardware", "windows", "typing", "shortcuts", "files", "builder"],
   },
   {
     stage: "2-bosqich: Kundalik ish",

@@ -25,6 +25,7 @@ const pr = (...x: string[]) => x.map((s) => `/programming/${s}`);
 const ai = (...x: string[]) => x.map((s) => `/ai/${s}`);
 const ty = (...x: string[]) => x.map((s) => `/typing/learn/${s}`);
 const qz = (...x: string[]) => x.map((s) => `/quiz/${s}`);
+const wn = (...x: string[]) => x.map((s) => `/windows/${s}`);
 
 export const packages: Package[] = [
   {
@@ -45,7 +46,7 @@ export const packages: Package[] = [
         S("Kompyuter qanday ishlaydi: protsessor, xotira, asosiy plata", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"], "Typing: to'g'ri o'tirish va barmoqlar joyi"),
         S("Videokarta, disk, quvvat bloki, sovutish", [...hw("gpu", "storage", "psu", "cooling"), ...ty("home1")]),
         S("Monitor, periferiya, portlar + 3D yig'ish", [...hw("monitor", "peripherals", "ports"), "/builder", ...qz("hardware")]),
-        S("Windows bilan ishlash va shortkeylar", ["/shortcuts", "/quiz/drill", ...ty("home2")]),
+        S("Windows bilan ishlash va shortkeylar", [...wn("start", "desktop", "window", "programs", "settings", "task-manager"), "/shortcuts", "/quiz/drill", ...ty("home2")]),
         S("Fayl va jildlar, Explorer, yo'llar", [...fl("basics", "file-system", "paths", "explorer")]),
         S("Fayl formatlari, arxivlash, tartibli saqlash", [...fl("formats", "archive", "organize"), ...qz("files")]),
         S("Word (1): matn terish va formatlash", ["/office/word", ...ty("top1")]),
@@ -56,15 +57,14 @@ export const packages: Package[] = [
         S("Internet qanday ishlaydi, brauzer va qidiruv", [...it("how", "browser")]),
         S("Elektron pochta, Wi-Fi va bulutli xizmatlar", [...it("email", "wifi", "cloud"), ...qz("internet")]),
         S("Xavfsizlik: parollar, fishing, viruslar", [...sc("passwords", "phishing", "malware")]),
-        S("Xavfsiz internet, zaxira nusxa; Windows o'rnatish bilan tanishuv", [...sc("network-safety", "backup"), "/install/windows", ...qz("security")]),
-        S("Yakuniy takrorlash va nazorat", ["/typing/test", ...qz("windows")], "Yakuniy amaliy topshiriq: hujjat + jadval + taqdimot"),
+        S("Xavfsiz internet, zaxira nusxa; Windows yangilanishi va o'rnatish bilan tanishuv", [...sc("network-safety", "backup"), ...wn("update", "slow"), "/install/windows", ...qz("security")]),
+        S("Yakuniy takrorlash va nazorat", ["/typing/test", ...qz("desktop")], "Yakuniy amaliy topshiriq: hujjat + jadval + taqdimot"),
       ],
       36: [
         S("Kompyuter qanday ishlaydi: protsessor, xotira, asosiy plata", [...hw("cpu", "ram", "motherboard"), "/typing", "/typing/learn"]),
         S("Videokarta, disk, quvvat bloki, sovutish", [...hw("gpu", "storage", "psu", "cooling"), ...ty("home1")]),
-        S("Monitor, periferiya va portlar", [...hw("monitor", "peripherals", "ports"), ...ty("home2")]),
-        S("Kompyuterni 3D da yig'ish amaliyoti", ["/builder", ...qz("hardware")]),
-        S("Windows bilan ishlash va shortkeylar", ["/shortcuts", "/quiz/drill", ...ty("top1")]),
+        S("Monitor, periferiya, portlar + 3D yig'ish amaliyoti", [...hw("monitor", "peripherals", "ports"), "/builder", ...ty("home2"), ...qz("hardware")]),
+        S("Windows bilan ishlash va shortkeylar", [...wn("start", "desktop", "window", "programs", "settings"), "/shortcuts", "/quiz/drill", ...ty("top1")]),
         S("Fayl va jildlar, Explorer, yo'llar", [...fl("basics", "file-system", "paths", "explorer")]),
         S("Fayl formatlari, arxivlash, tartib", [...fl("formats", "archive", "organize"), ...ty("top2")]),
         S("O'chirilgan fayllar va ularni tiklash", [...fl("deletion", "recovery"), ...qz("files")]),
@@ -80,6 +80,7 @@ export const packages: Package[] = [
         S("Elektron pochta, Wi-Fi va bulutli xizmatlar", [...it("email", "wifi", "cloud"), ...qz("internet")]),
         S("Xavfsizlik (1): parollar va fishing", [...sc("passwords", "phishing")]),
         S("Xavfsizlik (2): viruslar, HTTPS, zaxira", [...sc("malware", "network-safety", "backup"), ...qz("security")]),
+        S("Windows: hisoblar, yangilanish, dispetcher, printer va tezlik", [...wn("accounts", "update", "task-manager", "printer", "slow"), ...qz("desktop")]),
         S("Windows va Ubuntu o'rnatish", ["/install/windows", "/install/ubuntu", ...qz("windows", "ubuntu")]),
         S("Tarmoq asoslari: LAN, Wi-Fi, IP", [...nw("types", "ip")]),
         S("AI yordamchilardan foydalanish (kirish)", [...ai("what", "prompt-basics", "safety")]),

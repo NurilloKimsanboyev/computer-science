@@ -35,7 +35,7 @@ export type GoalDef = {
 export type PathExtra = { title: string; emoji: string; href: string; level: string; sub: string; before?: boolean; en?: "a1" | "a2" | "w1" | "w2" };
 
 export const GOALS: GoalDef[] = [
-  { id: "computer", title: "Kompyuterni noldan o'rganish", short: "kompyuter savodxonligi", sub: "Qurilma, fayllar, tez yozish va shortkeylar", icon: "monitor", color: "#2563EB", start: "hardware", include: ["hardware", "typing", "shortcuts", "files", "builder", "install"] },
+  { id: "computer", title: "Kompyuterni noldan o'rganish", short: "kompyuter savodxonligi", sub: "Qurilma, Windows, fayllar, tez yozish va shortkeylar", icon: "monitor", color: "#2563EB", start: "hardware", include: ["hardware", "windows", "typing", "shortcuts", "files", "builder", "install"] },
   { id: "office", title: "Ofis ishlari: Word va Excel", short: "ofis dasturlari", sub: "Hujjat, jadval, formula va hisobotlar", icon: "table", color: "#16A34A", start: "office", include: ["office", "excel-chuqurlashtirilgan"] },
   { id: "code", title: "Dasturlashni boshlash", short: "dasturlash", sub: "Algoritm, HTML va CSS, Python — noldan", icon: "code", color: "#7C3AED", start: "dasturlash-0-dan", categories: ["IT va dasturlash"] },
   { id: "ai", title: "Sun'iy intellekt", short: "sun'iy intellekt", sub: "SI qanday ishlaydi va undan to'g'ri foydalanish", icon: "spark", color: "#DB2777", start: "/si", categories: ["Sun'iy intellekt"], include: ["ai"], note: "Maktab o'quvchilari uchun kurs bilan",

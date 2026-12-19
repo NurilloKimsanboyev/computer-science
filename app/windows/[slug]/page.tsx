@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import LessonPage from "@/features/learn/LessonPage";
+import Win3D from "@/features/windows/Win3D";
 import { windowsBySlug, windowsLessons } from "@/lib/content/lessons/windows";
 import { gate } from "@/lib/server/gate";
 
@@ -21,5 +22,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   await gate(`/windows/${slug}`);
   const l = windowsBySlug(slug);
   if (!l) notFound();
-  return <LessonPage lesson={l} list={windowsLessons} base="/windows" baseLabel="Windows" quizId="desktop" />;
+  return <LessonPage lesson={l} list={windowsLessons} base="/windows" baseLabel="Windows" quizId="desktop" visual={<Win3D slug={l.slug} steps={l.how} />} />;
 }

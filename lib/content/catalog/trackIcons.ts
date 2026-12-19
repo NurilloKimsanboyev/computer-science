@@ -2,18 +2,19 @@
 export type IconKey =
   | "chip" | "keyboard" | "office" | "disc" | "globe" | "lock" | "folder" | "network" | "rocket"
   | "code" | "ai" | "target" | "gear" | "terminal" | "shield" | "table" | "chart" | "megaphone"
-  | "phone" | "briefcase" | "book";
+  | "phone" | "briefcase" | "book" | "window";
 
 export const ICON_ACCENT: Record<IconKey, string> = {
   chip: "#2563eb", keyboard: "#7c3aed", office: "#16a34a", disc: "#0891b2", globe: "#0284c7", lock: "#d97706",
   folder: "#ca8a04", network: "#0d9488", rocket: "#e11d48", code: "#4f46e5", ai: "#9333ea", target: "#dc2626",
   gear: "#475569", terminal: "#2563eb", shield: "#dc2626", table: "#15803d", chart: "#0d9488", megaphone: "#db2777",
-  phone: "#2563eb", briefcase: "#9333ea", book: "#4f46e5",
+  phone: "#2563eb", briefcase: "#9333ea", book: "#4f46e5", window: "#0078d4",
 };
 
 const BUILTIN: Record<string, IconKey> = {
   hardware: "chip", shortcuts: "keyboard", office: "office", install: "disc", internet: "globe", security: "lock",
   files: "folder", networks: "network", typing: "rocket", programming: "code", ai: "ai", quiz: "target", builder: "gear",
+  windows: "window",
 };
 const CATEGORY: Record<string, IconKey> = {
   "Kompyuter va ofis": "office",
