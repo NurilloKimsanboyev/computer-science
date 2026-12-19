@@ -14,7 +14,8 @@ export const SERVICES = [
   { href: "/speaking", icon: "🎤", t: "Speaking imtihoni", d: "CEFR Multilevel, AI baholash" },
   { href: "/sat", icon: "🎓", t: "SAT®ga tayyorlov", d: "Math va Reading & Writing, 0 dan" },
   { href: "/si", icon: "🤖", t: "Sun'iy intellekt kursi", d: "Maktab o'quvchilari uchun, 0 dan" },
-  { href: "/studiya", icon: "📄", t: "Fayl studiyasi", d: "Fayllaringizdan tayyor Word va PDF hujjat" },
+  // Fayl studiyasi pauzada: tayyor bo'lganda shu qator qaytariladi (DOC_WORKER_SECRET ham qo'shilsin)
+  // { href: "/studiya", icon: "📄", t: "Fayl studiyasi", d: "Fayllaringizdan tayyor Word va PDF hujjat" },
   { href: "/tanlov", icon: "🏆", t: "Haftalik tanlov", d: "Tez yozish va ingliz tili — hafta g'oliblari" },
   { href: "/learn", icon: "📊", t: "Mening sahifam", d: "Natijalar, faollik va reytinglar" },
 ];
