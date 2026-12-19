@@ -56,7 +56,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
   const send = useCallback(
     async (t: string, code?: string) => {
       const q = t.trim();
-      if (!q || busy) return;
+      if (!q || busy || info?.enabled === false) return;
       const shown = code ? `${q}\n\n\`\`\`\n${code.slice(0, 1500)}${code.length > 1500 ? "\n…" : ""}\n\`\`\`` : q;
       const history = [...msgs.filter((m) => !m.err), { role: "user" as const, content: q }];
       setMsgs((m) => [...m, { role: "user", content: shown }]);
@@ -135,7 +135,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
         setBusy(false);
       }
     },
-    [busy, msgs, path, loadInfo],
+    [busy, msgs, path, loadInfo, info?.enabled],
   );
 
   useEffect(() => {
@@ -148,12 +148,16 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
     return () => window.removeEventListener("kn-ai", h);
   }, [send]);
 
-  if (!info?.enabled) return null;
+  // Tugma HAMMAGA ko'rinadi. Mehmon foydalanmoqchi bo'lsa — tizimga kirishga taklif qilinadi;
+  // kirgandan keyin o'quvchining tarifi va limitiga qarab javob beradi. AI ishlamasa — panelda sababi yoziladi.
+  if (!info) return null;
+  const guest = !me && info.tier !== "admin";
+  const off = !info.enabled;
 
   return (
     <>
       {!open && (
-        <button className="ai-fab" onClick={() => setOpen(true)} aria-label="AI ustoz">
+        <button className="ai-fab" onClick={() => { setOpen(true); if (off) loadInfo(); }} aria-label="AI ustoz">
           🤖 <span>AI ustoz</span>
         </button>
       )}
@@ -170,7 +174,21 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
             <button className="iconbtn" onClick={() => setOpen(false)} aria-label="Yopish">✕</button>
           </div>
           <div className="ai-msgs" ref={box}>
-            {msgs.length === 0 && (
+            {off && guest && (
+              <div className="small" style={{ padding: 6 }}>
+                Salom! Men AI ustozman — darsni oddiy qilib tushuntiraman, kodingizni tekshiraman va bilimingizni sinab ko'ramiz.
+                <div style={{ marginTop: 12 }}>
+                  <Link className="btn pri" href={`/login?next=${encodeURIComponent(path || "/")}`}>Foydalanish uchun tizimga kiring →</Link>
+                </div>
+                <div style={{ marginTop: 8 }}>Kirgandan keyin tarifingizga qarab kunlik savollar soni beriladi.</div>
+              </div>
+            )}
+            {off && !guest && (
+              <div className="msg" style={{ margin: 6 }}>
+                {info.reason || "AI ustoz hozircha ishlamayapti. Birozdan keyin qayta urinib ko'ring."}
+              </div>
+            )}
+            {!off && msgs.length === 0 && (
               <div className="small" style={{ padding: 6 }}>
                 Salom! Darsda tushunmagan joy bo'lsa, shu yerga yozing — oddiy qilib tushuntiraman. Kodingizni ham tekshirib beraman yoki bilimingizni birga sinab ko'ramiz.
                 <div className="row" style={{ gap: 6, marginTop: 10 }}>
@@ -193,14 +211,15 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(text); } }}
-              placeholder="Savolingizni yozing…"
+              placeholder={guest ? "Avval tizimga kiring" : off ? "AI ustoz hozircha mavjud emas" : "Savolingizni yozing…"}
+              disabled={off}
               rows={2}
               maxLength={2000}
             />
             {busy ? (
               <button type="button" className="btn" title="To'xtatish" aria-label="To'xtatish" onClick={() => stop.current?.abort()}>⏹</button>
             ) : (
-              <button className="btn pri" disabled={!text.trim()} aria-label="Yuborish">➤</button>
+              <button className="btn pri" disabled={off || !text.trim()} aria-label="Yuborish">➤</button>
             )}
           </form>
           <div className="small" style={{ padding: "0 12px 8px" }}>AI xato qilishi mumkin. Muhim narsalarni darsdan tekshiring.</div>

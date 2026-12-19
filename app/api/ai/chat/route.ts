@@ -76,7 +76,7 @@ export async function GET() {
     const usedTok = (u?.in_tok ?? 0) + (u?.out_tok ?? 0);
     return ok({
       enabled: enabled && globalLeft > 0,
-      reason: !enabled ? (down ? "AI ustoz vaqtincha ishlamayapti." : undefined) : globalLeft <= 0 ? "Bugun AI ustozning umumiy limiti tugadi. Ertaga qayta ochiladi." : undefined,
+      reason: !enabled ? (down ? "AI ustoz vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko'ring." : "AI ustoz hozircha o'chirilgan.") : globalLeft <= 0 ? "Bugun AI ustozning umumiy limiti tugadi. Ertaga qayta ochiladi." : undefined,
       tier: w.tier,
       tierLabel: TIER_LABEL[w.tier],
       limit: w.lim.msgs,
