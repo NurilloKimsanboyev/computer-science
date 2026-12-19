@@ -17,6 +17,7 @@ const GROUPS: [string, string][] = [
   ["/hardware", "Kompyuter qismlari"],
   ["/office", "Word · Excel · PowerPoint"],
   ["/install", "OS o'rnatish"],
+  ["/windows", "Windows bilan ishlash"],
   ["/internet", "Internet"],
   ["/security", "Xavfsizlik"],
   ["/files", "Fayllar va jildlar"],

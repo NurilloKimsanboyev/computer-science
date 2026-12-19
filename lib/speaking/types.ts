@@ -96,6 +96,8 @@ export interface ExamAssessment {
   isMock?: boolean;
   /** Talaffuz matn bo'yicha taxminiy baholangan (AI audioni eshitmaydi) */
   approx?: boolean;
+  /** Baholash formulasi versiyasi (2 = CEFR bo'yicha kalibrlangan shkala) */
+  rubricVersion?: number;
 }
 
 export type ExamStatus = "recording" | "submitted" | "error";

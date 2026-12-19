@@ -33,7 +33,33 @@ export function clampScore(v: unknown): number {
   return Math.max(0, Math.min(5, Math.round(x * 2) / 2));
 }
 
-/** Weighted average of the criteria that were scored, scaled to the question's maximum. */
+/**
+ * Mezon bahosi (0–5) → ball ulushi. Chiziqli emas: har bir mezon bahosi CEFR darajasiga to'g'ri keladi
+ * (1 ≈ A2, 2 ≈ B1, 3 ≈ B2, 4 ≈ C1, 5 ≈ C1+/C2), umumiy ball esa milliy sertifikat chegaralariga mos tushadi:
+ *   o'rtacha 2.0 → ≈39/75 (B1 boshi), 2.55 → 51 (B2 boshi), 3.75 → 65 (C1 boshi).
+ * Eski chiziqli formulada barcha mezonlari "B2" (3/5) bo'lgan javob 45/75 = B1 chiqib qolardi.
+ */
+export const CALIBRATION: [number, number][] = [
+  [0, 0],
+  [1, 0.2],
+  [2, 0.52],
+  [3, 0.76],
+  [4, 0.9],
+  [5, 1],
+];
+export function calibrate(avg: number): number {
+  const a = Math.max(0, Math.min(5, avg));
+  for (let i = 1; i < CALIBRATION.length; i++) {
+    const [x1, y1] = CALIBRATION[i];
+    if (a <= x1) {
+      const [x0, y0] = CALIBRATION[i - 1];
+      return y0 + ((y1 - y0) * (a - x0)) / (x1 - x0);
+    }
+  }
+  return 1;
+}
+
+/** Weighted average of the criteria that were scored, calibrated to CEFR bands, scaled to the question's maximum. */
 export function pointsFromScores(scores: Partial<Record<CriterionKey, number>>, max: number): number {
   let sum = 0;
   let w = 0;
@@ -42,7 +68,7 @@ export function pointsFromScores(scores: Partial<Record<CriterionKey, number>>, 
     sum += c.weight * clampScore(scores[k]);
     w += c.weight;
   }
-  return w ? Math.round((max * (sum / w / 5)) * 10) / 10 : 0;
+  return w ? Math.round(max * calibrate(sum / w) * 10) / 10 : 0;
 }
 
 export function cefr(total: number, max = TOTAL_MAX): string {

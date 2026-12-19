@@ -8,6 +8,7 @@ import { quizzes } from "@/lib/content/lessons/quiz";
 import { typingLessons } from "@/lib/content/lessons/typing";
 import { progLessons } from "@/lib/content/lessons/programming";
 import { aiLessons } from "@/lib/content/lessons/aiLessons";
+import { windowsLessons } from "@/lib/content/lessons/windows";
 
 export type NavSection = {
   href: string;
@@ -35,6 +36,12 @@ export const nav: NavSection[] = [
     label: "OS o'rnatish",
     emoji: "💿",
     children: installGuides.map((g) => ({ href: `/install/${g.slug}`, label: g.title, emoji: g.emoji })),
+  },
+  {
+    href: "/windows",
+    label: "Windows bilan ishlash",
+    emoji: "🪟",
+    children: windowsLessons.map((l) => ({ href: `/windows/${l.slug}`, label: l.title, emoji: l.emoji })),
   },
   {
     href: "/internet",
@@ -115,6 +122,7 @@ export const searchIndex: SearchItem[] = [
   ...hardware.map((h) => ({ title: h.title, sub: h.tagline, href: `/hardware/${h.slug}`, emoji: h.emoji })),
   ...officeApps.map((a) => ({ title: a.title, sub: a.tagline, href: `/office/${a.slug}`, emoji: a.emoji })),
   ...installGuides.map((g) => ({ title: g.title, sub: g.tagline, href: `/install/${g.slug}`, emoji: g.emoji })),
+  ...windowsLessons.map((l) => ({ title: l.title, sub: `Windows · ${l.tagline}`, href: `/windows/${l.slug}`, emoji: l.emoji })),
   ...internetLessons.map((l) => ({ title: l.title, sub: l.tagline, href: `/internet/${l.slug}`, emoji: l.emoji })),
   ...securityLessons.map((l) => ({ title: l.title, sub: l.tagline, href: `/security/${l.slug}`, emoji: l.emoji })),
   ...filesLessons.map((l) => ({ title: l.title, sub: l.tagline, href: `/files/${l.slug}`, emoji: l.emoji })),

@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { crossSiteBlocked } from "@/lib/server/csrf";
 
 const PROD = process.env.NODE_ENV === "production";
+const STORAGE = (() => {
+  try {
+    return process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
+  } catch {
+    return "";
+  }
+})();
 
 /**
  * Qat'iy Content Security Policy: har so'rovga yangi nonce.
@@ -16,7 +23,8 @@ function csp(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    // Fayl studiyasi: fayl brauzerdan to'g'ridan-to'g'ri Supabase Storage'ga yuklanadi
+    `connect-src 'self'${STORAGE ? " " + STORAGE : ""}`,
     "media-src 'self' data: blob:",
     "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://drive.google.com",
     "worker-src 'self' blob:",

@@ -59,7 +59,21 @@
   "What did you do yesterday evening?",
   "Do you like to plan your day, or are you more spontaneous?",
   "What games did you play when you were a child?",
-  "What is the best gift you have ever received?"
+  "What is the best gift you have ever received?",
+  "Describe your room.",
+  "What do you do to stay healthy?",
+  "How often do you watch TV?",
+  "Do you have many books at home?",
+  "Do you like any foreign singers?",
+  "What is your favourite item of clothing?",
+  "How many people are there in your family?",
+  "What do you usually do after school or work?",
+  "Which food do you often eat at home?",
+  "What is your hobby?",
+  "What kind of books do you like to read?",
+  "What colour do you like most, and why?",
+  "Do you like wearing traditional clothes? Why or why not?",
+  "What do you usually do with your friends?"
  ],
  "p12": [
   {
@@ -401,6 +415,108 @@
     "Have you ever used artificial intelligence to study?",
     "Can artificial intelligence replace teachers? Why or why not?"
    ]
+  },
+  {
+   "a": {
+    "caption": "Shopping in a supermarket",
+    "search": "supermarket aisle shopping",
+    "emoji": "🛒🏬🥫"
+   },
+   "b": {
+    "caption": "Shopping at an outdoor market",
+    "search": "outdoor market stalls",
+    "emoji": "🧺🍎🏪"
+   },
+   "questions": [
+    "Describe the two pictures and compare shopping in supermarkets and in outdoor markets.",
+    "What are the advantages of supermarkets?",
+    "Does social culture affect the shopping experience?"
+   ]
+  },
+  {
+   "a": {
+    "caption": "A team working together in an office",
+    "search": "team working office meeting",
+    "emoji": "👩‍💼👨‍💼💬"
+   },
+   "b": {
+    "caption": "A woman working alone",
+    "search": "woman working alone laptop",
+    "emoji": "👩‍💻🏠☕"
+   },
+   "questions": [
+    "Describe the two pictures and compare working in a team with working alone.",
+    "Which do you prefer, working in a team or working alone? Why?",
+    "What skills do people need to work well in a team?"
+   ]
+  },
+  {
+   "a": {
+    "caption": "A large family camping in nature",
+    "search": "family camping tent",
+    "emoji": "🏕️👨‍👩‍👧‍👦🔥"
+   },
+   "b": {
+    "caption": "A man staying in a hotel room",
+    "search": "man hotel room suitcase",
+    "emoji": "🏨🧳🛏️"
+   },
+   "questions": [
+    "Describe the two pictures and say how these holidays are different.",
+    "Would you prefer to go camping or to stay in a hotel? Why?",
+    "How has tourism changed in the last ten years?"
+   ]
+  },
+  {
+   "a": {
+    "caption": "Women doing sport outdoors",
+    "search": "women jogging park",
+    "emoji": "🏃‍♀️🌳☀️"
+   },
+   "b": {
+    "caption": "Women doing sport indoors",
+    "search": "women gym workout",
+    "emoji": "🏋️‍♀️🏢🧘"
+   },
+   "questions": [
+    "Describe the two pictures and compare doing sport outdoors with doing sport indoors.",
+    "Where do you prefer to exercise, and why?",
+    "Why should people do sport regularly?"
+   ]
+  },
+  {
+   "a": {
+    "caption": "Three girls reading in a library",
+    "search": "girls reading library",
+    "emoji": "📚👧👧👧"
+   },
+   "b": {
+    "caption": "A boy alone at home with a computer",
+    "search": "boy computer home",
+    "emoji": "💻🧒🏠"
+   },
+   "questions": [
+    "Describe the two pictures and compare the ways these young people are spending their time.",
+    "Do you prefer studying with friends or alone? Why?",
+    "How has the internet changed the way students study?"
+   ]
+  },
+  {
+   "a": {
+    "caption": "A family watching TV together",
+    "search": "family watching tv living room",
+    "emoji": "📺👨‍👩‍👧🛋️"
+   },
+   "b": {
+    "caption": "Students building a project together in a library",
+    "search": "students project library teamwork",
+    "emoji": "📚🛠️👥"
+   },
+   "questions": [
+    "Describe the two pictures and compare these activities.",
+    "What are the benefits of watching TV?",
+    "Why do some people prefer online games to watching TV?"
+   ]
   }
  ],
  "p2": [
@@ -622,6 +738,86 @@
     "Describe a piece of news that surprised you.",
     "How did you find out about it?",
     "Can we trust everything we see online? Why or why not?"
+   ]
+  },
+  {
+   "caption": "Friends and family celebrating a happy event",
+   "search": "family celebration party",
+   "emoji": "🎉😊👨‍👩‍👧",
+   "questions": [
+    "Describe a happy event.",
+    "Why was that event important for you?",
+    "What other factors contribute to happiness?"
+   ]
+  },
+  {
+   "caption": "A man thinking about a difficult decision",
+   "search": "man thinking decision",
+   "emoji": "🤔🛤️💭",
+   "questions": [
+    "Tell me about a decision you made that you later regretted.",
+    "What did you learn from that experience?",
+    "Why do some people struggle with regrets while others move on easily?"
+   ]
+  },
+  {
+   "caption": "A group of colleagues working on a project together",
+   "search": "colleagues teamwork project",
+   "emoji": "👥💼🤝",
+   "questions": [
+    "Describe a time when you worked with a team.",
+    "What was your role in the team?",
+    "Why is teamwork important in many jobs?"
+   ]
+  },
+  {
+   "caption": "A young man holding a trophy",
+   "search": "young man trophy success",
+   "emoji": "🏆😄🎯",
+   "questions": [
+    "Tell me about something you did in your life that was a success.",
+    "What impact did it have on your life?",
+    "What is more important for success: hard work, talent or opportunity?"
+   ]
+  },
+  {
+   "caption": "Two friends making up after an argument",
+   "search": "friends apologizing hug",
+   "emoji": "🤝😔💬",
+   "questions": [
+    "Describe a time when you apologised to someone.",
+    "What happened afterwards?",
+    "Why is it sometimes difficult for people to say sorry?"
+   ]
+  },
+  {
+   "caption": "A child about to jump into a swimming pool",
+   "search": "child jumping swimming pool",
+   "emoji": "🏊😬💪",
+   "questions": [
+    "Describe a time when you had to be brave.",
+    "How did you feel before and after it?",
+    "Are some people naturally braver than others?"
+   ]
+  },
+  {
+   "caption": "A young woman standing at a crossroads",
+   "search": "woman crossroads choice",
+   "emoji": "🚦🤔🛣️",
+   "questions": [
+    "Describe an important decision you made in your life.",
+    "Who or what influenced your decision?",
+    "Should young people make big decisions on their own?"
+   ]
+  },
+  {
+   "caption": "A teenager looking after a younger brother",
+   "search": "teenager looking after younger brother",
+   "emoji": "🧒👶🏠",
+   "questions": [
+    "Describe a time when you took responsibility for something.",
+    "How did you manage it?",
+    "At what age should children start taking responsibility?"
    ]
   }
  ],
@@ -910,6 +1106,84 @@
     "It leads to new technologies",
     "It inspires young people to study science",
     "It may help humanity survive in the future"
+   ]
+  },
+  {
+   "topic": "Fast food restaurants should show calorie counts on their menus.",
+   "for": [
+    "It helps people to make healthier choices",
+    "It can reduce obesity and related illnesses",
+    "Customers have the right to know what they are eating"
+   ],
+   "against": [
+    "Many people ignore the numbers anyway",
+    "It may make some people worry too much about food",
+    "It adds extra cost and work for small restaurants"
+   ]
+  },
+  {
+   "topic": "Countries should invest more in renewable energy.",
+   "for": [
+    "It reduces pollution and helps to fight climate change",
+    "Fossil fuels will run out one day",
+    "It creates new jobs and makes countries less dependent on imports"
+   ],
+   "against": [
+    "The initial cost is very high",
+    "Solar and wind power depend on the weather",
+    "The money could be spent on schools and hospitals"
+   ]
+  },
+  {
+   "topic": "Public transport should be free for everyone.",
+   "for": [
+    "It helps poorer people to travel to work and to study",
+    "It reduces traffic jams and air pollution",
+    "More people would leave their cars at home"
+   ],
+   "against": [
+    "Governments would have to raise taxes",
+    "Without income, the service may become worse",
+    "It could become overcrowded because people use it unnecessarily"
+   ]
+  },
+  {
+   "topic": "Tourism in historical cities should be limited.",
+   "for": [
+    "Too many visitors damage ancient buildings",
+    "Crowds make everyday life difficult for local residents",
+    "Limits help to protect the city's culture for the future"
+   ],
+   "against": [
+    "Tourism brings money and jobs",
+    "Limiting visitors would hurt local businesses",
+    "Everyone should have the chance to see world heritage"
+   ]
+  },
+  {
+   "topic": "Nature documentaries make people more aware of environmental problems.",
+   "for": [
+    "They show endangered animals and places in a powerful way",
+    "They reach millions of people easily",
+    "They inspire young people to protect nature"
+   ],
+   "against": [
+    "Watching is passive and rarely changes real behaviour",
+    "Some documentaries are one-sided or exaggerate",
+    "Schools and the news may influence people more"
+   ]
+  },
+  {
+   "topic": "Governments should ban all gambling.",
+   "for": [
+    "It causes addiction and ruins families",
+    "It can lead to debt and crime",
+    "Young people are easily influenced by it"
+   ],
+   "against": [
+    "Adults should be free to decide how to spend their money",
+    "A ban would push gambling underground",
+    "Legal gambling gives the government tax income"
    ]
   }
  ]
