@@ -5,7 +5,7 @@ import path from "path";
 import { getStore, Row } from "./store";
 import { getStudent } from "./auth";
 import { tierFor } from "./aiBudget";
-import { ACTIVE_STATUSES, STUDIO_DAILY_TRIES, STUDIO_KEEP_DAYS, STUDIO_LIMITS, STUDIO_MAX_BYTES, STUDIO_MAX_REVISIONS, type PublicJob } from "@/lib/config/studio";
+import { ACTIVE_STATUSES, STUDIO_DAILY_TRIES, STUDIO_KEEP_DAYS, STUDIO_LIMITS, STUDIO_MAX_BYTES, STUDIO_MAX_REVISIONS, type PublicJob, type StudioLimit } from "@/lib/config/studio";
 
 const BUCKET = "studio";
 export const studioEnabled = () => (process.env.DOC_WORKER_SECRET?.length ?? 0) >= 24;
@@ -119,17 +119,42 @@ export async function studioUser() {
   if (!s) return { error: "Fayl studiyasidan foydalanish uchun tizimga kiring.", status: 401 as const };
   if (!s.approved) return { error: "Hisobingiz hali tasdiqlanmagan yoki to'xtatilgan.", status: 403 as const };
   const tier = await tierFor(s);
-  return { s, tier, limit: STUDIO_LIMITS[tier] };
+  return { s, tier, limit: (await studioLimits(tier)).limit };
+}
+
+/**
+ * Limitlar: koddagi standart + `settings` jadvalidagi id='studio_limits' qatori (qayta deploy kerak emas).
+ * data namunasi: {"free":{"docs":3},"sub":{"docs":20},"dailyTries":10}
+ */
+type LimitOverrides = { dailyTries?: number } & Partial<Record<keyof typeof STUDIO_LIMITS, Partial<StudioLimit>>>;
+let limitCache: { at: number; v: LimitOverrides } | null = null;
+const intIn = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : undefined);
+
+export async function studioLimits(tier: keyof typeof STUDIO_LIMITS) {
+  if (!limitCache || Date.now() - limitCache.at > 30_000) {
+    const row = await getStore().get("settings", { id: "studio_limits" }).catch(() => null);
+    limitCache = { at: Date.now(), v: (row?.data ?? {}) as LimitOverrides };
+  }
+  const o = limitCache.v;
+  const base = STUDIO_LIMITS[tier] ?? STUDIO_LIMITS.free;
+  const t = o[tier] ?? {};
+  const limit: StudioLimit = {
+    docs: intIn(t.docs, 0, 10_000) ?? base.docs,
+    windowDays: intIn(t.windowDays, 0, 365) ?? base.windowDays,
+    pages: intIn(t.pages, 1, 100) ?? base.pages,
+    chars: intIn(t.chars, 1_000, 1_000_000) ?? base.chars,
+  };
+  return { limit, dailyTries: intIn(o.dailyTries, 1, 1_000) ?? STUDIO_DAILY_TRIES };
 }
 
 export async function quotaFor(studentId: string, tier: keyof typeof STUDIO_LIMITS) {
-  const limit = STUDIO_LIMITS[tier];
+  const { limit, dailyTries } = await studioLimits(tier);
   const rows = await getStore().list("doc_jobs", { eq: { student_id: studentId }, order: "created_at", asc: false, limit: 500 });
   const since = limit.windowDays ? Date.now() - limit.windowDays * 86_400_000 : 0;
   const used = rows.filter((r) => !["draft", "failed", "cancelled"].includes(r.status) && Date.parse(r.created_at) >= since).length;
   const triesToday = rows.filter((r) => r.status !== "draft" && Date.parse(r.created_at) > Date.now() - 86_400_000).length;
   const active = rows.find((r) => ACTIVE_STATUSES.includes(r.status)) ?? null;
-  return { used, left: Math.max(0, limit.docs - used), triesLeft: Math.max(0, STUDIO_DAILY_TRIES - triesToday), active, rows };
+  return { used, left: Math.max(0, limit.docs - used), triesLeft: Math.max(0, dailyTries - triesToday), active, rows };
 }
 
 /** Worker so'nggi 2 daqiqada ulanganmi */

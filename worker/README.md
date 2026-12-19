@@ -10,10 +10,12 @@ Sayt buyurtmani navbatga qo'yadi, bu dastur uni olib, DOCX/PDF tayyorlaydi. Komp
 4. `worker\.env.example` dan nusxa olib `worker\.env` yarating va qiymatlarni yozing.
 5. `worker\run.bat` ni ishga tushiring. Birinchi ishga tushishda kutubxonalarni o'zi o'rnatadi.
 
-Kompyuter yonganda o'zi ishlashi uchun: `Win+R` → `shell:startup` → shu papkaga `run.bat` yorlig'ini qo'ying.
-Quvvat sozlamalarida uyqu rejimini o'chiring.
+Kompyuter yonganda o'zi ishlashi uchun `autostart.bat` ni bir marta ishga tushiring (Vazifalar rejalashtiruvchisiga qo'shadi va uyqu rejimini o'chiradi).
+Kompyuter qayta yonganda Windows'ga kirilishi kerak: parolsiz avto-kirish uchun `Win+R` → `netplwiz`.
 
 ## Sinov
 `.env` da `DOC_AI_FAKE=1` bo'lsa AI chaqirilmaydi (pul sarflanmaydi). `python worker.py --once` navbatni bir marta bo'shatadi.
 
-Sahifa: `https://<sayt>/studiya` (hozircha menyuga qo'shilmagan).
+Sahifa: `https://<sayt>/studiya` (menyuda «Xizmatlar» ichida).
+
+Limitlarni (hujjat soni, kunlik urinish) qayta deploy qilmasdan o'zgartirish: Supabase `settings` jadvalida `id = 'studio_limits'` qatori, masalan `{"free":{"docs":3},"dailyTries":10}`.

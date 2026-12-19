@@ -3,9 +3,8 @@
 import crypto from "crypto";
 import { getStore, Row } from "@/lib/server/store";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
-import { cleanupOld, downloadUrl, studioEnabled, uploadUrl } from "@/lib/server/studio";
+import { cleanupOld, downloadUrl, studioEnabled, studioLimits, uploadUrl } from "@/lib/server/studio";
 import { siteOrigin, tgApi } from "@/lib/server/telegram";
-import { STUDIO_LIMITS } from "@/lib/config/studio";
 
 const STALE_MS = 15 * 60_000;
 const hash = (s: string) => crypto.createHash("sha256").update(s).digest();
@@ -48,7 +47,7 @@ async function claim() {
       progress: task === "plan" ? "Fayllar o'qilmoqda" : "Hujjat yozilmoqda", updated_at: new Date().toISOString(),
     });
     if (!job) continue;
-    const limit = STUDIO_LIMITS[job.tier as keyof typeof STUDIO_LIMITS] ?? STUDIO_LIMITS.free;
+    const { limit } = await studioLimits(job.tier === "sub" || job.tier === "pro" ? job.tier : "free");
     return {
       id: job.id, claim: token, task, mode: job.mode, lang: job.lang, request: job.request,
       feedback: job.feedback, plan: job.plan, max_pages: limit.pages, max_chars: limit.chars,

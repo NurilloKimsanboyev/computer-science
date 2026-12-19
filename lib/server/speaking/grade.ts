@@ -36,8 +36,9 @@ task — 5: answers every part of the question fully, ideas developed with reaso
        4: all parts answered, most ideas extended, minor gaps. 3: main question answered but development thin or one part weak/missing.
        2: partly relevant, one part missing, very little development. 1: minimal or largely off-topic. 0: no answer / unrelated.
 fluency — 5: speaks at length with natural pace (≈110–150 wpm), coverage ≥0.9, ideas logically sequenced with varied linking devices.
-       4: coverage ≥0.75, mostly smooth, uses a range of linkers. 3: coverage ≥0.6, noticeable repetition or simple linkers (and, but, because) only.
-       2: short answer (coverage 0.35–0.6) or slow / disjointed. 1: a few phrases. 0: nothing.
+       4: coverage ≥0.75, mostly smooth, uses a range of linkers. 3: coverage ≥0.55, some repetition or simple linkers (and, but, because) only.
+       2: short answer (coverage 0.3–0.55) or slow / disjointed. 1: a few phrases. 0: nothing.
+       (Coverage is measured against ≈90 words per minute of the answer window; the browser transcript always loses a few words, so do not punish small gaps.)
 lexis — 5: wide, precise vocabulary, natural collocations, idiomatic, paraphrases well. 4: good range incl. some less common words, few slips.
        3: adequate everyday vocabulary, some repetition, occasional wrong word. 2: basic vocabulary, frequent repetition, errors limit meaning. 1: very limited.
 grammar — 5: wide range of complex structures (conditionals, relative clauses, passives, perfect tenses) with rare errors.
@@ -45,7 +46,10 @@ grammar — 5: wide range of complex structures (conditionals, relative clauses,
        2: simple structures with frequent errors. 1: isolated words/phrases, errors dominate.
 pronunciation — you cannot hear audio. Only if the metrics say "pronunciation: estimate", estimate conservatively from recogniser confidence
        and how many words look misrecognised, never above 3.5. Otherwise the software fixes this score — still write a short reason.
-CEFR anchor per answer: 5 ≈ C1, 4 ≈ B2+, 3 ≈ B2-/B1+, 2 ≈ B1, 1 ≈ A2. Most real candidates are B1–B2.
+CEFR anchor for EACH criterion score: 5 ≈ strong C1 or above, 4 ≈ C1, 3 ≈ B2, 2 ≈ B1, 1 ≈ A2, 0 = nothing. The software converts these into the official 75-point scale,
+so a score of 3 must mean a genuine, solid B2 performance on that criterion (and 2 a genuine B1) — judge each criterion on its own evidence.
+Do NOT drift towards 3 as a "safe middle": strong answers must receive 4–5 and weak ones 1–2. Candidates differ widely (A2 to C1); use the whole scale.
+Scoring is independent per criterion: a good vocabulary does not raise grammar, and a short answer is penalised only under task/fluency.
 
 FEEDBACK per answer: level (A2/B1/B2/C1); comment (2 sentences, Uzbek); up to 3 strengths and 3 improvements (Uzbek, specific);
 up to 5 REAL errors quoted exactly with correction and a short Uzbek "why" (skip things that are only recognition glitches);
@@ -293,6 +297,7 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
       answers,
       summary: summaryRaw ? { text: str(summaryRaw.text, 1500) ?? "", strengths: list(summaryRaw.strengths, 5), weaknesses: list(summaryRaw.weaknesses, 5), plan: list(summaryRaw.plan, 8) } : undefined,
       approx: true,
+      rubricVersion: 2,
     },
   };
 }

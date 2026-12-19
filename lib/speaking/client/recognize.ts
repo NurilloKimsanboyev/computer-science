@@ -97,7 +97,7 @@ export class Recognizer {
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const r = e.results[i];
           const alt = r[0];
-          if (r.isFinal) this.finals.push({ t: String(alt.transcript || "").trim(), c: typeof alt.confidence === "number" && alt.confidence > 0 ? alt.confidence : 0.8 });
+          if (r.isFinal) this.finals.push({ t: String(alt.transcript || "").trim(), c: typeof alt.confidence === "number" && alt.confidence > 0 ? alt.confidence : -1 });
           else interim += alt.transcript;
         }
         this.interim = interim.trim();
@@ -105,7 +105,7 @@ export class Recognizer {
       sr.onerror = (e: any) => { this.lastErr = String(e?.error || ""); };
       // Chrome jimlikdan keyin o'zi to'xtaydi — javob vaqti tugamaguncha qayta ishga tushiramiz
       sr.onend = () => {
-        if (this.interim) { this.finals.push({ t: this.interim, c: 0.6 }); this.interim = ""; }
+        if (this.interim) { this.finals.push({ t: this.interim, c: -1 }); this.interim = ""; }
         if (this.active && this.lastErr !== "not-allowed" && this.lastErr !== "service-not-allowed") {
           try { make().start(); } catch { /* */ }
         }
@@ -128,11 +128,14 @@ export class Recognizer {
         try { sr.stop(); } catch { res(); }
       });
     }
-    if (this.interim) { this.finals.push({ t: this.interim, c: 0.6 }); this.interim = ""; }
+    if (this.interim) { this.finals.push({ t: this.interim, c: -1 }); this.interim = ""; }
     const parts = this.finals.filter((f) => f.t);
     const text = parts.map((f) => f.t).join(" ").replace(/\s+/g, " ").trim();
     const words = text ? text.split(" ").length : 0;
-    const confidence = parts.length ? parts.reduce((n, f) => n + f.c * f.t.length, 0) / Math.max(1, parts.reduce((n, f) => n + f.t.length, 0)) : 0;
+    // ishonch faqat brauzer o'zi ma'lum qilgan bo'laklardan hisoblanadi (noma'lum bo'laklar o'rtachani tushirmaydi)
+    const known = parts.filter((f) => f.c > 0);
+    const kLen = known.reduce((n, f) => n + f.t.length, 0);
+    const confidence = kLen ? known.reduce((n, f) => n + f.c * f.t.length, 0) / kLen : 0;
     this.sr = null;
     return { text, confidence: Math.round(confidence * 100) / 100, words };
   }

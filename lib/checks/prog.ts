@@ -75,7 +75,7 @@ export const PROG_CHECKS: Record<string, CheckDef> = {
       "Qisqa (arrow) yozuv: const kv = (x) => x * x; qoida — bitta funksiya, bitta vazifa.",
     ],
     qs: [
-      q("function kvadrat(x) { return x * x; } — kvadrat(6) nima qaytaradi?", ["12", "36", "6", "undefined"], 1, "6 × 6 = 36."),
+      q("function kvadrat(x) { return x * x; } — kvadrat(6) nima qaytaradi?", ["12", "36", "6", "undefined"], 1, "Funksiya x * x ni qaytaradi, ya'ni 6 × 6 = 36."),
       q("kvadrat(4) chaqiruvida 4 nima deb ataladi?", ["Parametr", "Argument", "Qaytariluvchi qiymat", "O'zgaruvchi turi"], 1, "Parametr — e'londagi nom (x), argument — chaqirishda berilgan aniq qiymat."),
       q("Funksiyada return yozilmasa, natija nima bo'ladi?", ["0", "null", "undefined", "Xato"], 2, "JavaScript'da qaytarilmagan natija undefined bo'ladi."),
       q("Qaysi yozuv arrow funksiya?", ["function (x) => x", "const yarmi = (x) => x / 2;", "def yarmi(x):", "yarmi => function"], 1, "Arrow funksiya: (parametrlar) => ifoda."),
@@ -92,7 +92,7 @@ export const PROG_CHECKS: Record<string, CheckDef> = {
     ],
     qs: [
       q("let m = [\"olma\", \"nok\", \"uzum\"]; m[1] nima?", ["\"olma\"", "\"nok\"", "\"uzum\"", "undefined"], 1, "Indeks 0 dan boshlanadi: 0 — olma, 1 — nok."),
-      q("5 elementli massivning oxirgi elementi qaysi indeksda?", ["5", "4", "1", "-1"], 1, "length - 1 = 4."),
+      q("5 elementli massivning oxirgi elementi qaysi indeksda?", ["5", "4", "1", "-1"], 1, "Indeks 0 dan boshlanadi, shuning uchun oxirgi indeks har doim length - 1, ya'ni 5 - 1 = 4."),
       q("Massiv oxiriga yangi element qo'shuvchi metod qaysi?", ["pop", "push", "length", "includes"], 1, "push oxiriga qo'shadi, pop oxirgisini olib tashlaydi."),
       q("[\"Ali\", \"Vali\"].includes(\"Vali\") nima qaytaradi?", ["true", "false", "1", "\"Vali\""], 0, "includes element bor-yo'qligini true/false bilan aytadi."),
       q("let a = [2, 4, 6]; console.log(a[a.length]) nima chiqaradi?", ["6", "3", "undefined", "Xato bilan to'xtaydi"], 2, "a[3] mavjud emas — oxirgi element a[2]."),

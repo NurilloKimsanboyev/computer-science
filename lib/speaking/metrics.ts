@@ -1,8 +1,8 @@
 // Javobning o'lchanadigan ko'rsatkichlari: AI baholashi shularga tayanadi (bir xil javob — bir xil asos).
 import type { AnswerMetrics, Part } from "./types";
 
-/** Tabiiy nutq tezligi ~120 so'z/daqiqa; to'liq javob uchun kutilgan so'z miqdori */
-export const targetWords = (part: Part, speakSec: number) => Math.round(speakSec * (part === "p2" || part === "p3" ? 1.75 : 1.8));
+/** To'liq javob uchun kutilgan so'z miqdori: ≈90 so'z/daqiqa (pauzalar va brauzer matnga o'girishda yo'qotilgan so'zlar hisobga olingan) */
+export const targetWords = (part: Part, speakSec: number) => Math.round(speakSec * 1.5);
 
 const LINKERS = [
   "because", "so", "but", "however", "although", "though", "even though", "while", "whereas", "moreover", "furthermore", "in addition",
@@ -53,7 +53,7 @@ export function pronunciationFrom(m: AnswerMetrics): number | null {
   if (m.words < 8) return m.words ? 1 : 0;
   if (m.confidence == null) return null;
   const c = m.confidence;
-  const base = c >= 0.93 ? 4 : c >= 0.88 ? 3.5 : c >= 0.82 ? 3 : c >= 0.74 ? 2.5 : c >= 0.65 ? 2 : 1.5;
+  const base = c >= 0.95 ? 4.5 : c >= 0.91 ? 4 : c >= 0.86 ? 3.5 : c >= 0.8 ? 3 : c >= 0.72 ? 2.5 : c >= 0.62 ? 2 : 1.5;
   // juda qisqa javobda talaffuzni ishonchli baholab bo'lmaydi — yuqori ball berilmaydi
   return m.coverage < 0.3 ? Math.min(base, 2) : m.coverage < 0.5 ? Math.min(base, 3) : base;
 }
@@ -76,15 +76,15 @@ export function capsFor(m: AnswerMetrics): { task: number; fluency: number; lexi
     task = 3.5; fluency = 3.5;
     notes.push(`Javob vaqtining bir qismi ishlatilmagan (${Math.round(cov * 100)}%) — topshiriq va ravonlik 3.5 dan oshmaydi.`);
   }
-  if (m.wpm && m.wpm < 70 && m.words >= 8) {
+  if (m.wpm && m.wpm < 50 && m.words >= 8) {
     fluency = Math.min(fluency, 2.5);
     notes.push(`Nutq sekin (${m.wpm} so'z/daqiqa) — ravonlik 2.5 dan oshmaydi.`);
   }
-  if (m.words >= 40 && m.linkers === 0) {
+  if (m.words >= 60 && m.linkers === 0) {
     fluency = Math.min(fluency, 3);
     notes.push("Bog'lovchi iboralar (because, however, for example…) ishlatilmagan — ravonlik 3 dan oshmaydi.");
   }
-  if (m.words >= 40 && m.complex === 0) {
+  if (m.words >= 60 && m.complex === 0) {
     grammar = Math.min(grammar, 3);
     notes.push("Murakkab gap tuzilmalari topilmadi — grammatika 3 dan oshmaydi.");
   }

@@ -3,12 +3,15 @@ import { internetLessons, securityLessons } from "@/lib/content/lessons/topics";
 import { filesLessons, networkLessons } from "@/lib/content/lessons/topics2";
 import { progLessons } from "@/lib/content/lessons/programming";
 import { aiLessons } from "@/lib/content/lessons/aiLessons";
+import { windowsLessons } from "@/lib/content/lessons/windows";
 import { lockKeyFor, unlockSections } from "@/lib/content/catalog/unlockCatalog";
 import { BRAND } from "@/lib/utils/brand";
 
 export type ChatMsg = { role: "user" | "assistant"; content: string };
 
 export const AI_MODEL = () => process.env.AI_MODEL || "claude-haiku-5-5";
+/** Anthropic manzili. Sinov uchun AI_API_URL bilan almashtiriladi — ishlab chiqarishda (production) hech qachon. */
+export const AI_URL = () => (process.env.NODE_ENV !== "production" && process.env.AI_API_URL) || "https://api.anthropic.com/v1/messages";
 export const MAX_MSGS = 20;
 export const MAX_MSG_CHARS = 4000;
 export const MAX_CODE_CHARS = 6000;
@@ -18,6 +21,7 @@ export const tashkentDay = (now = Date.now()) => new Date(now + 5 * 3600_000).to
 
 const withText: { base: string; list: { slug: string; title: string; what: string }[] }[] = [
   { base: "/hardware", list: hardware },
+  { base: "/windows", list: windowsLessons },
   { base: "/internet", list: internetLessons },
   { base: "/security", list: securityLessons },
   { base: "/files", list: filesLessons },
@@ -112,7 +116,7 @@ export async function askClaude(system: string, messages: ChatMsg[], maxTokens =
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 45_000);
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await fetch(AI_URL(), {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ model: AI_MODEL(), max_tokens: Math.max(100, Math.min(4000, maxTokens)), system, messages }),
@@ -125,4 +129,125 @@ export async function askClaude(system: string, messages: ChatMsg[], maxTokens =
   } finally {
     clearTimeout(t);
   }
+}
+export type StreamStat = { inTok: number; outTok: number; cut: boolean };
+
+/**
+ * Javobni bo'lak-bo'lak oladi (streaming): talaba matn yozilib turganini ko'radi, kutmaydi.
+ * So'rovning o'zi xato bersa (kalit, limit, hisob) — shu yerda xato otiladi va oqim umuman boshlanmaydi,
+ * shuning uchun bunday xatoni oddiy JSON javob bilan qaytarish mumkin.
+ * Qaytaradi: read() — matn bo'laklari, stat — oqim tugagach to'ladigan token hisobi.
+ */
+export async function streamClaude(system: string, messages: ChatMsg[], maxTokens = 900) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw Object.assign(new Error("no key"), { status: 503 });
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 120_000);
+  const r = await fetch(AI_URL(), {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+    body: JSON.stringify({ model: AI_MODEL(), max_tokens: Math.max(100, Math.min(4000, maxTokens)), system, messages, stream: true }),
+    signal: ctl.signal,
+  }).catch((e) => {
+    clearTimeout(timer);
+    throw e;
+  });
+  if (!r.ok || !r.body) {
+    clearTimeout(timer);
+    const j: any = await r.json().catch(() => ({}));
+    throw Object.assign(new Error(j?.error?.message || `AI ${r.status}`), { status: r.status });
+  }
+  const stat: StreamStat = { inTok: 0, outTok: 0, cut: false };
+  async function* read(): AsyncGenerator<string> {
+    const reader = r.body!.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        for (let i = buf.indexOf("\n"); i >= 0; i = buf.indexOf("\n")) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (!line.startsWith("data:")) continue;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === "[DONE]") continue;
+          let ev: any;
+          try {
+            ev = JSON.parse(raw);
+          } catch {
+            continue;
+          }
+          if (ev?.type === "content_block_delta") {
+            const t = ev.delta?.type === "text_delta" ? ev.delta.text : "";
+            if (t) yield String(t);
+          } else if (ev?.type === "message_start") {
+            const u = ev.message?.usage ?? {};
+            stat.inTok = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+          } else if (ev?.type === "message_delta") {
+            stat.outTok = ev.usage?.output_tokens ?? stat.outTok;
+            if (ev.delta?.stop_reason === "max_tokens") stat.cut = true;
+          } else if (ev?.type === "error") {
+            throw Object.assign(new Error(ev.error?.message || "AI oqimi uzildi"), { status: 502 });
+          }
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+      reader.cancel().catch(() => {});
+    }
+  }
+  return { read, stat };
+}
+/**
+ * Oqimli javob NDJSON ko'rinishida: har qatorda bitta JSON.
+ *   {"t":"matn bo'lagi"}  — javobning navbatdagi bo'lagi
+ *   {"done":{...}}        — oxiri: qolgan savol/token
+ *   {"err":"xabar"}       — oqim o'rtasida uzilsa
+ * Oqim boshlangandan keyin HTTP holat kodini o'zgartirib bo'lmaydi, shuning uchun barcha
+ * tekshiruvlar va Anthropic'ning birinchi javobi oqimdan OLDIN bo'lishi kerak.
+ * finish/onError — token hisobini saqlash uchun (oqim yopilishidan oldin chaqiriladi).
+ */
+export function ndjson(
+  s: { read: () => AsyncGenerator<string>; stat: StreamStat },
+  finish: (text: string) => Promise<Record<string, unknown>>,
+  onError: (text: string) => Promise<void>,
+) {
+  const enc = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(c) {
+      const line = (o: unknown) => c.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+      let text = "";
+      try {
+        for await (const chunk of s.read()) {
+          text += chunk;
+          line({ t: chunk });
+        }
+        if (s.stat.cut) {
+          const tail = "\n\n_(Javob qisqartirildi. Davomini so'rasangiz, yozib beraman.)_";
+          text += tail;
+          line({ t: tail });
+        }
+        line({ done: await finish(text) });
+      } catch (e) {
+        console.error("AI oqim xatosi:", e);
+        await onError(text).catch(() => {});
+        try {
+          line({ err: text ? "Javob to'liq kelmadi. Qayta urinib ko'ring." : "AI ustoz hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring." });
+        } catch {
+          /* mijoz ulanishni uzgan */
+        }
+      } finally {
+        try {
+          c.close();
+        } catch {
+          /* allaqachon yopilgan */
+        }
+      }
+    },
+  });
+  return new Response(body, {
+    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" },
+  });
 }

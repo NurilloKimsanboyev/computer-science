@@ -3,7 +3,7 @@ import { getStaff, getStudent, throttle } from "@/lib/server/auth";
 import { fail, ok, readJson, serverError } from "@/lib/server/http";
 import { getSettings } from "@/lib/server/settings";
 import { canSee, visibleKeys } from "@/lib/server/gate";
-import { askClaude, cleanMessages, LAB_PROMPT, lessonContext, REVIEW_PROMPT, SYSTEM_PROMPT, tashkentDay } from "@/lib/server/ai";
+import { askClaude, cleanMessages, LAB_PROMPT, lessonContext, ndjson, REVIEW_PROMPT, streamClaude, SYSTEM_PROMPT, tashkentDay } from "@/lib/server/ai";
 import { addGlobal, aiDown, estTokens, globalUsage, isAccountError, markDown, tierFor } from "@/lib/server/aiBudget";
 import { CTX, TIER_LABEL, type Tier, type TierId } from "@/lib/config/aiTiers";
 import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
@@ -48,6 +48,19 @@ async function runClaude(system: string, msgs: { role: "user" | "assistant"; con
   }
 }
 
+/** Anthropic'ga oqimli so'rov (xuddi runClaude kabi, hisob xatosini belgilaydi) */
+async function runStream(system: string, msgs: { role: "user" | "assistant"; content: string }[], reply: number) {
+  try {
+    return await streamClaude(system, msgs, reply);
+  } catch (e: any) {
+    const status = Number(e?.status) || 0;
+    if (isAccountError(status, String(e?.message ?? ""))) markDown(String(e?.message ?? ""));
+    throw e;
+  }
+}
+
+type Streamed = Awaited<ReturnType<typeof runStream>>;
+
 /** Bugungi holat: rejim, qolgan savollar va token byudjeti */
 export async function GET() {
   try {
@@ -86,6 +99,8 @@ export async function POST(req: Request) {
     const tier: TierId = w.kind === "admin" ? "pro" : w.tier;
     const lim = CTX[tier];
     const b = await readJson(req, 60_000);
+    // Eski (keshlangan) sahifalar oqimni so'ramaydi — ularga avvalgidek bitta JSON javob beriladi.
+    const wantStream = b?.stream === true;
     const msgs = cleanMessages(b?.messages, b?.code, lim);
     if (typeof msgs === "string") return fail(msgs);
 
@@ -111,6 +126,19 @@ export async function POST(req: Request) {
 
     if (w.kind === "admin") {
       try {
+        if (wantStream) {
+          const s = await runStream(system, msgs, reply);
+          return ndjson(
+            s,
+            async () => {
+              await addGlobal(s.stat.inTok + s.stat.outTok, "chat");
+              return { left: null };
+            },
+            async () => {
+              await addGlobal(s.stat.inTok + s.stat.outTok, "chat");
+            },
+          );
+        }
         const r = await runClaude(system, msgs, reply);
         await addGlobal(r.inTok + r.outTok, "chat");
         return ok({ reply: r.text, left: null });
@@ -124,7 +152,7 @@ export async function POST(req: Request) {
     if (inflight.has(w.id)) return fail("Oldingi savolingizga javob tayyorlanmoqda — biroz kuting.", 429);
     inflight.add(w.id);
     try {
-      return await askStudent(w, st, system, msgs, reply, estIn);
+      return await askStudent(w, st, system, msgs, reply, estIn, wantStream);
     } finally {
       inflight.delete(w.id);
     }
@@ -135,7 +163,7 @@ export async function POST(req: Request) {
 
 async function askStudent(
   w: Extract<Who, { kind: "student" }>, st: Awaited<ReturnType<typeof getSettings>>,
-  system: string, msgs: { role: "user" | "assistant"; content: string }[], reply: number, estIn: number,
+  system: string, msgs: { role: "user" | "assistant"; content: string }[], reply: number, estIn: number, wantStream: boolean,
 ) {
   try {
     const store = getStore();
@@ -156,16 +184,45 @@ async function askStudent(
     }
     // Avval hisoblaymiz (bir vaqtda ko'p so'rov yuborib limitdan oshib ketmaslik uchun)
     const row = await store.upsert("ai_usage", { student_id: w.id, day, count: used + 1, in_tok: u?.in_tok ?? 0, out_tok: u?.out_tok ?? 0 }, ["student_id", "day"]);
+    // muvaffaqiyatsiz savol hisoblanmaydi: joriy qiymatdan 1 ta ayiriladi (boshqa savollar hisobi yo'qolmasin)
+    const undo = async () => {
+      const now = await store.get("ai_usage", { student_id: w.id, day }).catch(() => null);
+      await store.update("ai_usage", { student_id: w.id, day }, { count: Math.max(0, (now?.count ?? used + 1) - 1) });
+    };
+    const save = async (inTok: number, outTok: number) => {
+      await store.update("ai_usage", { student_id: w.id, day }, { in_tok: (row.in_tok ?? 0) + inTok, out_tok: (row.out_tok ?? 0) + outTok });
+      await addGlobal(inTok + outTok, "chat");
+    };
+    if (wantStream) {
+      let s: Streamed;
+      try {
+        s = await runStream(system, msgs, reply);
+      } catch (e: any) {
+        await undo().catch(() => {});
+        console.error("AI xatosi:", e?.status, e?.message);
+        if (aiDown()) return fail("AI ustoz vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko'ring.", 503);
+        return fail("AI ustoz hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring.", 502);
+      }
+      return ndjson(
+        s,
+        async () => {
+          await save(s.stat.inTok, s.stat.outTok);
+          return { left: Math.max(0, w.lim.msgs - used - 1), tokLeft: Math.max(0, w.lim.tokens - usedTok - s.stat.inTok - s.stat.outTok) };
+        },
+        // matnning bir qismi yetib borgan bo'lsa — savol hisoblanadi va sarflangan token yoziladi
+        async (text) => {
+          if (text) await save(s.stat.inTok, s.stat.outTok);
+          else await undo();
+        },
+      );
+    }
     try {
       const r = await runClaude(system, msgs, reply);
-      await store.update("ai_usage", { student_id: w.id, day }, { in_tok: (row.in_tok ?? 0) + r.inTok, out_tok: (row.out_tok ?? 0) + r.outTok });
-      await addGlobal(r.inTok + r.outTok, "chat");
+      await save(r.inTok, r.outTok);
       const text = r.cut ? r.text + "\n\n_(Javob qisqartirildi. Davomini so'rasangiz, yozib beraman.)_" : r.text;
       return ok({ reply: text, left: Math.max(0, w.lim.msgs - used - 1), tokLeft: Math.max(0, w.lim.tokens - usedTok - r.inTok - r.outTok) });
     } catch (e: any) {
-      // muvaffaqiyatsiz savol hisoblanmaydi: joriy qiymatdan 1 ta ayiriladi (boshqa savollar hisobi yo'qolmasin)
-      const now = await store.get("ai_usage", { student_id: w.id, day }).catch(() => null);
-      await store.update("ai_usage", { student_id: w.id, day }, { count: Math.max(0, (now?.count ?? used + 1) - 1) });
+      await undo().catch(() => {});
       console.error("AI xatosi:", e?.status, e?.message);
       if (aiDown()) return fail("AI ustoz vaqtincha ishlamayapti. Birozdan keyin qayta urinib ko'ring.", 503);
       return fail("AI ustoz hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring.", 502);
