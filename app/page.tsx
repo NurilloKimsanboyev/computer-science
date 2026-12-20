@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/utils/brand";
 import { Logo } from "@/components/layout/Logo";
-import StageCarousel, { type CarItem } from "@/features/home/StageCarousel";
+import { type CarItem } from "@/features/home/StageCarousel";
+import CityOrList from "@/features/city/CityOrList";
+import type { CityItem } from "@/features/city/cityData";
 import HeroShowcase, { type Special } from "@/features/home/HeroShowcase";
 import { TgMark } from "@/components/shared/TelegramCard";
 import { catalog, type CatalogTrack } from "@/lib/server/tracks";
@@ -85,9 +87,13 @@ export default async function Home() {
   const named = GOALS.filter((g) => goals.some((c) => c.id === g.id)).map((g) => g.short);
   const fields = named.length > 1 ? `${named.slice(0, -1).join(", ")} va ${named[named.length - 1]}` : named[0] ?? "kompyuter va IT";
   const car: CarItem[] = tracks.map((t) => ({ slug: t.slug, title: t.title, emoji: t.emoji, href: t.href, access: t.access, count: t.lessons.length, summary: short(trackText(t) ?? "") }));
+  const city: CityItem[] = car.map((c, i) => ({ ...c, lessons: tracks[i].lessons.map((l) => l.href) }));
 
   return (
     <div className="uh">
+      {/* ============ UNIBILIM SHAHARCHASI — 3D (yoki ro'yxat) ============ */}
+      {car.length > 0 && <CityOrList items={city} car={car} />}
+
       {/* ============ HERO ============ */}
       <section className="uh-hero">
         <div className="uh-hero-l">
@@ -125,19 +131,6 @@ export default async function Home() {
 
       {/* ============ O'RGANISH YO'LI XARITASI ============ */}
       {paths.length > 0 && <LearnMap goals={paths} />}
-
-      {/* ============ QAYERDAN BOSHLAYSIZ — 3D KARUSEL ============ */}
-      {car.length > 0 && (
-        <section className="uh-sec uh-start">
-          <div className="uh-head">
-            <div>
-              <p>Bilmasangiz, birinchisidan boshlang: har bir yo&apos;nalish oldingisiga tayanadi</p>
-            </div>
-            <Link href="/yonalish" className="btn">Barcha {car.length} yo&apos;nalish →</Link>
-          </div>
-          <StageCarousel items={car} />
-        </section>
-      )}
 
       {/* ============ AMALIYOT ============ */}
       <section className="uh-sec" id="amaliyot">
