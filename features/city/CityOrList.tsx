@@ -27,17 +27,26 @@ function webgl(): boolean {
   }
 }
 
-export default function CityOrList({ items, car }: { items: CityItem[]; car: CarItem[] }) {
+/** Tanlov cookie'da ham saqlanadi: server sahifani darhol to'g'ri ko'rinishda chizadi */
+function saveView(v: "3d" | "list") {
+  try {
+    localStorage.setItem(VIEW_KEY, v);
+  } catch {}
+  document.cookie = `${VIEW_KEY}=${v}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export default function CityOrList({ items, car, initial }: { items: CityItem[]; car: CarItem[]; initial?: "list" }) {
   // birinchi chizishda — yuklanish ko'rinishi; brauzerda imkoniyat va saqlangan tanlovga qarab 3D yoki ro'yxat
-  const [view, setView] = useState<"3d" | "list" | null>(null);
+  const [view, setView] = useState<"3d" | "list" | null>(initial ?? null);
   const [can, setCan] = useState(true);
   useEffect(() => {
     const ok = webgl();
     setCan(ok);
     let v: "3d" | "list" = ok ? "3d" : "list";
     try {
-      if (localStorage.getItem(VIEW_KEY) === "list") v = "list";
+      if (initial === "list" || localStorage.getItem(VIEW_KEY) === "list") v = "list";
     } catch {}
+    if (v === "list") saveView("list"); // eski (faqat localStorage'dagi) tanlovni cookie'ga ko'chiramiz
     setView(v);
     // butun ekran eni: aylantirish chizig'i kengligini hisobga olamiz (gorizontal siljish bo'lmasin)
     const sb = () => document.documentElement.style.setProperty("--sbw", `${window.innerWidth - document.documentElement.clientWidth}px`);
@@ -47,9 +56,7 @@ export default function CityOrList({ items, car }: { items: CityItem[]; car: Car
   }, []);
   const choose = (v: "3d" | "list") => {
     setView(v);
-    try {
-      localStorage.setItem(VIEW_KEY, v);
-    } catch {}
+    saveView(v);
   };
 
   if (view !== "list")

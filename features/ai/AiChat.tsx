@@ -167,7 +167,7 @@ export default function AiChat({ me }: { me: Me | null | undefined }) {
             <b>🤖 AI ustoz</b>
             {info.tierLabel && <span className={`ai-tier t-${info.tier}`} title="Sizning AI rejimingiz">{info.tierLabel}</span>}
             <span className="small" title={info.tokLimit ? `Bugungi AI hajmi: ${Math.round(((info.tokLeft ?? 0) / info.tokLimit) * 100)}% qoldi` : undefined}>
-              {info.left != null ? `bugun ${info.left}/${info.limit} savol` : "ustoz · limitsiz"}
+              {info.left != null ? `bugun ${info.left}/${info.limit} savol` : info.tier === "admin" ? "ustoz · limitsiz" : ""}
             </span>
             <span style={{ flex: 1 }} />
             {msgs.length > 0 && <button className="iconbtn" title="Suhbatni tozalash" onClick={() => setMsgs([])}>🗑️</button>}

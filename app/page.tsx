@@ -17,6 +17,7 @@ import { GOALS } from "@/lib/content/catalog/goals";
 import GoalPicker from "@/features/home/GoalPicker";
 import Faq from "@/features/home/Faq";
 import Welcome from "@/features/home/Welcome";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,9 @@ const faq = [
 const short = (s: string, n = 78) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
 
 export default async function Home() {
+  // Foydalanuvchi ro'yxat ko'rinishini tanlagan bo'lsa, server darhol ro'yxatni chizadi —
+  // yangilashda shaharcha foni/yuklanish oynasi bir lahza ham ko'rinmaydi.
+  const cityView = (await cookies()).get("ub-city-view")?.value === "list" ? "list" : undefined;
   let tracks: CatalogTrack[] = [];
   try {
     tracks = await catalog();
@@ -92,7 +96,7 @@ export default async function Home() {
   return (
     <div className="uh">
       {/* ============ UNIBILIM SHAHARCHASI — 3D (yoki ro'yxat) ============ */}
-      {car.length > 0 && <CityOrList items={city} car={car} />}
+      {car.length > 0 && <CityOrList items={city} car={car} initial={cityView} />}
 
       {/* ============ HERO ============ */}
       <section className="uh-hero">

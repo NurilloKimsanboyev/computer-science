@@ -217,6 +217,15 @@ function blobTexture(alpha = 0.35) {
 }
 
 /* ===================================================================== */
+/** Sifat pog'onalari: 0 — eng yuqori. Kadrlar sekin bo'lsa avtomatik pastga tushadi. */
+const QUALITY = [
+  { dpr: 2, map: 4096, soft: true, shadowEvery: 1, half: false },
+  { dpr: 1.5, map: 2048, soft: true, shadowEvery: 2, half: false },
+  { dpr: 1.25, map: 2048, soft: false, shadowEvery: 2, half: false },
+  { dpr: 1, map: 1024, soft: false, shadowEvery: 3, half: false },
+  { dpr: 0.85, map: 1024, soft: false, shadowEvery: 4, half: true },
+];
+
 export class CityScene {
   private o: SceneOpts;
   private renderer: THREE.WebGLRenderer;
@@ -246,6 +255,16 @@ export class CityScene {
   private raf = 0;
   private clock = new THREE.Clock();
   private visible = true;
+  /* ---- moslashuvchan sifat (kuchsiz qurilmalar uchun) ---- */
+  private q = 0; // joriy sifat darajasi (QUALITY indeksi)
+  private qAcc = 0; // o'lchash oynasidagi kadrlar vaqti yig'indisi (ms)
+  private qN = 0;
+  private qFrom = 0; // o'lchash qachondan boshlanadi (yuklanishdagi sakrashlarni hisobga olmaymiz)
+  private qSkip = 0;
+  private qHeld = 0; // kadr cheklash (30 fps rejimi) uchun hisoblagich
+  private shadowTick = 0;
+  private vw = 1; // o'lcham keshi: har kadrda DOM'dan o'qimaymiz (majburiy reflow bo'lmasin)
+  private vh = 1;
   private ro: ResizeObserver;
   private io: IntersectionObserver;
   private ray = new THREE.Raycaster();
@@ -267,16 +286,21 @@ export class CityScene {
   private started = false;
   private aniso = 8;
   private unbind = () => {};
+  private cancelHover = () => {};
 
   constructor(private canvas: HTMLCanvasElement, private wrap: HTMLElement, opts: SceneOpts) {
     this.o = opts;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(opts.mobile ? 1.75 : 2, window.devicePixelRatio || 1));
+    // Boshlang'ich sifat: telefon yoki kam yadroli/kam xotirali kompyuter — bir pog'ona past
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+    this.q = opts.mobile || weak ? 1 : 0;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // soyalar har kadrda emas, sifat darajasiga qarab qayta hisoblanadi (quyosh va binolar qo'zg'almaydi)
+    this.renderer.shadowMap.autoUpdate = false;
     this.aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
     this.curve = new THREE.CatmullRomCurve3(CURVE.map(([x, z]) => V(x, 0, z)), false, "centripetal");
@@ -293,8 +317,6 @@ export class CityScene {
     this.sun.color.set(C.sun);
     this.sun.intensity = 2.3;
     const sh = this.sun.shadow;
-    const res = opts.mobile ? 2048 : 4096;
-    sh.mapSize.set(res, res);
     sh.camera.left = sh.camera.bottom = -BOARD - 8;
     sh.camera.right = sh.camera.top = BOARD + 8;
     sh.camera.near = 20;
@@ -304,6 +326,7 @@ export class CityScene {
     sh.radius = 3;
     this.sun.position.set(-80, 130, 70);
     this.sun.castShadow = true;
+    this.applyQuality();
 
     if (opts.mobile) {
       this.home.radius = this.goal.radius = this.cam.radius = 150;
@@ -1521,19 +1544,32 @@ export class CityScene {
       this.auto = false;
       this.o.onInteract();
     };
+    // Kursor ostidagi binoni aniqlash (raycast) kadrda ko'pi bilan bir marta — sichqoncha
+    // sekundiga 100+ marta harakat xabarini yuborsa ham protsessor ortiqcha yuklanmaydi.
+    let hoverEv: PointerEvent | null = null;
+    let hoverRaf = 0;
+    const hoverNow = () => {
+      hoverRaf = 0;
+      const e = hoverEv;
+      hoverEv = null;
+      if (!e || this.ptrs.size) return;
+      pick(e);
+      const m = pickBuilding();
+      const w = m ? null : pickWalker();
+      if (m !== this.hover) {
+        this.hover = m;
+        this.o.onHover(m?.b.slug ?? null);
+      }
+      this.hoverWalker = w;
+      cv.style.cursor = m || w ? "pointer" : "grab";
+    };
+    this.cancelHover = () => cancelAnimationFrame(hoverRaf);
     const move = (e: PointerEvent) => {
       const p = this.ptrs.get(e.pointerId);
       if (!p) {
         if (e.pointerType !== "mouse") return;
-        pick(e);
-        const m = pickBuilding();
-        const w = m ? null : pickWalker();
-        if (m !== this.hover) {
-          this.hover = m;
-          this.o.onHover(m?.b.slug ?? null);
-        }
-        this.hoverWalker = w;
-        cv.style.cursor = m || w ? "pointer" : "grab";
+        hoverEv = e;
+        if (!hoverRaf) hoverRaf = requestAnimationFrame(hoverNow);
         return;
       }
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -1578,6 +1614,7 @@ export class CityScene {
       this.zoom(1 + Math.sign(e.deltaY) * 0.1);
     };
     const leave = () => {
+      hoverEv = null;
       if (this.hover) this.o.onHover(null);
       this.hover = null;
       this.hoverWalker = null;
@@ -1621,10 +1658,44 @@ export class CityScene {
     this.goal.tz = THREE.MathUtils.clamp(this.goal.tz - (dx * rz - dy * fz) * k, -BOARD + 10, BOARD - 10);
   }
 
+  /** Sifat darajasini qo'llash: piksel zichligi, soya xaritasi o'lchami va turi */
+  private applyQuality() {
+    const Q = QUALITY[this.q];
+    this.renderer.setPixelRatio(Math.min(Q.dpr, window.devicePixelRatio || 1));
+    const type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    if (this.renderer.shadowMap.type !== type) this.renderer.shadowMap.type = type;
+    const sh = this.sun.shadow;
+    if (sh.mapSize.x !== Q.map) {
+      sh.mapSize.set(Q.map, Q.map);
+      sh.map?.dispose();
+      (sh as { map: THREE.WebGLRenderTarget | null }).map = null;
+    }
+    this.renderer.shadowMap.needsUpdate = true;
+    this.qAcc = this.qN = 0;
+    this.qFrom = performance.now() + 2500;
+  }
+
+  /** Kadrlar sekin bo'lsa sifatni bir pog'ona pasaytiradi (faqat pastga — sakrab turmasin) */
+  private measure(ms: number, now: number) {
+    if (now < this.qFrom || ms > 250 || this.q >= QUALITY.length - 1) return;
+    this.qAcc += ms;
+    this.qN++;
+    if (this.qAcc < 2500) return;
+    const avg = this.qAcc / this.qN;
+    this.qAcc = this.qN = 0;
+    if (avg > 26) {
+      this.q++;
+      this.applyQuality();
+    }
+  }
+
   private resize() {
     const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
     if (!w || !h) return;
+    this.vw = w;
+    this.vh = h;
     this.renderer.setSize(w, h, false);
+    this.renderer.shadowMap.needsUpdate = true;
     this.canvas.style.width = w + "px";
     this.canvas.style.height = h + "px";
     this.camera.aspect = w / h;
@@ -1650,9 +1721,19 @@ export class CityScene {
       this.clock.getDelta();
       return;
     }
-    const dt = Math.min(0.05, this.clock.getDelta());
-    const t = this.clock.elapsedTime;
+    const raw = this.clock.getDelta();
     const now = performance.now();
+    const Q = QUALITY[this.q];
+    // eng past darajada 30 kadr/s: har ikkinchi rAF'da chizamiz (vaqt baribir to'planadi)
+    if (Q.half && (this.qSkip = (this.qSkip + 1) % 2) === 1) {
+      this.qHeld += raw;
+      return;
+    }
+    const full = raw + this.qHeld;
+    this.qHeld = 0;
+    this.measure(full * 1000 / (Q.half ? 2 : 1), now);
+    const dt = Math.min(0.05, full);
+    const t = this.clock.elapsedTime;
 
     if (!this.o.reduced) this.stepWalkers(dt);
     for (const f of this.spinners) f.rotation.y += dt * 0.6;
@@ -1725,12 +1806,16 @@ export class CityScene {
         this.camera.updateProjectionMatrix();
       }
     }
+    if (++this.shadowTick >= Q.shadowEvery) {
+      this.shadowTick = 0;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
     this.renderer.render(this.scene, this.camera);
     this.emitFrame();
   };
 
   private emitFrame() {
-    const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
+    const w = this.vw, h = this.vh;
     const P = this.tmp;
     const proj = (x: number, y: number, z: number) => {
       P.set(x, y, z).project(this.camera);
@@ -1751,6 +1836,7 @@ export class CityScene {
 
   dispose() {
     cancelAnimationFrame(this.raf);
+    this.cancelHover();
     this.unbind();
     this.ro.disconnect();
     this.io.disconnect();

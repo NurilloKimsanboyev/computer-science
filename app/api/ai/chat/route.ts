@@ -22,7 +22,8 @@ async function who(): Promise<Who | string> {
   // Limitsiz "ustoz rejimi" faqat o'quvchi sifatida kirmagan ustoz/administrator uchun.
   const s = await getStudent();
   if (!s) return (await getStaff()) ? { kind: "admin" } : "AI ustozdan foydalanish uchun tizimga kiring.";
-  if (s.plan === "self" && !st.self_enabled) return "Mustaqil o'qish hozircha yopiq.";
+  // Eslatma: self_enabled — faqat pullik mustaqil o'qishni SOTISH tugmasi. U AI ustozni yopmaydi:
+  // mustaqil o'quvchi o'z rejimi limiti bilan (masalan, bepul rejada kuniga 5 savol) foydalanaveradi.
   if (!s.approved) return s.plan === "self" ? "Kirishingiz to'xtatilgan." : "Hisobingizni ustoz hali tasdiqlamagan.";
   const tier = await tierFor(s);
   return { kind: "student", id: s.id, tier, lim: st.ai_tiers[tier] };

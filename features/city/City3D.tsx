@@ -19,6 +19,7 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
   const bySlug = useMemo(() => new Map(buildings.map((b) => [b.slug, b])), [buildings]);
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const sizeRef = useRef({ w: 1000, h: 700 }); // sahna o'lchami keshi (har kadrda DOM'dan o'qimaymiz)
   const cvRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<CityScene | null>(null);
   const cntRefs = useRef(new Map<string, HTMLDivElement>());
@@ -92,6 +93,16 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
   }, [board]);
 
 
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const set = () => (sizeRef.current = { w: el.clientWidth || 1000, h: el.clientHeight || 700 });
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   /* ---- sayt sarlavhasi balandligi: shahar ekranning qolgan qismini to'liq egallaydi ---- */
   useEffect(() => {
     const top = document.querySelector<HTMLElement>(".ub-top");
@@ -128,10 +139,10 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
       if (p.slug === selRef.current && popRef.current) {
         const pop = popRef.current;
         // karta ekrandan chiqib ketmasin: tepada joy bo'lmasa — pastga, chekkada — ichkariga suriladi
-        const full = wrapRef.current?.clientWidth ?? 1000;
+        const full = sizeRef.current.w;
         // tablo ochiq bo'lsa (kompyuter/planshet) — karta uning ostiga kirmasin
         const W = boardRef.current && full > 700 ? full - 310 : full;
-        const H = wrapRef.current?.clientHeight ?? 700;
+        const H = sizeRef.current.h;
         const py = Math.min(Math.max(p.y, 70), H - 90);
         pop.style.transform = `translate(${p.x}px, ${py}px)`;
         pop.style.opacity = p.z < 1 ? "1" : "0";
@@ -351,7 +362,7 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
         </div>
 
         {/* yuqori chap: mavzelar */}
-        <div className="cty-bar cty-tl" role="toolbar" aria-label="Mavzelar">
+        <div className="cty-bar cty-tl" role="toolbar" aria-label="Darajalar">
           <button type="button" className="cty-chip" onClick={() => { setSel(null); setTour(false); sceneRef.current?.reset(); }}>🗺️ <span>Hammasi</span></button>
           {STAGES.map((st, i) => (
             <button key={i} type="button" className="cty-chip" style={{ ["--lc" as string]: st.color }} onClick={() => { setTour(false); setSel(null); sceneRef.current?.focusStage(i); }} title={st.place}>
