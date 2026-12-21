@@ -249,6 +249,11 @@ export const quizzes: QuizDef[] = [
       q("Excel formulasini so'raganda nimani albatta aytish kerak?", ["Kompyuter rangi", "Ustunlar nima ekani va qanday shart", "Ismingiz", "Hech narsa"], 1, "Ustun va shartni aytsangiz, formula aniq chiqadi."),
       q("Rasm generatori uchun yaxshi prompt formulasi:", ["Faqat bitta so'z", "Obyekt + muhit + uslub + yorug'lik + format", "Faqat uslub", "Faqat rang"], 1, "Tafsilotlar ko'p bo'lsa, natija aniqroq."),
       q("Yaqiningiz ovozidagi shoshilinch pul so'rovi kelsa:", ["Darhol o'tkazaman", "Boshqa yo'l bilan (qo'ng'iroq) tekshiraman", "Javob bermayman va unutaman", "Kartamni yuboraman"], 1, "Ovoz deepfake bo'lishi mumkin — tekshiring."),
+      q("AI'ga dastur vazifasini berish formulasi (KVCNT) qaysi qismlardan iborat?", ["Kod, Vaqt, Narx, Til", "Kontekst, Vazifa, Cheklov, Natija, Tekshiruv", "Kirish, Chiqish, Xato", "Faqat vazifa matni"], 1, "Kontekst + vazifa + cheklov + natija + tekshiruv — aniq va xatosiz natija."),
+      q("Telegram bot tokenini qayerda saqlash kerak?", ["Kod ichida ochiq", "Alohida .env faylda", "GitHub README'da", "Guruh chatida"], 1, ".env fayli koddan alohida turadi va GitHub'ga yuklanmaydi."),
+      q("Katta loyihani (masalan, kassa tizimi) AI bilan boshlashning to'g'ri yo'li:", ["Hammasini bitta promptda so'rash", "\"Hozir kod yozma, avval reja ber\" deb boshlash", "Tayyor dastur sotib olish", "Darhol deploy qilish"], 1, "Avval reja va jadvallar, keyin kichik bosqichlar."),
+      q("AI yozgan kodda tushunmagan qator bo'lsa:", ["Shundayligicha qoldiraman", "AI'dan oddiy tilda tushuntirishni so'rayman", "O'chirib tashlayman", "Boshqa loyihaga o'taman"], 1, "Tushunmagan kodni ishlatmang — ertaga uni tuzata olmaysiz."),
+      q("Git commit nima uchun kerak?", ["Kodni tezlashtirish uchun", "Ishlaydigan holatni saqlab, xato bo'lsa orqaga qaytish uchun", "Saytni internetga chiqarish uchun", "Parol saqlash uchun"], 1, "Commit — orqaga qaytish nuqtasi."),
     ],
   },
 ];

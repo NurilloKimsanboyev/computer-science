@@ -1,0 +1,494 @@
+{
+ "Life in a big city": {
+  "f": "life-in-a-big-city.jpg",
+  "author": "Guidecity",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tashkent_Downtown.jpg"
+ },
+ "Life in a village": {
+  "f": "life-in-a-village.jpg",
+  "author": "Evgeny Matveev",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/a-young-boy-riding-a-bike-past-a-blue-door-CK2IDSlUOm4"
+ },
+ "Studying in a classroom": {
+  "f": "studying-in-a-classroom.jpg",
+  "author": "Harrison Keely",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Professor_and_students_in_a_university_classroom_in_Tennessee.jpg"
+ },
+ "Studying online at home": {
+  "f": "studying-online-at-home.jpg",
+  "author": "Jan Vašek",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Laptop_and_girl_biting_pencil-pixabay.jpg"
+ },
+ "Eating fast food": {
+  "f": "eating-fast-food.jpg",
+  "author": "Horacio Cambeiro",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Homemade_hamburger_with_french_fries_in_Argentina.jpg"
+ },
+ "A home-cooked meal": {
+  "f": "a-home-cooked-meal.jpg",
+  "author": "Afifa Afrin",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Dinner_table_arrangement_with_food_of_a_middle_class_Bangladeshi_family_01.jpg"
+ },
+ "Travelling by plane": {
+  "f": "travelling-by-plane.jpg",
+  "author": "Minette Lontsie",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Passengers_in_an_Airplane.jpg"
+ },
+ "Travelling by train": {
+  "f": "travelling-by-train.jpg",
+  "author": "Adam Jones from Kelowna, BC, Canada",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Afrosiyob_Express_Train_in_Station_-_Samarkand_-_Uzbekistan_(7502824436)_(3).jpg"
+ },
+ "Reading a paper book": {
+  "f": "reading-a-paper-book.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Middle-aged_woman_reading_a_book_closeup.jpg"
+ },
+ "Reading an e-book": {
+  "f": "reading-an-e-book.jpg",
+  "author": "Paulpaul",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Cybook_Opus_Bookeen.jpg"
+ },
+ "Playing a team sport": {
+  "f": "playing-a-team-sport.jpg",
+  "author": "مانفی (Monfie)",
+  "license": "CC BY 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Women_football_youth_olympic_games.JPG"
+ },
+ "Doing an individual sport": {
+  "f": "doing-an-individual-sport.jpg",
+  "author": "JFarbarik",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_CFHS_tennis_player_returns_a_serve.jpg"
+ },
+ "Shopping at a bazaar": {
+  "f": "shopping-at-a-bazaar.jpg",
+  "author": "Adam Harangozó",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Chorsu_Bazaar_in_Tashkent_5.jpg"
+ },
+ "Shopping at a supermarket": {
+  "f": "shopping-at-a-supermarket.jpg",
+  "author": "ProjectManhattan.",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_shopping_for_infant_formula_in_a_supermarket,_Singapore_-_20131102.jpg"
+ },
+ "Working in an office": {
+  "f": "working-in-an-office.jpg",
+  "author": "Geertivp",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:UGent_Wikidata_und_Wikibase_Workshop_2019_teamwork.jpg"
+ },
+ "Working from home": {
+  "f": "working-from-home.jpg",
+  "author": "Microbiz Mag",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Working_from_Bed_-_A_Man_Works_from_Home_with_a_Laptop_in_Bed.jpg"
+ },
+ "A holiday at the beach": {
+  "f": "a-holiday-at-the-beach.jpg",
+  "author": "Billjones94",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Tourists_at_Vizag_(Visakhapatnam)_sea_beach.jpg"
+ },
+ "A holiday in the mountains": {
+  "f": "a-holiday-in-the-mountains.jpg",
+  "author": "Jabez at English Wikipedia",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Greater_Chimgan_Mountain.JPG"
+ },
+ "A large family": {
+  "f": "a-large-family.jpg",
+  "author": "Rajiv Perera",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/group-of-people-standing-near-white-wall-fXkoHG4dYxA"
+ },
+ "A small family": {
+  "f": "a-small-family.jpg",
+  "author": "Shrinivaskulkarni1388",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mother_and_Son_at_Village.jpg"
+ },
+ "Children playing outside": {
+  "f": "children-playing-outside.jpg",
+  "author": "Slyronit",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Children_playing_in_the_park_at_Unitech-The_Residences,_Sector-33,_Gurgaon.jpg"
+ },
+ "Children playing video games": {
+  "f": "children-playing-video-games.jpg",
+  "author": "Gamesingear",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Children_playing_video_games.jpg"
+ },
+ "Cooking at home": {
+  "f": "cooking-at-home.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_stirring_a_pot_in_a_cozy_kitchen,_enjoying_the_cooking_process.jpg"
+ },
+ "Eating at a restaurant": {
+  "f": "eating-at-a-restaurant.jpg",
+  "author": "Elvert Barnes",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:People_eating_outside_restaurant_Baltimore.jpg"
+ },
+ "Getting around by car": {
+  "f": "getting-around-by-car.jpg",
+  "author": "NOMAD",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Trafficjamdelhi.jpg"
+ },
+ "Getting around by bicycle": {
+  "f": "getting-around-by-bicycle.jpg",
+  "author": "Noah Wulf",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Cyclist_on_North_Jones_Blvd.jpg"
+ },
+ "Going to a concert": {
+  "f": "going-to-a-concert.jpg",
+  "author": "Richard Humphrey",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Heritage_Live_concert_crowd_and_stage_at_Sandringham_2023_-_geograph.org.uk_-_7586057.jpg"
+ },
+ "Visiting a museum": {
+  "f": "visiting-a-museum.jpg",
+  "author": "Anna Korcheva",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Visitors_at_Olga_Pilyuhina%27s_exhibition_%E2%80%9CMeta%E2%80%9D_at_Museum_of_Ukrainian_Diaspora.jpg"
+ },
+ "Writing a letter by hand": {
+  "f": "writing-a-letter-by-hand.jpg",
+  "author": "Fanny (Appleton) Longfellow (1817-1861)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Letter_in_Fanny_Longfellow%27s_handwriting_signed_by_Santa_Claus_to_Ernest_Longfellow,_24_December_1854_(ec3f701e-b2ce-4035-984d-092dd69f79ac).jpg"
+ },
+ "Sending a text message": {
+  "f": "sending-a-text-message.jpg",
+  "author": "Kristin Hardwick",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_texting_on_a_smartphone.jpg"
+ },
+ "Training at a gym": {
+  "f": "training-at-a-gym.jpg",
+  "author": "United States Army photograph",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Patriot-games-weightlifting-competition_50710561662_o.jpg"
+ },
+ "Jogging in a park": {
+  "f": "jogging-in-a-park.jpg",
+  "author": "European Commission (Christophe Licoppe)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Running_in_a_park_in_Brussels_-_2023_-_P060598-547251.jpg"
+ },
+ "An old historic building": {
+  "f": "an-old-historic-building.jpg",
+  "author": "Gustavo Jeronimo from Aranjuez, Spain",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Registan_-_Gusjer.jpg"
+ },
+ "A modern skyscraper": {
+  "f": "a-modern-skyscraper.jpg",
+  "author": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ayuntamiento_y_Shard,_Londres,_Inglaterra,_2014-08-11,_DD_076.JPG"
+ },
+ "Watching a film at the cinema": {
+  "f": "watching-a-film-at-the-cinema.jpg",
+  "author": "Frankie Roberto",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Football_match_in_cinema.jpg"
+ },
+ "Watching a film at home": {
+  "f": "watching-a-film-at-home.jpg",
+  "author": "Vitaly Gariev",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/father-and-son-smiling-on-the-couch-with-popcorn-BQeTqVC07e4"
+ },
+ "Paying with cash": {
+  "f": "paying-with-cash.jpg",
+  "author": "U.S. Navy photo by Photographer’s Mate 1st Class Martin Madd",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:US_Navy_020807-N-0872M-515_A_Shopper_pays_for_his_purchase_at_one_of_the_cashier_counters_inside_the_Navy_Exchange_located_at_Naval_Base_Little_Creek.jpg"
+ },
+ "Paying by card or phone": {
+  "f": "paying-by-card-or-phone.jpg",
+  "author": "ING Nederland",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Betaalpas_en_logo_contactloos_betalen_-_8966256167.jpg"
+ },
+ "Learning with a teacher": {
+  "f": "learning-with-a-teacher.jpg",
+  "author": "Ilmicrofono Oggiono",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Students-in-class-with-teacher-reading.jpg"
+ },
+ "Learning with an AI app": {
+  "f": "learning-with-an-ai-app.jpg",
+  "author": "Samantha (Wiki Ed)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Student_editing_at_Portland_State.jpg"
+ },
+ "Shopping in a supermarket": {
+  "f": "shopping-in-a-supermarket.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Aisle_in_L_Intermarche_supermarket_in_Quebec_City.jpg"
+ },
+ "Shopping at an outdoor market": {
+  "f": "shopping-at-an-outdoor-market.jpg",
+  "author": "Acabashi",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Romford_outdoor_market_at_Market_Place_Romford_London_01.jpg"
+ },
+ "A team working together in an office": {
+  "f": "a-team-working-together-in-an-office.jpg",
+  "author": "Lecturerealius",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Golam_Rabbani_at_an_indoor_planning_meeting.jpg"
+ },
+ "A woman working alone": {
+  "f": "a-woman-working-alone.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Young_woman_working_on_laptop_and_writing_at_home.jpg"
+ },
+ "A large family camping in nature": {
+  "f": "a-large-family-camping-in-nature.jpg",
+  "author": "FOTO:Fortepan — ID 31740: Adományozó/Donor: Jones, Gwen. arc",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Smile,_colorful,_tent,_camping,_family,_camping_furniture,_shades_Fortepan_31740.jpg"
+ },
+ "A man staying in a hotel room": {
+  "f": "a-man-staying-in-a-hotel-room.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Man_packing_luggage_in_a_stylish_hotel_room_with_framed_photographs_on_wall.jpg"
+ },
+ "Women doing sport outdoors": {
+  "f": "women-doing-sport-outdoors.jpg",
+  "author": "European Commission (Christophe Licoppe)",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Running_in_a_park_in_Brussels_-_2023_-_P060598-103671.jpg"
+ },
+ "Women doing sport indoors": {
+  "f": "women-doing-sport-indoors.jpg",
+  "author": "Staff Sgt. Orly Tyrell",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Post_Pregnancy_Pt_Class_DVIDS301829.jpg"
+ },
+ "Three girls reading in a library": {
+  "f": "three-girls-reading-in-a-library.jpg",
+  "author": "jason hu",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/students-studying-at-tables-in-a-library-EP8lBWLFLkg"
+ },
+ "A boy alone at home with a computer": {
+  "f": "a-boy-alone-at-home-with-a-computer.jpg",
+  "author": "nina.bruja",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_boy_in_a_yellow_shirt_plays_games_in_a_computer_shop_in_2007.jpg"
+ },
+ "A family watching TV together": {
+  "f": "a-family-watching-tv-together.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Family_watches_television_together_at_home.jpg"
+ },
+ "Students building a project together in a library": {
+  "f": "students-building-a-project-together-in-a-librar.jpg",
+  "author": "Jim Olive",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:PUBLIC_SCHOOL_STUDENTS_WORK_ON_ECOLOGY_PROJECT_-_NARA_-_543920.jpg"
+ },
+ "An elderly man learning to use a smartphone": {
+  "f": "an-elderly-man-learning-to-use-a-smartphone.jpg",
+  "author": "Grab",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/a-man-and-a-woman-looking-at-a-cell-phone-gz6KtHRPAGM"
+ },
+ "A student on graduation day": {
+  "f": "a-student-on-graduation-day.jpg",
+  "author": "President (1981-1989 : Reagan). White House Photographic Off",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:President_Ronald_Reagan_speaking_at_podium_in_cap_and_gown_at_a_speech_to_the_1982_Graduating_class_of_Eureka_College_in_Eureka_Illinois_-_DPLA_-_c8a30aab02fe3d12a70e7e6f17125e25.jpg"
+ },
+ "Volunteers cleaning a park": {
+  "f": "volunteers-cleaning-a-park.jpg",
+  "author": "NPS",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:At_the_Smith_Bridge_parking_lot_and_picnic_area_volunteers_regularly_pick_up_litter_that_accumulates._(a59c5cdb-8a61-450a-8df4-143af9b7aced).JPG"
+ },
+ "A young traveller at an airport": {
+  "f": "a-young-traveller-at-an-airport.jpg",
+  "author": "Preston A Larimer",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/person-looking-at-airport-flight-board-OO_FQDVGiyA"
+ },
+ "A student studying late at night": {
+  "f": "a-student-studying-late-at-night.jpg",
+  "author": "English106",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Female_student_writing_and_studying_at_dorm_room_desk.jpg"
+ },
+ "Giving a present to a grandmother": {
+  "f": "giving-a-present-to-a-grandmother.jpg",
+  "author": "Gustavo Fring",
+  "license": "Pexels",
+  "url": "https://www.pexels.com/photo/women-and-children-sitting-on-a-sofa-7489249/"
+ },
+ "A family eating plov together": {
+  "f": "a-family-eating-plov-together.jpg",
+  "author": "AIDEPCUL",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Palov_ko%E2%80%98tarayotgan_xizmatchi.jpg"
+ },
+ "A boy walking his dog": {
+  "f": "a-boy-walking-his-dog.jpg",
+  "author": "Bobjgalindo",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_young_child_with_dog_in_an_adventure_in_Henri_Pittier_national_park_in_northern_Maracay,Venezuela.jpg"
+ },
+ "A teenager using an AI assistant": {
+  "f": "a-teenager-using-an-ai-assistant.jpg",
+  "author": "President Of Ukraine",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:In_Zaporizhzhia,_the_President_Visited_an_Underground_School_and_Spoke_with_Children_on_December_12,_2024_-_1.jpg"
+ },
+ "Fans celebrating a football victory": {
+  "f": "fans-celebrating-a-football-victory.jpg",
+  "author": "Agência Brasil",
+  "license": "CC BY 3.0 br",
+  "url": "https://commons.wikimedia.org/wiki/File:Fans_celebrate_the_victory_of_the_Brazilian_team_05.jpg"
+ },
+ "A teacher helping a student": {
+  "f": "a-teacher-helping-a-student.jpg",
+  "author": "DFID",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:A_Lebanese_teacher_lends_a_hand_to_Syrian_children_in_Zaatari,_Jordan.jpg"
+ },
+ "A new building under construction": {
+  "f": "a-new-building-under-construction.jpg",
+  "author": "Ourlib",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Building_Construction_Site,_Elebu.jpg"
+ },
+ "A young person sitting alone with a phone": {
+  "f": "a-young-person-sitting-alone-with-a-phone.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Close-up_of_a_woman_sitting_on_a_yoga_mat_and_checking_her_phone.jpg"
+ },
+ "A student giving a presentation": {
+  "f": "a-student-giving-a-presentation.jpg",
+  "author": "Grupoaula12",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Student_during_presentation.jpg"
+ },
+ "People planting trees": {
+  "f": "people-planting-trees.jpg",
+  "author": "Christian Anold Mosha",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:DUSAFO_planting_trees.jpg"
+ },
+ "A job interview": {
+  "f": "a-job-interview.jpg",
+  "author": "amtec_photos",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_on_a_Job_Interview_-_38826218972.jpg"
+ },
+ "A woman painting a picture": {
+  "f": "a-woman-painting-a-picture.jpg",
+  "author": "Denali National Park and Preserve",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_uses_small_spruce_to_brace_easel_(13371980714).jpg"
+ },
+ "A shopper carrying many bags": {
+  "f": "a-shopper-carrying-many-bags.jpg",
+  "author": "freestocks.org freestocks",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_shopping_car_(Unsplash).jpg"
+ },
+ "A doctor talking to a patient": {
+  "f": "a-doctor-talking-to-a-patient.jpg",
+  "author": "Rhoda Baer (photographer)",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Doctor_explains_x-ray_to_patient.jpg"
+ },
+ "Friends at a birthday party": {
+  "f": "friends-at-a-birthday-party.jpg",
+  "author": "suyash (talk). The original uploader was A suyash at English",
+  "license": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Birthday_party.jpg"
+ },
+ "A runner crossing the finish line": {
+  "f": "a-runner-crossing-the-finish-line.jpg",
+  "author": "John Marino",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pittsburgh_Marathon_Finish_Line_2010.jpg"
+ },
+ "A man watching the news": {
+  "f": "a-man-watching-the-news.jpg",
+  "author": "CardMapr.nl",
+  "license": "Unsplash",
+  "url": "https://unsplash.com/photos/man-in-white-dress-shirt-holding-white-ceramic-mug-ufXvft3MBNg"
+ },
+ "Friends and family celebrating a happy event": {
+  "f": "friends-and-family-celebrating-a-happy-event.jpg",
+  "author": "Jason Hutchens from Sydney, Australia",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Toasting-Wedding_celebration.jpg"
+ },
+ "A man thinking about a difficult decision": {
+  "f": "a-man-thinking-about-a-difficult-decision.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Man_thinking_on_Recife.jpg"
+ },
+ "A group of colleagues working on a project together": {
+  "f": "a-group-of-colleagues-working-on-a-project-toget.jpg",
+  "author": "UCT MOOCs",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Team_workshop.jpg"
+ },
+ "A young man holding a trophy": {
+  "f": "a-young-man-holding-a-trophy.jpg",
+  "author": "Msarhan13",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Sarhan_holding_trophy_for_the_Egyptian_Super_Cup.jpg"
+ },
+ "Two friends making up after an argument": {
+  "f": "two-friends-making-up-after-an-argument.jpg",
+  "author": "D. Sharon Pruitt from Hill Air Force Base, Utah, USA",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Two_Friends_In_The_Woods.jpg"
+ },
+ "A child about to jump into a swimming pool": {
+  "f": "a-child-about-to-jump-into-a-swimming-pool.jpg",
+  "author": "Brandon Morgan littleppl85",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Children_backyard_swimming_(Unsplash_XtOKVEyHP2s).jpg"
+ },
+ "A young woman standing at a crossroads": {
+  "f": "a-young-woman-standing-at-a-crossroads.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Woman_walking_on_a_road_in_the_woods.jpg"
+ },
+ "A teenager looking after a younger brother": {
+  "f": "a-teenager-looking-after-a-younger-brother.jpg",
+  "author": "Nealbuys",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Brother_and_sister_love.jpg"
+ }
+}

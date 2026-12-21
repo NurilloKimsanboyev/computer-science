@@ -115,7 +115,7 @@ export async function catalog(): Promise<CatalogTrack[]> {
     if (t.kind === "builtin") {
       const sec = lessonSections.find((s) => s.id === t.slug);
       if (!sec) continue;
-      out.push({ ...base(t), href: builtinHref(t.slug), lessons: sec.lessons.map((l) => ({ title: l.title, href: l.href, module: "" })) });
+      out.push({ ...base(t), href: builtinHref(t.slug), lessons: sec.lessons.map((l) => ({ title: l.title, href: l.href, module: l.module ?? "" })) });
     } else {
       const ls = lessons
         .filter((l) => l.track_id === t.id && l.ptitle)

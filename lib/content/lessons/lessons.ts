@@ -5,10 +5,10 @@ import { internetLessons, securityLessons } from "./topics";
 import { filesLessons, networkLessons } from "./topics2";
 import { typingLessons } from "./typing";
 import { progLessons } from "./programming";
-import { aiLessons } from "./aiLessons";
+import { aiLessons, aiModuleOf } from "./aiLessons";
 import { windowsLessons } from "./windows";
 
-export type LessonRef = { href: string; title: string };
+export type LessonRef = { href: string; title: string; module?: string };
 export type LessonSection = { id: string; label: string; emoji: string; lessons: LessonRef[] };
 
 export const lessonSections: LessonSection[] = [
@@ -31,7 +31,7 @@ export const lessonSections: LessonSection[] = [
     id: "ai",
     label: "AI va prompt",
     emoji: "🤖",
-    lessons: [...aiLessons.map((l) => ({ href: `/ai/${l.slug}`, title: l.title })), { href: "/ai/lab", title: "Erkin prompt laboratoriyasi" }],
+    lessons: [...aiLessons.map((l) => ({ href: `/ai/${l.slug}`, title: l.title, module: aiModuleOf(l) })), { href: "/ai/lab", title: "Erkin prompt laboratoriyasi", module: "Amaliyot" }],
   },
   { id: "builder", label: "Yig'ish (3D)", emoji: "🔧", lessons: [{ href: "/builder", title: "Kompyuter yig'ish simulyatori" }] },
   {

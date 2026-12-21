@@ -5,7 +5,13 @@ export type AiLesson = Lesson & {
   lab: string;
   /** Laboratoriyadagi vazifa */
   task: string;
+  /** Modul nomi (bo'lmasa — 1-modul) */
+  module?: string;
 };
+
+/** Yo'nalish modullari */
+export const AI_BASICS = "1-modul: AI va prompt asoslari";
+export const BUILDER = "2-modul: AI bilan o'z dasturingizni yarating";
 
 export const aiLessons: AiLesson[] = [
   {
@@ -411,6 +417,356 @@ console.log(summa);`,
     lab: `Sen tajribali o'qituvchisan. [Mavzu] bo'yicha [sinf/kurs] o'quvchilari uchun [soni] ta test savoli tuz. Har savolda 4 ta variant bo'lsin, to'g'ri javobni oxirida alohida ro'yxatda ber. Savollar oddiydan murakkabga qarab borsin. Faqat o'zbek tilida.`,
     task: "Bu shablondagi [ ] joylarni to'ldirib sinang. Keyin o'zingizning 10 ta shabloningizdan birinchisini yozib, baholang.",
   },
+  /* ================= 2-MODUL: AI BILAN O'Z DASTURINGIZNI YARATING ================= */
+  {
+    module: BUILDER,
+    slug: "builder-start",
+    title: "Kod yodlamasdan dastur yaratish: yangi usul",
+    emoji: "🚀",
+    tagline: "AI yozadi, siz boshqarasiz: dasturchilikning yangi qoidalari",
+    what:
+      "Bugun dastur yaratish uchun yuzlab buyruqni yoddan bilish shart emas. Claude Code, Codex, Cursor kabi AI yordamchilar kodni sekundlarda yozadi. Lekin ular nima kerakligini bilmaydi va xato ham qiladi. Shuning uchun qadrli odam — AI'ga aniq vazifa bera oladigan, u yozgan kodni tekshiradigan va natijada odamlarning real muammosini hal qiladigan odam. Bu modulda siz nazariya emas, 4 ta haqiqiy loyiha va bir nechta mini o'yin-dasturlarni AI bilan birga yaratasiz.",
+    how: [
+      "Kompyuterga VS Code (bepul kod muharriri) va tanlagan AI yordamchingizni o'rnating.",
+      "Ish stolida loyiha uchun bo'sh papka oching va uni VS Code'da oching.",
+      "AI'ga kichik, aniq vazifa bering va u yozgan kodni o'z kompyuteringizda ishga tushiring.",
+      "Tushunmagan har bir qatorni AI'dan oddiy tilda tushuntirib berishni so'rang.",
+      "Ishlaydigan natijani GitHub'ga saqlang — bu sizning portfoliongiz bo'ladi.",
+    ],
+    parts: [
+      { name: "1-ko'nikma: aniq vazifa berish", desc: "\"Sayt qil\" emas, \"o'quv markazi uchun kurslar ro'yxati va ro'yxatdan o'tish tugmasi bor bitta sahifa\" deb so'rash." },
+      { name: "2-ko'nikma: kodni tekshirish", desc: "AI tez yozadi, lekin har doim to'g'ri emas. Masalan, to'lov kodida pul ikki marta yechilmasligini tekshirish odamning ishi." },
+      { name: "3-ko'nikma: foyda keltirish", desc: "Dastur kimningdir vaqtini tejashi yoki daromad keltirishi kerak: do'kon egasining qog'ozdagi hisobini botga o'tkazish kabi." },
+      { name: "VS Code", desc: "AI yozgan kodni ko'rish, o'qish va tuzatish uchun bepul muharrir (code.visualstudio.com)." },
+      { name: "Claude Code / Codex", desc: "Kompyuteringizdagi papkada fayllarni o'zi yaratib, kod yozadigan AI yordamchilar (claude.com, chatgpt.com/codex)." },
+      { name: "GitHub", desc: "Kodingizni saqlaydigan va ish beruvchiga ko'rsatadigan sayt (github.com)." },
+    ],
+    specs: [
+      { k: "Kuniga", v: "1–2 soat amaliyot" },
+      { k: "Haftasiga", v: "Kamida bitta ishlaydigan natija" },
+      { k: "Yo'l", v: "4 loyiha · ~12 hafta" },
+      { k: "Asosiy qoida", v: "Har kuni kodni ishga tushiring" },
+    ],
+    facts: ["Tajribali dasturchilar ham bugun kodning katta qismini AI bilan yozadi — ularning asosiy ishi to'g'ri vazifa qo'yish va natijani tekshirishga aylanmoqda."],
+    tips: [
+      "Kunlik tartib (90 daqiqa): 15 daq — bugungi kichik vazifani yozish, 35 daq — AI bilan yaratish, 25 daq — kodni o'qib tekshirish, 15 daq — xatolarni tuzatib saqlash.",
+      "Video darslarni ko'p ko'rib, kod yozmay qolmang. Birinchi kundanoq kichik bo'lsa ham o'z loyihangizni boshlang.",
+    ],
+    warns: ["Bepul AI tariflari kichik mashqlarga yetadi, katta loyiha uchun pullik obuna kerak bo'lishi mumkin. Narxni faqat rasmiy saytdan tekshiring."],
+    lab: "Men dasturlashni AI yordamida o'rganmoqchiman. Kompyuterimda VS Code o'rnatilgan, boshqa tajribam yo'q. Menga birinchi kun uchun 4 qadamli aniq reja tuz: papka ochish, AI'ga birinchi oddiy vazifa berish, natijani brauzerda tekshirish va GitHub'ga saqlash. Har qadamni oddiy tilda, texnik so'zlarni izohlab yoz.",
+    task: "AI bergan rejani bajarib ko'ring. Qaysi qadamda qiyinchilik bo'lsa, xuddi o'sha joyni AI'dan batafsilroq so'rang va rejani o'zingizga moslang.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-formula",
+    title: "AI'ga vazifa berish formulasi: KVCNT",
+    emoji: "🧩",
+    tagline: "Kontekst · Vazifa · Cheklov · Natija · Tekshiruv",
+    what:
+      "AI xayolingizni o'qiy olmaydi. \"Bot yozib ber\" degan so'rovga u o'zi taxmin qilgan narsani yozadi va siz kutgan natija chiqmaydi. Dasturchi uchun eng foydali odat — har vazifani 5 qismdan iborat qilib yozish: KONTEKST (loyiha nima, qaysi texnologiya), VAZIFA (aynan qaysi funksiya kerak), CHEKLOV (nimani ishlatmaslik, qanday qoidalar), NATIJA (qaysi faylga, qanday ko'rinishda) va TEKSHIRUV (to'g'ri ishlashini qanday sinash).",
+    how: [
+      "KONTEKST: \"Python va aiogram 3 da kichik kafe uchun yetkazib berish botini qilyapman.\"",
+      "VAZIFA: \"Foydalanuvchi /start bosganda menyu chiqsin, mahsulot tanlab, telefon raqamini yuborsin.\"",
+      "CHEKLOV: \"Hozircha ma'lumotlar bazasi ulamang, buyurtmani admin'ga oddiy xabar qilib yuboring.\"",
+      "NATIJA: \"Hammasini bitta main.py faylga yozing, kerakli kutubxonalar ro'yxatini alohida bering.\"",
+      "TEKSHIRUV: \"Botni kompyuterimda ishga tushirib, xatosiz ishlashini tekshirish qadamlarini yozing.\"",
+    ],
+    parts: [
+      { name: "Kontekst", desc: "Loyiha kim uchun, nima uchun va qaysi til/kutubxonada." },
+      { name: "Vazifa", desc: "Bitta aniq funksiya. Katta loyihani kichik vazifalarga bo'ling." },
+      { name: "Cheklov", desc: "Ishlatilmaydigan narsalar, kod qoidalari, hajm chegarasi." },
+      { name: "Natija", desc: "Fayl nomlari, tuzilma, izohlar tili." },
+      { name: "Tekshiruv", desc: "Kod ishlashini qanday sinash: qadamlar, misol ma'lumotlar, testlar." },
+      { name: "Avval reja", desc: "Katta loyihada \"hozir kod yozma, avval reja va savollaringni yoz\" deb boshlash." },
+    ],
+    specs: [
+      { k: "Yomon", v: "\"Telegram bot yozib ber\"" },
+      { k: "Yaxshi", v: "5 qismli aniq vazifa" },
+      { k: "Bir so'rovda", v: "Bitta funksiya" },
+      { k: "Murakkab ishda", v: "Avval reja, keyin kod" },
+    ],
+    facts: ["AI'ga \"menga savollar ber\" deb yozsangiz, u siz unutgan muhim tafsilotlarni o'zi so'raydi va natija ancha aniq chiqadi."],
+    tips: ["Yaxshi ishlagan vazifa matnlaringizni saqlab boring — keyingi loyihalarda shablon bo'lib xizmat qiladi."],
+    lab: `Quyidagi yomon promptni KVCNT formulasi (Kontekst, Vazifa, Cheklov, Natija, Tekshiruv) bo'yicha qayta yozib ber va har bir qismni nima uchun qo'shganingni qisqa tushuntir:
+
+"Menga o'quv markazi uchun sayt qilib ber."`,
+    task: "AI yozgan yaxshilangan promptni o'zingizning g'oyangizga (masalan, sport zali, kitob do'koni) moslab qayta yozing. Keyin \"Promptimni baholash\" tugmasi bilan baholating.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-expense",
+    title: "1-loyiha: Xarajat hisoblagich (HTML, CSS, JS)",
+    emoji: "💰",
+    tagline: "Brauzerda ishlaydigan birinchi ilovangiz — 1–2 hafta",
+    what:
+      "Birinchi loyiha — kundalik xarajatlarni yozib boradigan va jami summani hisoblaydigan veb ilova. U bitta HTML sahifada ishlaydi, server kerak emas. Shu kichik loyihada dasturlashning asosiy tushunchalari bilan tanishasiz: o'zgaruvchi, funksiya, ro'yxat, tugma bosilganda kod ishlashi va ma'lumotni brauzer xotirasida (localStorage) saqlash.",
+    how: [
+      "Yangi papka oching va AI'ga KVCNT formulasi bilan birinchi vazifani bering (pastdagi laboratoriyada tayyor namuna bor).",
+      "Xarajat nomi va summasi kiritiladigan sahifa tuzilishini yaratib, brauzerda oching.",
+      "Qo'shish tugmasi, ro'yxat va jami summani hisoblash mantiqini qo'shtiring.",
+      "Sahifa yangilanganda ma'lumot o'chmasligi uchun localStorage'ga saqlashni so'rang.",
+      "Har bir xarajat yonida o'chirish tugmasi bo'lsin; tayyor kodni Git bilan saqlang.",
+    ],
+    parts: [
+      { name: "O'zgaruvchi", desc: "Dastur ichida ma'lumotni vaqtincha saqlaydigan \"quti\" (masalan, jami summa)." },
+      { name: "Funksiya", desc: "Bitta ishni bajaradigan buyruqlar to'plami: qo'shish, o'chirish, hisoblash." },
+      { name: "Hodisa (event)", desc: "Tugma bosilganda ishga tushadigan kod." },
+      { name: "localStorage", desc: "Brauzer xotirasi: sahifa yopilsa ham ma'lumot saqlanadi." },
+      { name: "Git", desc: "Kod o'zgarishlarini tarix qilib saqlaydi, xato bo'lsa ortga qaytaradi." },
+    ],
+    specs: [
+      { k: "Texnologiya", v: "HTML · CSS · JavaScript" },
+      { k: "Muddat", v: "1–2 hafta" },
+      { k: "Tayyor, agar", v: "Qo'shish, o'chirish, jami summa ishlaydi" },
+      { k: "Va", v: "Yangilaganda ma'lumot o'chmaydi" },
+    ],
+    facts: ["Bunday kichik ilovalar — \"kundalik\", \"vazifalar ro'yxati\", \"xarajatlar\" — ko'p dasturchilarning birinchi portfolio loyihasi bo'lgan."],
+    tips: [
+      "Tayyor kodni \"Dasturlash → Erkin kod maydoni\" bo'limidagi \"HTML / CSS / JS (sahifa)\" oynasiga qo'yib darhol sinab ko'rishingiz mumkin. Ma'lumot saqlanishini tekshirish uchun esa faylni .html qilib kompyuterda oching.",
+      "Keyingi qadam g'oyalari: xarajat turlari (oziq-ovqat, transport), oy bo'yicha filtr, eng katta xarajatni ajratib ko'rsatish.",
+    ],
+    lab: `KONTEKST: Men dasturlashni endi o'rganyapman. HTML, CSS va JavaScript'da bitta index.html faylidan iborat kichik veb ilova qilmoqchiman.
+VAZIFA: Kundalik xarajat hisoblagich: xarajat nomi va summasi kiritiladigan maydonlar, "Qo'shish" tugmasi, qo'shilgan xarajatlar ro'yxati va pastda jami summa. Har bir xarajat yonida o'chirish tugmasi bo'lsin.
+CHEKLOV: Hech qanday kutubxona ishlatma, faqat oddiy JavaScript. Ma'lumotlar localStorage'da saqlansin.
+NATIJA: Hammasini bitta index.html fayliga yoz, izohlar o'zbek tilida bo'lsin.
+TEKSHIRUV: Oxirida dastur to'g'ri ishlashini tekshirish uchun 3 ta qadam yoz va har bir qism nima qilishini oddiy tilda tushuntir.`,
+    task: "AI bergan kodni Erkin kod maydonida yoki index.html faylida ishga tushiring. Keyin AI'dan bitta yangi funksiya so'rang: masalan, xarajat turlarini tanlash yoki eng katta xarajatni qizil rangda ko'rsatish.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-review",
+    title: "AI yozgan kodni tekshirish va xatolarni tuzatish",
+    emoji: "🔍",
+    tagline: "Tekshirish ro'yxati, xato matnini o'qish va 6 ta keng tarqalgan xato",
+    what:
+      "AI yozgan kodni ko'r-ko'rona ishlatish — eng katta xato. Kod bugun ishlasa ham, ertaga xato chiqsa, uni tushunmagan odam tuzata olmaydi. Shuning uchun har safar oddiy tekshirish ro'yxatidan o'ting. Xato chiqsa — xato matnini o'qing (u ko'pincha nima bo'lganini aytadi), so'ng kod bilan birga AI'ga ko'rsating va nega shunday bo'lganini so'rang.",
+    how: [
+      "Kod kompyuteringizda xatosiz ishga tushdimi? Har bir qator nima qilishini tushunasizmi?",
+      "Parol, token va maxfiy kalitlar kod ichida ochiq qolib ketmadimi?",
+      "Foydalanuvchi noto'g'ri ma'lumot kiritsa (bo'sh maydon, harf o'rniga son), dastur qotib qolmaydimi?",
+      "Asosiy funksiyalarni o'zingiz sinab ko'rdingizmi? AI'dan test yozib berishni so'radingizmi?",
+      "Ishlayotgan holatni git commit bilan saqladingizmi?",
+    ],
+    parts: [
+      { name: "Xato matni (error)", desc: "Terminal yoki brauzer konsolidagi xabar: xato turi, fayl va qator raqamini ko'rsatadi." },
+      { name: "Debugging", desc: "Xato sababini bosqichma-bosqich topish." },
+      { name: "Edge case", desc: "Chekka holatlar: bo'sh kiritish, juda katta son, salbiy summa." },
+      { name: "Test", desc: "Kod to'g'ri ishlashini avtomatik tekshiruvchi kichik dastur." },
+      { name: "Commit", desc: "Ishlaydigan holatni Git tarixiga yozib qo'yish — orqaga qaytish nuqtasi." },
+    ],
+    specs: [
+      { k: "Xato 1", v: "Tushunmay nusxalash → har qismini tushuntirtiring" },
+      { k: "Xato 2", v: "Juda katta vazifa → kichik qismlarga bo'ling" },
+      { k: "Xato 3", v: "Xato matnini o'qimaslik → avval o'qing, keyin so'rang" },
+      { k: "Xato 4", v: "Git ishlatmaslik → har ishlagan holatda commit" },
+      { k: "Xato 5", v: "Faqat video ko'rish → har kuni kod yozing" },
+      { k: "Xato 6", v: "Qiyin joyda tashlab ketish → kichik loyihani oxiriga yetkazing" },
+    ],
+    facts: ["Xato xabarlarining aksariyati inglizcha, lekin ular qolip bo'yicha yoziladi: bir necha o'nlab xato turini tanisangiz, ko'pini o'zingiz tushunasiz."],
+    tips: ["Tushunarsiz qatorni belgilab, AI'ga \"shu qismni 12 yoshli bolaga tushuntirgandek tushuntir\" deb yozing."],
+    warns: ["AI xatoni tuzatayotganda boshqa joyini buzib qo'yishi mumkin. Shuning uchun har tuzatishdan oldin ishlaydigan holatni commit qiling."],
+    lab: `Mening xarajat hisoblagichimda xato bor: summalarni qo'shsam, 15000 va 20000 ning jami "1500020000" bo'lib chiqyapti. Mana kod:
+
+let jami = "";
+for (const x of xarajatlar) {
+  jami = jami + x.summa;
+}
+document.getElementById("jami").textContent = jami;
+
+Xato sababini oddiy tilda tushuntir, to'g'ri kodni ko'rsat va bunday xato yana chiqmasligi uchun nimaga e'tibor berishimni ayt.`,
+    task: "AI tushuntirgan sababni o'z so'zingiz bilan bir jumlada yozing. Keyin AI'dan shu dastur uchun foydalanuvchi bo'sh yoki manfiy summa kiritsa nima bo'lishini tekshiradigan 3 ta holat so'rang.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-bot",
+    title: "2-loyiha: Do'kon uchun Telegram bot (Python)",
+    emoji: "🤖",
+    tagline: "Buyurtma qabul qiladigan bot: API, .env, SQLite — 3–5 hafta",
+    what:
+      "Ikkinchi loyiha — kichik do'kon uchun buyurtma qabul qiladigan Telegram bot. Mijoz /start bosadi, bot undan ismi, telefon raqami va nima olmoqchiligini ketma-ket so'raydi, buyurtmani bazaga saqlaydi va do'kon egasiga xabar yuboradi. Bu loyihada real dasturlar qanday \"gaplashishini\" (API), maxfiy kalitni qanday saqlashni va ma'lumotlar bazasi bilan ishlashni o'rganasiz.",
+    how: [
+      "Telegram'da @BotFather orqali yangi bot oching va uning tokenini oling.",
+      "Loyiha papkasini oching, AI'dan tokenni .env fayldan o'qiydigan bot asosini yozdiring.",
+      "Mijozdan ism, telefon va mahsulotni ketma-ket so'raydigan qadamlarni qo'shing.",
+      "Buyurtmalarni SQLite bazasiga saqlang va do'kon egasiga xabar yuboring.",
+      "Botni o'zingiz va do'stingiz bilan sinab, xato chiqqan joylarni tuzating.",
+    ],
+    parts: [
+      { name: "API", desc: "Sizning kodingiz va Telegram o'rtasida xabarlarni tashuvchi \"ko'prik\"." },
+      { name: "Token", desc: "Botning maxfiy kaliti. Kim bilsa, botingizni boshqara oladi." },
+      { name: ".env fayl", desc: "Maxfiy kalitlarni koddan alohida saqlaydigan fayl; GitHub'ga yuklanmaydi." },
+      { name: "SQLite", desc: "Bitta fayldan iborat oddiy ma'lumotlar bazasi: buyurtmalar jadvali." },
+      { name: "Holatlar (FSM)", desc: "Botning \"hozir ism so'rayapman\", \"endi telefon\" kabi bosqichlari." },
+    ],
+    specs: [
+      { k: "Texnologiya", v: "Python · aiogram · SQLite · .env" },
+      { k: "Muddat", v: "3–5 hafta" },
+      { k: "Tayyor, agar", v: "Mijoz buyurtmani oxirigacha qoldira oladi" },
+      { k: "Va", v: "Token kod ichida ochiq turmaydi" },
+    ],
+    facts: ["Mahalliy bizneslarda buyurtma, navbat va eslatma botlari juda ko'p so'raladi — bu yangi boshlovchi uchun birinchi pullik buyurtma bo'lishi mumkin."],
+    tips: ["Xato chiqsa, terminaldagi xato matnining oxirgi 5–10 qatorini to'liq nusxalab AI'ga bering — sababni tez topadi."],
+    warns: ["Tokenni hech qachon chatga, GitHub'ga yoki skrinshotga qo'ymang. Tasodifan oshkor bo'lsa, @BotFather'da darhol yangilang (/revoke)."],
+    lab: `KONTEKST: Python va aiogram 3 kutubxonasida kichik gul do'koni uchun Telegram bot yozmoqchiman. Dasturlashda yangi boshlovchiman.
+VAZIFA: Mijoz /start bosganda bot undan ketma-ket ismini, telefon raqamini va qaysi gulni olmoqchiligini so'rasin. Oxirida buyurtmani tasdiqlash uchun qisqa xulosa ko'rsatsin.
+CHEKLOV: Bot tokeni faqat .env faylidan o'qilsin. Buyurtmalar SQLite bazasiga saqlansin. Murakkab arxitektura kerak emas.
+NATIJA: Loyiha fayllari ro'yxatini va har bir faylning kodini ber. requirements.txt ham bo'lsin.
+TEKSHIRUV: Botni Windows kompyuterida ishga tushirish va buyurtma bazaga yozilganini tekshirish qadamlarini yoz.`,
+    task: "AI'dan botga yana bitta imkoniyat qo'shishni so'rang: do'kon egasi /buyurtmalar buyrug'i bilan bugungi buyurtmalar ro'yxatini ko'ra olsin. Bu buyruq faqat egasiga ishlashi uchun nima qilish kerakligini ham so'rang.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-pos",
+    title: "3-loyiha: Do'kon uchun POS (kassa) tizimi",
+    emoji: "🧾",
+    tagline: "Sotuv, ombor, hisobot va kassir/egasi rollari — 6–9 hafta",
+    what:
+      "Uchinchi loyiha — haqiqiy kichik biznes dasturi: kassir mahsulotni tanlab sotadi, ombordagi qoldiq o'zi kamayadi, do'kon egasi esa kunlik tushumni ko'radi. Bu katta loyiha, shuning uchun uni AI bilan \"avval reja, keyin kod\" usulida qurasiz: avval ma'lumotlar bazasi jadvallari va texnologiyalar tanlanadi, keyin har bir qism alohida yoziladi va testdan o'tkaziladi.",
+    how: [
+      "AI'dan kod emas, reja so'rang: eng sodda texnologiyalar va jadvallar (mahsulotlar, sotuvlar, foydalanuvchilar) qanday bog'lanishi.",
+      "Rejani tasdiqlagach, login qismini yozing: kassir va do'kon egasi alohida kiradi.",
+      "Ombor sahifasi: mahsulot qo'shish, tahrirlash, o'chirish va qoldiqni ko'rish (CRUD).",
+      "Kassa oynasi: sotuv qilinganda ombordagi son darhol kamayadi.",
+      "Kunlik hisobot sahifasi va hisob-kitob uchun avtomatik testlar.",
+    ],
+    parts: [
+      { name: "Jadvallar va bog'lanish", desc: "Sotuv qaysi mahsulot va qaysi kassirga tegishli ekanini bog'lash." },
+      { name: "CRUD", desc: "Create, Read, Update, Delete — qo'shish, o'qish, o'zgartirish, o'chirish." },
+      { name: "Rollar", desc: "Kassir faqat sotuvni, egasi esa ombor va foydani ko'radi." },
+      { name: "Test", desc: "Sotuv va qoldiq hisobida xato bo'lmasligini kod o'zi tekshiradi." },
+      { name: "Reja rejimi", desc: "\"Hozir kod yozma, avval reja ber\" — katta ishda xatolarni oldindan kamaytiradi." },
+    ],
+    specs: [
+      { k: "Texnologiya", v: "Veb ilova · baza · login" },
+      { k: "Muddat", v: "6–9 hafta" },
+      { k: "Tayyor, agar", v: "Sotuvda qoldiq to'g'ri kamayadi" },
+      { k: "Va", v: "Rollar ajratilgan, testlar o'tadi" },
+    ],
+    facts: ["Kichik do'konlar uchun oddiy kassa dasturlari hali ham ko'p joyda daftar va kalkulyator bilan almashtirilmagan — bu katta bozor."],
+    tips: ["Har bir katta qismni alohida suhbatda (yoki alohida vazifada) yozdiring va tugagach commit qiling — AI kontekstni yo'qotmaydi, siz esa orqaga qaytish nuqtasiga ega bo'lasiz."],
+    warns: ["Parollarni bazaga ochiq matn holida saqlamang — AI'dan ularni xeshlash (masalan, bcrypt) orqali saqlashni so'rang."],
+    lab: `Kichik oziq-ovqat do'koni uchun POS (kassa) veb ilovasi qilmoqchiman: mahsulotlar ombori, kassa orqali sotuv, kunlik hisobot, kassir va do'kon egasi uchun alohida login. Hozir kod YOZMA. Avval:
+1) yangi boshlovchi uchun eng sodda texnologiyalarni tanlab, sababini tushuntir;
+2) ma'lumotlar bazasi jadvallari va ular qanday bog'lanishini sxema qilib ko'rsat;
+3) loyihani 5 ta kichik bosqichga bo'l;
+4) men javob berishim kerak bo'lgan 3 ta aniqlashtiruvchi savol ber.`,
+    task: "AI bergan savollarga javob yozing va rejani o'zingizga moslang. Keyin faqat 1-bosqich uchun KVCNT formulasi bilan alohida vazifa matnini tuzing.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-own",
+    title: "4-loyiha: Real muammo, deploy va portfolio",
+    emoji: "🌍",
+    tagline: "Tanishingiz uchun dastur yarating va internetga chiqaring — 10–12 hafta",
+    what:
+      "Yakuniy loyihada siz o'quv mashqini emas, atrofingizdagi haqiqiy muammoni hal qilasiz. Tanish tadbirkor yoki do'stingizdan ishida nima ko'p vaqt olishini so'rang: buyurtmalarni daftarga yozish, navbat, mijozlar ro'yxati… Shu muammo uchun 1–2 ta asosiy funksiyasi bor oddiy dastur yaratasiz, uni internetga joylaysiz (deploy), haqiqiy foydalanuvchiga berasiz va fikriga qarab yaxshilaysiz.",
+    how: [
+      "Muammo toping: odamlar qo'lda qilayotgan, takrorlanadigan va sekin ishni kuzating.",
+      "AI'dan reja so'rang va unga avval biznes haqida aniqlashtiruvchi savollar berishini ayting.",
+      "Eng kerakli 1–2 funksiyani yarating — ortiqcha imkoniyatlarni keyinga qoldiring.",
+      "Dasturni Vercel, Netlify kabi bepul tarifli xizmatga joylab, havola oling.",
+      "Havolani foydalanuvchiga bering, kuzating, xatolarni tuzating; GitHub'da README va 1 daqiqalik video demo qiling.",
+    ],
+    parts: [
+      { name: "Muammo topish", desc: "Eng yaxshi g'oya — siz ko'rgan, odamlar shikoyat qilgan real ish." },
+      { name: "MVP", desc: "Eng kichik ishlaydigan versiya: faqat asosiy funksiya, lekin to'liq ishlaydi." },
+      { name: "Deploy", desc: "Dasturni kompyuteringizdan internetga chiqarib, hamma ochadigan qilish." },
+      { name: "Fikr-mulohaza", desc: "Foydalanuvchi qanday ishlatishini kuzatish va shunga qarab yaxshilash." },
+      { name: "Portfolio", desc: "GitHub'dagi toza README + qisqa video: ish beruvchiga eng yaxshi rezyume." },
+    ],
+    specs: [
+      { k: "Muddat", v: "10–12 hafta" },
+      { k: "Tayyor, agar", v: "Internetda xatosiz ishlaydi" },
+      { k: "Va", v: "Kamida 1 real odam ishlatdi" },
+      { k: "Va", v: "README + video demo bor" },
+    ],
+    facts: ["Ish beruvchilar ko'pincha sertifikatdan ko'ra, odamlar haqiqatan ishlatgan bitta loyihani qadrlaydi."],
+    tips: ["Dasturda 3 tadan ko'p asosiy tugma bo'lmasin — oddiy dasturni odamlar tezroq qabul qiladi."],
+    lab: `Tanishimning sartaroshxonasida mijozlar navbati daftarga yoziladi va ko'pincha chalkashib ketadi. Shu ishni osonlashtiradigan oddiy veb-dastur qilmoqchiman. Kod yozishdan oldin menga biznes haqida 3 ta aniqlashtiruvchi savol ber. Keyin eng sodda texnologiyalarni tanla va dasturda faqat 3 ta asosiy tugma bo'ladigan reja tuz.`,
+    task: "Bu misol o'rniga o'zingiz bilgan real muammoni yozing (do'kon, o'quv markazi, oila, mahalla). AI'ning savollariga javob berib, birinchi haftalik rejangizni tuzing.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-games",
+    title: "Bonus: 1 kunda o'z o'yiningizni yarating",
+    emoji: "🎮",
+    tagline: "Brauzer o'yinlari: viktorina, ilon, tez yozish poygasi",
+    what:
+      "Dasturlashga qiziqishni oshirishning eng yaxshi yo'li — o'z o'yiningizni yaratish va do'stlaringizga o'ynatish. Oddiy brauzer o'yinlari bitta HTML faylda yoziladi va xuddi katta loyihalardagidek ko'nikmalarni o'rgatadi: holat (ochko, hayot), takrorlanuvchi sikl, klaviatura va tugma hodisalari, tasodifiy sonlar. O'yinni bosqichma-bosqich, har safar bitta yangi imkoniyat qo'shib yarating.",
+    how: [
+      "Eng sodda versiyani so'rang: masalan, faqat harakatlanadigan ilon yoki 3 ta savolli viktorina.",
+      "Ishlayotganini tekshiring, keyin bitta yangilik qo'shtiring: ochko, taymer, darajalar.",
+      "Ovoz, animatsiya va rang bilan o'yinni \"jonlantiring\".",
+      "Eng yaxshi natijani localStorage'da saqlab, rekord jadvali qiling.",
+      "O'yinni do'stlaringizga yuboring va ularning fikriga qarab yaxshilang.",
+    ],
+    parts: [
+      { name: "Viktorina", desc: "Savollar, variantlar, ochko va natija sahifasi — o'zbek tilidagi savollar bilan." },
+      { name: "Ilon (Snake)", desc: "Canvas, klaviatura strelkalari va o'yin sikli bilan tanishish." },
+      { name: "Tez yozish poygasi", desc: "Taymer, so'zlarni solishtirish va tezlikni (so'z/daqiqa) hisoblash." },
+      { name: "Xotira o'yini", desc: "Juft kartalarni topish: massivlar va aralashtirish (shuffle)." },
+      { name: "Sonni top", desc: "Kompyuter o'ylagan sonni topish: shartlar va tasodifiy son." },
+    ],
+    specs: [
+      { k: "Texnologiya", v: "Bitta HTML fayl" },
+      { k: "Vaqt", v: "1–3 soat" },
+      { k: "Usul", v: "Har safar bitta yangilik" },
+      { k: "Sinash", v: "Erkin kod maydonida" },
+    ],
+    facts: ["Ko'plab mashhur dasturchilar birinchi kodini o'yin yasash uchun yozgan — o'yin natijani darhol ko'rsatgani uchun o'rganish tezlashadi."],
+    tips: ["AI'ga \"kod bitta faylda, kutubxonasiz, izohlar o'zbek tilida bo'lsin\" deb yozing — kodni o'qish va o'zgartirish oson bo'ladi."],
+    lab: `KONTEKST: Bitta HTML faylda kutubxonasiz brauzer o'yini qilmoqchiman, dasturlashda yangiman.
+VAZIFA: Kompyuter haqida 5 ta savolli viktorina: har savolda 4 ta variant, to'g'ri javobga yashil, xatoga qizil rang, oxirida natija va "Qayta o'ynash" tugmasi.
+CHEKLOV: Faqat HTML, CSS va oddiy JavaScript. Savollar o'zbek tilida.
+NATIJA: Bitta to'liq index.html kodi, izohlar o'zbekcha.
+TEKSHIRUV: O'yin to'g'ri ishlashini tekshirish uchun 3 ta qadam yoz.`,
+    task: "Kodni Erkin kod maydonidagi \"HTML / CSS / JS (sahifa)\" oynasida ishga tushiring. Keyin AI'dan bitta yangilik so'rang: har savolga 15 soniyalik taymer yoki eng yaxshi natijani saqlash.",
+  },
+  {
+    module: BUILDER,
+    slug: "builder-ideas",
+    title: "Mini loyihalar banki: 10 ta g'oya va tayyor vazifalar",
+    emoji: "💡",
+    tagline: "Bugunoq boshlash mumkin bo'lgan foydali kichik dasturlar",
+    what:
+      "Asosiy loyihalar orasida yoki ulardan keyin qo'lingizni \"qizdirish\" uchun kichik, lekin foydali dasturlar yarating. Har biri 1–3 soatlik ish va har biri yangi narsa o'rgatadi. Eng muhimi — ularni o'zingiz yoki oilangiz haqiqatan ishlatadigan qilib yarating: shunda dastur yaxshilash uchun motivatsiya o'z-o'zidan paydo bo'ladi.",
+    how: [
+      "Ro'yxatdan o'zingizga eng foydali bitta g'oyani tanlang.",
+      "KVCNT formulasi bilan AI'ga vazifa yozing (pastdagi laboratoriyada namuna bor).",
+      "Eng sodda versiyani ishga tushiring va o'zingiz bir kun ishlatib ko'ring.",
+      "Nima noqulay bo'lganini yozib, AI bilan tuzating.",
+      "Tayyor loyihani GitHub'ga yuklab, portfoliongizga qo'shing.",
+    ],
+    parts: [
+      { name: "Ingliz so'zlari kartochkalari", desc: "So'z va tarjima, \"bilaman / bilmayman\", takrorlash uchun aralashtirish." },
+      { name: "Kundalik odatlar kuzatuvchisi", desc: "Har kuni belgilanadigan odatlar va ketma-ket kunlar soni." },
+      { name: "Oila byudjeti", desc: "Daromad va xarajat, oy oxiridagi qoldiq va oddiy diagramma." },
+      { name: "Shaxsiy portfolio sayti", desc: "O'zingiz haqingizda, loyihalaringiz va bog'lanish ma'lumotlari." },
+      { name: "Uy vazifalari rejalashtirgich", desc: "Fanlar bo'yicha vazifalar, muddat va bajarildi belgisi." },
+      { name: "Valyuta kalkulyatori", desc: "Kursni qo'lda kiritib, so'm, dollar va boshqa valyutalar orasida hisoblash." },
+      { name: "Kredit/bo'lib to'lash kalkulyatori", desc: "Summa, foiz va muddatdan oylik to'lovni hisoblash." },
+      { name: "Telegram eslatma boti", desc: "Belgilangan vaqtda eslatma yuboradigan oddiy bot." },
+      { name: "Restoran menyusi QR sahifasi", desc: "Taomlar, narxlar va rasmlar bilan telefonda ochiladigan sahifa." },
+      { name: "Tadbirga ro'yxatdan o'tish formasi", desc: "Ism, telefon va joylar soni cheklovi bilan." },
+    ],
+    specs: [
+      { k: "Har biri", v: "1–3 soat" },
+      { k: "Tanlash", v: "O'zingiz ishlatadiganini" },
+      { k: "Usul", v: "KVCNT + bitta yangilik" },
+      { k: "Natija", v: "GitHub portfolio" },
+    ],
+    facts: ["O'zingiz har kuni ishlatadigan dastur eng yaxshi ustoz: undagi har bir noqulaylik sizga keyingi o'rganadigan mavzuni ko'rsatadi."],
+    tips: ["Bitta g'oyani tugatmasdan boshqasiga o'tmang. Kichik bo'lsa ham, oxirigacha yetkazilgan loyiha o'nta boshlangan loyihadan qimmatroq."],
+    lab: `KONTEKST: Ingliz tilini o'rganyapman va bitta HTML faylda kutubxonasiz so'z yodlash dasturi qilmoqchiman.
+VAZIFA: So'z va tarjimasini qo'shish, kartochkani bosganda tarjimasi ko'rinishi, "Bilaman" va "Takrorlash kerak" tugmalari, takrorlash kerak bo'lgan so'zlar ko'proq chiqishi.
+CHEKLOV: Faqat HTML, CSS, JavaScript. Ma'lumotlar localStorage'da saqlansin. Telefonda ham qulay ko'rinsin.
+NATIJA: Bitta to'liq index.html, izohlar o'zbek tilida.
+TEKSHIRUV: Ishlashini tekshirish uchun 3 ta qadam yoz.`,
+    task: "Ro'yxatdan boshqa bir g'oyani tanlab, xuddi shu shaklda o'zingiz KVCNT vazifasini yozing va laboratoriyada sinab ko'ring.",
+  },
 ];
+
+/** Darsning moduli (eski darslar — 1-modul) */
+export const aiModuleOf = (l: AiLesson) => l.module ?? AI_BASICS;
 
 export const aiBySlug = (s: string) => aiLessons.find((l) => l.slug === s);

@@ -12,6 +12,6 @@ export const BUILTIN_DESC: Record<string, string> = {
   security: "Parollar, fishing, viruslar va zaxira nusxa.",
   networks: "LAN, router, OSI, IP manzili va ping.",
   programming: "Algoritm, JavaScript, HTML va CSS — kod maydoni bilan.",
-  ai: "Sun'iy intellektdan to'g'ri va xavfsiz foydalanish, prompt yozish.",
+  ai: "Sun'iy intellektdan to'g'ri va xavfsiz foydalanish, prompt yozish va AI bilan o'z dasturingizni yaratish.",
 };
 export const trackText = (t: { slug: string; kind: string; summary?: string | null }) => t.summary || (t.kind === "builtin" ? BUILTIN_DESC[t.slug] : undefined) || undefined;

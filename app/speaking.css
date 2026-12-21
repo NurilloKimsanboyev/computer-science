@@ -464,3 +464,4 @@ body.in-exam .wrap>header{display:none}
   .mls table{font-size:13px}
   .mls .tablewrap{margin-inline:-4px}
 }
+.mls .photo .credit{position:absolute;right:0;bottom:0;max-width:100%;padding:2px 7px;font:500 9.5px/1.4 var(--f-body);color:rgba(255,255,255,.88);background:rgba(0,0,0,.38);border-top-left-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
