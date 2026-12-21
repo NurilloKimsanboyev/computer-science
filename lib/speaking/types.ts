@@ -44,6 +44,12 @@ export interface ExamItem {
   transcript?: string;
   /** O'rtacha ishonch 0..1 (talaffuzni taxminiy baholash uchun) */
   asrConfidence?: number;
+  /** Brauzer bergan asl transkript (server qayta tanigan yoki AI tuzatgan bo'lsa saqlanadi) */
+  browserTranscript?: string;
+  /** Transkript manbasi: brauzer, server (Whisper) yoki AI tuzatgan brauzer matni */
+  asrSource?: "browser" | "server" | "repaired";
+  /** AI tuzatgan tanish xatolari (qayta baholashda qayta ishlatiladi) */
+  asrFixes?: { heard: string; meant: string }[];
   words?: number;
 }
 
@@ -54,6 +60,10 @@ export interface AnswerAssessment {
   idx: number;
   transcript?: string;
   scores: Partial<Record<CriterionKey, number>>; // 0–5 each
+  model?: string; // shu javobni baholagan AI modeli
+  /** Nutqni tanishdagi tuzatilgan joylar (o'quvchi xatosi emas): brauzer "heard" deb yozgan, aslida "meant" */
+  asrFixes?: { heard: string; meant: string }[];
+  asrSource?: "browser" | "server" | "repaired";
   points: number;
   max: number;
   level?: string;

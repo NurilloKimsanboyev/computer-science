@@ -74,6 +74,13 @@ function Assessment({ a }: { a: AnswerAssessment }) {
   return (
     <>
       {a.transcript && <blockquote className="transcript" data-no-translit>{a.transcript}</blockquote>}
+      {a.asrSource === "server" && <p className="note asr-note">🎧 Matn audio yozuvingizdan serverda qayta tanildi (aniqroq).</p>}
+      {a.asrFixes?.length ? (
+        <p className="note asr-note">
+          🎧 Brauzer ba&apos;zi so&apos;zlarni noto&apos;g&apos;ri eshitgan, ular tuzatildi va xato hisoblanmadi:{" "}
+          <span data-no-translit>{a.asrFixes.map((f) => `«${f.heard}» → «${f.meant}»`).join(", ")}</span>
+        </p>
+      ) : null}
       {a.metrics && (
         <div className="metrics" data-no-translit>
           <span><b>{a.metrics.words}</b> so‘z</span>
