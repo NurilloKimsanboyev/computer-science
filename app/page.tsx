@@ -17,6 +17,7 @@ import { GOALS } from "@/lib/content/catalog/goals";
 import GoalPicker from "@/features/home/GoalPicker";
 import Faq from "@/features/home/Faq";
 import Welcome from "@/features/home/Welcome";
+import SpecialCourses from "@/features/home/SpecialCourses";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -155,6 +156,9 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* ============ ALOHIDA KURSLAR (ingliz tili, SAT, SI) ============ */}
+      <div className="uh-sec uh-spc"><SpecialCourses /></div>
 
       {/* ============ HAFTALIK TANLOV ============ */}
       <WeeklyTeaser />

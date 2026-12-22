@@ -4,6 +4,7 @@ import { CATEGORIES } from "@/lib/content/catalog/trackKeys";
 import CatalogView from "./CatalogView";
 import LearnPath from "@/features/learn/LearnPath";
 import HashFocus from "@/components/layout/HashFocus";
+import SpecialCourses from "@/features/home/SpecialCourses";
 
 export const metadata = { title: "Barcha kurslar va yo'nalishlar", description: "Kompyuter savodxonligidan dasturlashgacha: amaliy IT kurslar katalogi, oddiydan murakkabga tartibda.", alternates: { canonical: "/yonalish" } };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,9 @@ export default async function Catalog() {
       <LearnPath items={items} />
       <div style={{ marginTop: 18 }}>
         <CatalogView items={items} cats={cats} />
+      </div>
+      <div style={{ marginTop: 28 }}>
+        <SpecialCourses />
       </div>
     </div>
   );

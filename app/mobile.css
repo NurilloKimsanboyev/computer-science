@@ -122,3 +122,13 @@ html.tg-app .mini-nav { padding-inline: 6px; }
   box-shadow: 0 6px 16px -8px var(--brand);
 }
 .mini-ai-dot svg { width: 19px; height: 19px; }
+
+/* --- Bosh sahifa yuqorisidagi bo'sh joy: sarlavhadan keyin darhol kontent, kartalar ekranning yuqori qismida --- */
+html.tg-app main:has(.uh) { padding-top: 8px; }
+html.tg-app .uh > .uh-start:first-child { padding-top: 0; margin-top: 0; }
+html.tg-app .uh-sec { padding-top: 30px; }
+html.tg-app .uh-start .uh-head { margin-bottom: 12px; }
+html.tg-app .car { gap: 12px; }
+html.tg-app .car-stage { height: 318px; }
+html.tg-app .car-ring { top: 10px; height: 276px; }
+html.tg-app .car-orbit { bottom: 14px; }

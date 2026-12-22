@@ -10,10 +10,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 export const SERVICES = [
   { href: "/subscribe", icon: "💎", t: "Obuna va tariflar", d: "Boshlash, Samarali va Maxsus rejalar" },
   { href: "/subscribe#maxsus", icon: "🎯", t: "Maxsus chuqurlashtirilgan", d: "Shaxsiy reja va ustoz nazorati" },
-  { href: "/english", icon: "🇬🇧", t: "Ingliz tili 0 dan", d: "Grammatika, lug'at, o'yinlar va takrorlash" },
   { href: "/speaking", icon: "🎤", t: "Speaking imtihoni", d: "CEFR Multilevel, AI baholash" },
-  { href: "/sat", icon: "🎓", t: "SAT®ga tayyorlov", d: "Math va Reading & Writing, 0 dan" },
-  { href: "/si", icon: "🤖", t: "Sun'iy intellekt kursi", d: "Maktab o'quvchilari uchun, 0 dan" },
+  // Ingliz tili, SAT va SI kursi — xizmat emas, kurs: ular bosh sahifa va yo'nalishlar sahifasida (features/home/SpecialCourses.tsx)
   // Fayl studiyasi pauzada: tayyor bo'lganda shu qator qaytariladi (DOC_WORKER_SECRET ham qo'shilsin)
   // { href: "/studiya", icon: "📄", t: "Fayl studiyasi", d: "Fayllaringizdan tayyor Word va PDF hujjat" },
   { href: "/tanlov", icon: "🏆", t: "Haftalik tanlov", d: "Tez yozish va ingliz tili — hafta g'oliblari" },
