@@ -31,6 +31,36 @@ export function useMiniApp(): boolean {
   return v;
 }
 
+/** Mini App mavzusi: auto — Telegram'niki, light/dark — foydalanuvchi tanlovi (layout'dagi bootstrap skript ham shu kalitni o'qiydi) */
+export type ThemeMode = "auto" | "light" | "dark";
+const THEME_KEY = "kn-tg-mode";
+export function getThemeMode(): ThemeMode {
+  try {
+    const v = localStorage.getItem(THEME_KEY);
+    return v === "light" || v === "dark" ? v : "auto";
+  } catch {
+    return "auto";
+  }
+}
+/** Amaldagi mavzuni sahifaga qo'yadi */
+export function applyTheme(mode: ThemeMode = getThemeMode()) {
+  let t: string | null | undefined = mode;
+  if (mode === "auto") {
+    t = getTg()?.colorScheme;
+    try {
+      t ??= sessionStorage.getItem("kn-tg-theme");
+    } catch {}
+  }
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+}
+export function setThemeMode(mode: ThemeMode) {
+  try {
+    if (mode === "auto") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, mode);
+  } catch {}
+  applyTheme(mode);
+}
+
 /** Havolani tashqi brauzerda ochadi (Telegram ichida — openLink, aks holda yangi oyna) */
 export function openExternal(url: string) {
   const tg = getTg();

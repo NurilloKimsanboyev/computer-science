@@ -209,6 +209,7 @@ body.in-exam .wrap>header{display:none}
 .mls .meter{display:block;gap:0}
 .mls .card p{color:inherit;font-size:inherit}
 .mls .card .note{color:var(--muted);font-size:13px}
+.mls .note > b{display:inline;margin:0}   /* gap ichidagi qalin so'zlar yangi qatorga tushmasin */
 .mls .wrap{padding-block:8px 40px}
 .mls .side{background:none;border-right:0;border:1px solid var(--line);padding:12px 14px}
 .mls .card{display:flex;flex-direction:column}

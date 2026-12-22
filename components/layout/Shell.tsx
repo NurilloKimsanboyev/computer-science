@@ -14,6 +14,7 @@ import ProgressSync from "./ProgressSync";
 import AiChat from "@/features/ai/AiChat";
 import AccountMenu from "./AccountMenu";
 import LangSwitch from "./LangSwitch";
+import MiniTheme from "./MiniTheme";
 import CommandPalette, { rememberVisit } from "./CommandPalette";
 import { BRAND } from "@/lib/utils/brand";
 import { LEARN_PATH, pathPos } from "@/lib/content/catalog/learnPath";
@@ -214,6 +215,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             {topLinks.map((x) => <Link key={x.href} href={x.href} className={x.on ? "on" : undefined}>{x.t}</Link>)}
             <div className="ub-dsub">Xizmatlar</div>
             {SERVICES.map((x) => <Link key={x.href} href={x.href} className={path === x.href ? "on" : undefined}>{x.icon} {x.t}</Link>)}
+            <MiniTheme />
           </nav>
           {courseNav}
         </div>

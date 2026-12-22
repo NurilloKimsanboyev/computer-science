@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { homeOf, refreshMe, useMe } from "@/lib/progress/account";
 import { refreshUnlocks } from "@/lib/content/catalog/unlocks";
-import { getTg, haptic, isMiniApp } from "@/lib/telegram/miniapp";
+import { applyTheme, getTg, haptic, isMiniApp } from "@/lib/telegram/miniapp";
 
 /**
  * Telegram Mini App rejimi (faqat <html class="tg-app"> bo'lganda ishlaydi, oddiy brauzerda hech narsa qilmaydi):
@@ -12,7 +12,7 @@ import { getTg, haptic, isMiniApp } from "@/lib/telegram/miniapp";
  *  - Telegram «Orqaga» tugmasi bosh sahifadan boshqa joyda ko'rinadi;
  *  - initData orqali avtomatik kirish (parol/bot havolasi kerak emas);
  *  - Typing bo'limi Mini App'da yo'q (telefon klaviaturasida bu mashq ma'nosiz) — /typing ochilsa kurslarga yo'naltiradi;
- *  - mavzu (kun/tun) doim Telegram'nikiga teng va u o'zgarsa darhol almashadi;
+ *  - mavzu (kun/tun) standart holatda Telegram'nikiga teng; foydalanuvchi ☰ menyuda Kun yoki Tun'ni tanlasa, o'sha saqlanadi;
  *  - pastki navigatsiya paneli: Bosh · Kurslar · AI ustoz · Speaking · Profil (yengil tebranish bilan).
  */
 export default function TelegramMiniApp() {
@@ -42,11 +42,8 @@ export default function TelegramMiniApp() {
         if (!/^#[0-9a-f]{6}$/i.test(bg)) return;
         try { tg.setHeaderColor?.(bg); tg.setBackgroundColor?.(bg); tg.setBottomBarColor?.(bg); } catch {}
       };
-      // mavzu Telegram'nikiga teng (sozlamadagi qo'lda tanlov Mini App'da ishlatilmaydi)
-      const sync = () => {
-        const cs = getTg()?.colorScheme;
-        if (cs === "dark" || cs === "light") document.documentElement.dataset.theme = cs;
-      };
+      // «Avto» bo'lsa Telegram mavzusi, aks holda foydalanuvchi tanlovi
+      const sync = () => applyTheme();
       sync();
       offTheme = () => tg.offEvent?.("themeChanged", sync);
       tg.onEvent?.("themeChanged", sync);

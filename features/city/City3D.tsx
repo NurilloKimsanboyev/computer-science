@@ -10,12 +10,15 @@ import { avgPct, countable, MASTERED_PCT } from "@/lib/progress/mastery";
 import { cityBuildings, PALETTE, ROLES, STAGES, type CityBuilding, type CityItem } from "./cityData";
 import type { CityScene, Pin, WalkerInfo } from "./cityScene";
 import CityBoard from "./CityBoard";
+import { isMiniApp } from "@/lib/telegram/miniapp";
 
 type Live = { total: number; paths: Record<string, number> };
 
 export default function City3D({ items, total, onFail, onList }: { items: CityItem[]; total: number; onFail?: () => void; onList?: () => void }) {
   const router = useRouter();
-  const buildings = useMemo(() => cityBuildings(items), [items]);
+  // Mini App'da Typing yo'q — uning binolari ham ko'rsatilmaydi
+  const [mini] = useState(isMiniApp);
+  const buildings = useMemo(() => cityBuildings(items).filter((b) => !(mini && b.href.startsWith("/typing"))), [items, mini]);
   const bySlug = useMemo(() => new Map(buildings.map((b) => [b.slug, b])), [buildings]);
   const rootRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -210,6 +213,13 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
     sceneRef.current?.highlightRole(role);
   }, [role, ready]);
 
+  // Mini App: karta ekran pastida — tanlangan bino uning ustidagi bo'sh joyda ko'rinsin
+  useEffect(() => {
+    if (!mini || !ready) return;
+    if (sel) sceneRef.current?.setSheet((popRef.current?.offsetHeight ?? 0) + 12);
+    else if (!tour) sceneRef.current?.setSheet(0);
+  }, [mini, ready, sel, tour]);
+
   /* ---- yo'l bo'ylab sayohat: kamera binodan binoga silliq uchadi (uzoqlashib → yaqinlashib),
      har bino oldida to'xtab, uni asta aylanib ko'rsatadi ---- */
   useEffect(() => {
@@ -390,7 +400,7 @@ export default function City3D({ items, total, onFail, onList }: { items: CityIt
             <div className="cty-intro-a">
               <button type="button" className="cty-chip" onClick={() => setLegend((x) => !x)} aria-expanded={legend}>👥 Yo&apos;ldagilar {legend ? "▾" : "▴"}</button>
               {onList && <button type="button" className="cty-chip" onClick={onList}>☰ Ro&apos;yxat</button>}
-              <Link href="/yonalish" className="cty-chip">Barcha {total} yo&apos;nalish →</Link>
+              <Link href="/yonalish" className="cty-chip cty-all">Barcha {total} yo&apos;nalish →</Link>
             </div>
           </div>
         </div>

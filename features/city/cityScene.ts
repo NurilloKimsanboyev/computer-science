@@ -251,6 +251,9 @@ export class CityScene {
   private idleAt = 0;
   private tween: null | { t: number; dur: number; a: CamState; b: CamState; lift: number; raise: number; done: () => void } = null;
   private orbitSlow = false;
+  /** pastdan ochilgan karta balandligi (px): shahar markazi shu kartaning ustidagi bo'sh joyga suriladi */
+  private sheet = 0;
+  private sheetNow = 0;
   private fly: null | { t: number; dur: number; from: THREE.Vector3; fromLook: THREE.Vector3; p1: THREE.Vector3; l1: THREE.Vector3; p2: THREE.Vector3; l2: THREE.Vector3; done: () => void } = null;
   private raf = 0;
   private clock = new THREE.Clock();
@@ -1466,6 +1469,10 @@ export class CityScene {
   setOrbit(on: boolean) {
     this.orbitSlow = on;
   }
+  /** Telefon: ekran pastini yopgan karta balandligi — tanlangan bino uning orqasida qolmaydi */
+  setSheet(px: number) {
+    this.sheet = px;
+  }
   focusStage(si: number) {
     const p = this.plazaPos[si];
     if (!p) return;
@@ -1689,6 +1696,11 @@ export class CityScene {
     }
   }
 
+  private applySheet() {
+    if (this.sheetNow > 0.5) this.camera.setViewOffset(this.vw, this.vh, 0, this.sheetNow / 2, this.vw, this.vh);
+    else if (this.camera.view) this.camera.clearViewOffset();
+  }
+
   private resize() {
     const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
     if (!w || !h) return;
@@ -1711,6 +1723,7 @@ export class CityScene {
       }
     }
     this.started = true;
+    this.applySheet();
     this.camera.updateProjectionMatrix();
   }
 
@@ -1748,6 +1761,11 @@ export class CityScene {
     if (this.hover) this.hover.group.position.y += (0.3 - this.hover.group.position.y) * Math.min(1, dt * 10);
     for (const m of this.metas) if (m !== this.hover && m.group.position.y > 0) m.group.position.y += (0 - m.group.position.y) * Math.min(1, dt * 10);
 
+    if (this.sheetNow !== this.sheet) {
+      this.sheetNow += (this.sheet - this.sheetNow) * Math.min(1, dt * 5);
+      if (Math.abs(this.sheet - this.sheetNow) < 0.5) this.sheetNow = this.sheet;
+      this.applySheet();
+    }
     if (this.fly) {
       const f = this.fly;
       f.t += dt;

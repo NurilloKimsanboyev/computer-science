@@ -132,3 +132,49 @@ html.tg-app .car { gap: 12px; }
 html.tg-app .car-stage { height: 318px; }
 html.tg-app .car-ring { top: 10px; height: 276px; }
 html.tg-app .car-orbit { bottom: 14px; }
+/* AI ustoz sarlavhasi: suhbat boshlanganda «✕» ikkinchi qatorga tushib ketmasin */
+html.tg-app .ai-panel .ai-head { flex-wrap: nowrap; align-items: center; margin-bottom: 0; }
+html.tg-app .ai-panel .ai-head > * { flex-shrink: 0; }
+html.tg-app .ai-panel .ai-head .small { flex-shrink: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- Karusel darajalari: 3 tasi ham ekranga sig'adi, 1 → 2 → 3 ketma-ketligi strelka bilan --- */
+html.tg-app .car-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 3px; overflow: visible; }
+html.tg-app .car-tab { position: relative; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 66px; padding: 8px 4px; border-radius: 14px; text-align: center; }
+html.tg-app .car-tab:hover { transform: none; }
+html.tg-app .car-tab-n { width: 26px; height: 26px; }
+html.tg-app .car-tab-t { min-width: 0; font-size: .8rem; line-height: 1.2; }
+html.tg-app .car-tab + .car-tab::before { content: "→"; position: absolute; left: -19px; top: 50%; width: 18px; transform: translateY(-50%); text-align: center; color: var(--muted); font-size: .95rem; font-weight: 700; line-height: 1; }
+html.tg-app .car-dots { flex-wrap: nowrap; max-width: none; }
+
+/* --- 3D shaharcha: sarlavha bilan pastki panel orasini aniq to'ldiradi; bino kartasi pastda, hech narsa ustma-ust tushmaydi --- */
+html.tg-app .cty-sec { margin-top: -8px; }
+html.tg-app .cty-full .cty-stage { height: calc(var(--tg-viewport-stable-height, 100svh) - var(--cty-top, 60px) - var(--mini-nav-h)); min-height: 380px; }
+html.tg-app .cty-bar.cty-tl { top: 12px; left: 12px; right: 12px; }
+html.tg-app .cty-bar.cty-br { top: 60px; right: 12px; }
+html.tg-app .cty-bar.cty-bl { left: 12px; right: 12px; bottom: 12px; }
+html.tg-app .cty-intro-a { flex-wrap: nowrap; gap: 8px; }
+html.tg-app .cty-intro-a .cty-chip { flex: 1; justify-content: center; min-height: 42px; padding: 8px 12px; font-size: .86rem; white-space: nowrap; }
+html.tg-app .cty-all { display: none; }                         /* pastdagi «Kurslar» bilan bir xil */
+html.tg-app .cb { bottom: 12px; max-height: 70%; }
+html.tg-app .cty-pop { left: 12px; right: 12px; top: auto; bottom: 12px; z-index: 2250; transform: none !important; opacity: 1 !important; }
+html.tg-app .cty-card { position: relative; left: auto; bottom: auto; top: auto; width: auto; transform: none; translate: none; padding: 14px; border-radius: 18px; animation: none; }
+html.tg-app .cty-pop[data-below="1"] .cty-card { top: auto; bottom: auto; }
+html.tg-app .cty-card::after { display: none; }
+html.tg-app .cty-card-t { padding-right: 40px; }
+html.tg-app .cty-card-t b { font-family: inherit; font-size: 1.05rem; }
+html.tg-app .cty-card p { margin: 8px 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+html.tg-app .cty-card-a { margin-top: 12px; }
+html.tg-app .cty-card .cty-prog { margin-top: 26px; }
+html.tg-app .cty-stage:has(.cty-pop) .cty-br button:nth-child(n+5) { display: none; }   /* karta ustiga tushmasin */
+html.tg-app .cty-go { min-height: 44px; align-items: center; }
+html.tg-app .cty-nav { width: 44px; height: 44px; }
+html.tg-app .cty-x { left: auto; right: 12px; top: 12px; margin: 0; background: #f3f4f6; box-shadow: none; }
+html.tg-app .cty-stage:has(.cty-pop) .cty-bl, html.tg-app .cty-stage:has(.cb) .cty-bl { display: none; }
+@media (max-height: 640px) { html.tg-app .cty-stage:has(.cty-pop) .cty-br { display: none; } }
+
+/* --- ☰ menyu: mavzu tanlovi (Avto · Kun · Tun) --- */
+html.tg-app .ub-drawer-in { padding: var(--mini-top) 0 calc(var(--mini-nav-h) + 12px); }
+.mini-theme { padding-bottom: 8px; }
+.mini-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0 0; padding: 4px; border-radius: 14px; background: var(--panel2); }
+.mini-seg button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: .9rem; font-weight: 650; cursor: pointer; }
+.mini-seg button.on { background: var(--brand); color: var(--on-brand, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.16); }

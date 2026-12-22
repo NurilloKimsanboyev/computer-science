@@ -12,7 +12,10 @@ export type CarItem = { slug: string; title: string; emoji: string; href: string
  * Old tomondagi kartani bosish — yo'nalishga o'tish; yon kartani bosish — uni oldinga burish.
  */
 export default function StageCarousel({ items }: { items: CarItem[] }) {
-  const list = [...items].sort((a, b) => pathPos(a.slug).rank - pathPos(b.slug).rank);
+  // Mini App'da Typing yo'q (telefon klaviaturasi) — aylanada bo'sh joy qolmasligi uchun ro'yxatdan ham olinadi
+  const [mini, setMini] = useState(false);
+  useEffect(() => setMini(document.documentElement.classList.contains("tg-app")), []);
+  const list = items.filter((t) => !(mini && t.slug === "typing")).sort((a, b) => pathPos(a.slug).rank - pathPos(b.slug).rank);
   const n = list.length;
   const step = 360 / Math.max(n, 1);
   const router = useRouter();
@@ -111,7 +114,7 @@ export default function StageCarousel({ items }: { items: CarItem[] }) {
     else router.push(href);
   };
 
-  const frontStage = n ? pathPos(list[front].slug).si : -1;
+  const frontStage = n ? pathPos(list[Math.min(front, n - 1)].slug).si : -1;
   const firstOf = (si: number) => list.findIndex((t) => pathPos(t.slug).si === si);
 
   if (!n) return null;

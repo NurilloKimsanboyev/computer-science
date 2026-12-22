@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import StageCarousel, { type CarItem } from "@/features/home/StageCarousel";
 import type { CityItem } from "./cityData";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 
 const Loading = () => (
   <div className="cty cty-full">
@@ -39,6 +40,8 @@ export default function CityOrList({ items, car, initial }: { items: CityItem[];
   // birinchi chizishda — yuklanish ko'rinishi; brauzerda imkoniyat va saqlangan tanlovga qarab 3D yoki ro'yxat
   const [view, setView] = useState<"3d" | "list" | null>(initial ?? null);
   const [can, setCan] = useState(true);
+  const miniApp = useMiniApp();
+  const count = car.filter((t) => !(miniApp && t.slug === "typing")).length;
   useEffect(() => {
     const ok = webgl();
     setCan(ok);
@@ -80,7 +83,7 @@ export default function CityOrList({ items, car, initial }: { items: CityItem[];
           {can && (
             <button type="button" className="btn" onClick={() => choose("3d")}>🏙️ 3D shaharcha</button>
           )}
-          <Link href="/yonalish" className="btn">Barcha {car.length} yo&apos;nalish →</Link>
+          <Link href="/yonalish" className="btn">Barcha {count} yo&apos;nalish →</Link>
         </div>
       </div>
       <StageCarousel items={car} />
