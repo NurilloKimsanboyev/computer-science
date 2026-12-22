@@ -39,16 +39,16 @@ export default function Quiz({ qs, title, onDone, onAnswer, combo = 0 }: { qs: G
     } else onDone(right, qs.length, wrong);
   };
   return (
-    <div className="eq" data-no-translit>
+    <div className="eq" data-mixed>
       <div className="eq-h"><b>{title}</b><span><Combo n={combo} /> {i + 1} / {qs.length}</span></div>
       <div className="eq-bar"><i style={{ width: `${(100 * (i + (checked ? 1 : 0))) / qs.length}%` }} /></div>
-      <div className="eq-q" data-no-translit><Md text={q.q} /></div>
+      <div className="eq-q"><Md text={q.q} /></div>
       {q.k === "mc" ? (
         <div className="eq-opts">
           {q.o.map((o, j) => (
             <button key={j} type="button" disabled={checked} onClick={() => setVal(j)}
               className={["eq-o", val === j && "on", checked && j === q.a && "right", checked && val === j && j !== q.a && "wrong"].filter(Boolean).join(" ")}>
-              <span>{"ABCD"[j]}</span> <span data-no-translit>{o}</span>
+              <span>{"ABCD"[j]}</span> <span>{o}</span>
             </button>
           ))}
         </div>

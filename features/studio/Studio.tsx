@@ -52,7 +52,7 @@ export default function Studio() {
 
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Fayl studiyasi</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Fayl studiyasi</div>
       <h1>Fayl studiyasi</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>Fayllaringizni yuklang, qanday hujjat kerakligini yozing. Avval reja ko&apos;rsatiladi, tasdiqlaganingizdan keyin DOCX va PDF tayyorlanadi.</p>
       {err && <div className="msg err" role="alert">{err}</div>}

@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/progress/account";
 import Markdownish from "./Markdownish";
+import { toNewMixed } from "@/lib/i18n/translit";
 
 /** Prompt laboratoriyasi: talaba prompt yozadi, AI bajaradi yoki promptni baholaydi. */
-export default function PromptLab({ starter, storeKey, task }: { starter: string; storeKey: string; task?: string }) {
+export default function PromptLab({ starter: raw, storeKey, task }: { starter: string; storeKey: string; task?: string }) {
   const key = `kn-lab:${storeKey}`;
+  // kiritish maydonini alifbo o'girgich o'zgartirmaydi — tayyor namunani shu yerda yangi lotinga keltiramiz
+  const starter = useMemo(() => toNewMixed(raw), [raw]);
   const [prompt, setPrompt] = useState(starter);
   const [out, setOut] = useState<{ kind: "lab" | "review"; text: string; err?: boolean } | null>(null);
   const [busy, setBusy] = useState<"" | "lab" | "review">("");
@@ -62,7 +65,7 @@ export default function PromptLab({ starter, storeKey, task }: { starter: string
           onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run("lab"); } }}
           aria-label="Prompt"
         />
-        <div className="row" style={{ marginTop: 10, gap: 8 }}>
+        <div className="row pl-act" style={{ marginTop: 10, gap: 8 }}>
           <button className="btn pri" disabled={!!busy || enabled === false} onClick={() => run("lab")}>{busy === "lab" ? "AI javob yozmoqda…" : "▶ AI ga yuborish"}</button>
           <button className="btn" disabled={!!busy || enabled === false} onClick={() => run("review")}>{busy === "review" ? "Baholanmoqda…" : "🧐 Promptimni baholash"}</button>
           <span className="small">{prompt.length} / 4000</span>

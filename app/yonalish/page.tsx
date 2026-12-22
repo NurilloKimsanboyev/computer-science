@@ -14,7 +14,7 @@ export default async function Catalog() {
   const cats = [...CATEGORIES.filter((c) => items.some((t) => t.category === c)), ...[...new Set(items.map((t) => t.category))].filter((c) => !CATEGORIES.includes(c))];
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Yo&apos;nalishlar</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Yo&apos;nalishlar</div>
       <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
         <div>
           <h1 style={{ marginBottom: 4 }}>Barcha yo&apos;nalishlar</h1>

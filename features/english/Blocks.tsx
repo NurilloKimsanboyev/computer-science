@@ -5,7 +5,7 @@ import type { Block } from "@/lib/english/types";
 
 export default function Blocks({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="eb" data-no-translit>
+    <div className="eb" data-mixed>
       {blocks.map((b, i) => {
         if (b.t === "text") return <Md key={i} text={b.md} className="eb-text" />;
         if (b.t === "table")

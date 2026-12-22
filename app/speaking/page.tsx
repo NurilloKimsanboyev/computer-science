@@ -15,7 +15,7 @@ export default async function SpeakingHub() {
   const plans = st?.speak_enabled ? st.speak_plans : [];
   return (
     <div className="wrap">
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Speaking</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Speaking</div>
       <header className="top">
         <div className="brand">
           <h1>Speaking imtihoni</h1>

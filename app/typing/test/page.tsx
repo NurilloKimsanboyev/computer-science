@@ -11,7 +11,7 @@ export default async function Page() {
   await gate("/typing/test");
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/typing">Typing</Link> / Tezlik testi</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/typing">Typing</Link> / Tezlik testi</div>
       <h1>Tezlik testi</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>Vaqtni, tilni va matn turini tanlang. Natija WPM, aniqlik va grafik bilan ko'rsatiladi.</p>
       <TestRunner />

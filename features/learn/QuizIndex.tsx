@@ -7,7 +7,7 @@ export default function QuizIndex() {
   const p = useProgress();
   const drill = p.quiz["drill"];
   return (
-    <div className="grid">
+    <div className="grid qz-grid">
       <Link href="/quiz/drill" className="card" style={{ borderTop: "4px solid var(--c)" }}>
         <span className="emoji">⚡</span>
         <h3 style={{ marginTop: 10 }}>Shortkey mashqi</h3>

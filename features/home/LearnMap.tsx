@@ -11,6 +11,7 @@ import { allGrammar } from "@/lib/english/plan";
 import { VUNITS, wordKey } from "@/lib/english/vocab";
 import type { EnProgress } from "@/lib/english/types";
 import type { MapGoal, MapStep } from "@/lib/server/goals";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 
 const LEVEL_ORDER = ["Boshlang'ich", "Kundalik ish", "O'rta", "Kasbiy daraja", "Kasbiy"];
 
@@ -26,7 +27,9 @@ function enPct(p: EnProgress | null, key?: string): number {
   return keys.length ? Math.round((keys.filter((k) => p.words[k]).length / keys.length) * 100) : 0;
 }
 
-export default function LearnMap({ goals }: { goals: MapGoal[] }) {
+export default function LearnMap({ goals: all }: { goals: MapGoal[] }) {
+  const mini = useMiniApp(); // Mini App'da Typing yo'q: bosqich ham, raqami ham qolmasin
+  const goals = useMemo(() => (mini ? all.map((g) => ({ ...g, steps: g.steps.filter((s) => !s.href.startsWith("/typing")) })) : all), [all, mini]);
   const progress = useProgress();
   const [sel, setSel] = useState(goals[0]?.id ?? "");
   const [en, setEn] = useState<EnProgress | null>(null);
@@ -88,7 +91,7 @@ export default function LearnMap({ goals }: { goals: MapGoal[] }) {
               </li>
             );
           })}
-          <li className="lm-node lm-goal"><span className="lm-flag">🏆</span><b>Maqsadga yetdingiz</b><small className="lm-sub">{goal.title}</small></li>
+          <li className="lm-node lm-goal"><span className="lm-flag">🏆</span><span className="lm-gt"><b>Maqsadga yetdingiz</b><small className="lm-sub">{goal.title}</small></span></li>
         </ol>
       </div>
     </section>

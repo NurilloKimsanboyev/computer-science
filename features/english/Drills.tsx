@@ -23,7 +23,7 @@ export default function Drills({ unit, list, who, hit, combo, onDone }: { unit: 
     setAi(r.ok ? { busy: false, text: r.data.text } : { busy: false, err: r.data.error ?? "Xatolik" });
   };
   return (
-    <div className="eq gd" data-no-translit>
+    <div className="eq gd" data-mixed>
       <div className="eq-h"><b>🛠 Gap yasash</b><span><Combo n={combo} /> {i + 1} / {list.length}</span></div>
       <div className="eq-bar"><i style={{ width: `${(100 * (i + (state !== null ? 1 : 0))) / list.length}%` }} /></div>
       <div className="gd-task">{d.task}</div>

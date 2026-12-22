@@ -13,7 +13,7 @@ import { applyTheme, getTg, haptic, isMiniApp } from "@/lib/telegram/miniapp";
  *  - initData orqali avtomatik kirish (parol/bot havolasi kerak emas);
  *  - Typing bo'limi Mini App'da yo'q (telefon klaviaturasida bu mashq ma'nosiz) — /typing ochilsa kurslarga yo'naltiradi;
  *  - mavzu (kun/tun) standart holatda Telegram'nikiga teng; foydalanuvchi ☰ menyuda Kun yoki Tun'ni tanlasa, o'sha saqlanadi;
- *  - pastki navigatsiya paneli: Bosh · Kurslar · AI ustoz · Speaking · Profil (yengil tebranish bilan).
+ *  - pastki navigatsiya paneli: Asosiy · Kurslar · AI ustoz · Speaking · Profil (yengil tebranish bilan).
  */
 export default function TelegramMiniApp() {
   const path = usePathname();
@@ -85,7 +85,7 @@ export default function TelegramMiniApp() {
 
   if (!on) return null;
   const items: { href: string; t: string; i: keyof typeof ICONS }[] = [
-    { href: "/", t: "Bosh", i: "home" },
+    { href: "/", t: "Asosiy", i: "home" },
     { href: "/yonalish", t: "Kurslar", i: "book" },
     { href: "/speaking", t: "Speaking", i: "mic" },
     { href: me ? homeOf(me) : "/login", t: me ? "Profil" : "Kirish", i: me ? "user" : "login" },

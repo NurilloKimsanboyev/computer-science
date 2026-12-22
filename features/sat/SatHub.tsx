@@ -45,7 +45,7 @@ export default function SatHub({ units, sections, mocks, access, sale }: Props) 
 
   return (
     <div className="wrap sat-hub">
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / SAT®ga tayyorlov</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / SAT®ga tayyorlov</div>
       <header className="sat-hero">
         <div>
           <span className="sat-kicker">UniBilim · SAT®ga tayyorlov</span>

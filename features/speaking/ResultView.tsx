@@ -82,7 +82,7 @@ function Assessment({ a }: { a: AnswerAssessment }) {
         </p>
       ) : null}
       {a.metrics && (
-        <div className="metrics" data-no-translit>
+        <div className="metrics">
           <span><b>{a.metrics.words}</b> so‘z</span>
           <span><b>{a.metrics.seconds}</b> s</span>
           <span><b>{a.metrics.wpm}</b> so‘z/daq.</span>
@@ -125,7 +125,7 @@ function Assessment({ a }: { a: AnswerAssessment }) {
       )}
       {a.errors?.length ? (
         <div className="tablewrap">
-          <table className="errs" data-no-translit>
+          <table className="errs">
             <thead>
               <tr>
                 <th>Xato</th>
@@ -136,9 +136,9 @@ function Assessment({ a }: { a: AnswerAssessment }) {
             <tbody>
               {a.errors.map((e, i) => (
                 <tr key={i}>
-                  <td>{e.wrong}</td>
-                  <td>{e.correct}</td>
-                  <td>{e.why}</td>
+                  <td data-no-translit>{e.wrong}</td>
+                  <td data-no-translit>{e.correct}</td>
+                  <td data-mixed>{e.why}</td>
                 </tr>
               ))}
             </tbody>

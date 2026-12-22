@@ -132,7 +132,7 @@ export default async function Home() {
       <DailyFact index={factIndexFor()} />
 
       {/* ============ NIMANI O'RGANMOQCHISIZ — MAQSAD BO'YICHA YO'L ============ */}
-      <GoalPicker goals={goals} />
+      <GoalPicker goals={goals} typingLessons={tracks.find((t) => t.slug === "typing")?.lessons.length ?? 0} />
 
       {/* ============ O'RGANISH YO'LI XARITASI ============ */}
       {paths.length > 0 && <LearnMap goals={paths} />}

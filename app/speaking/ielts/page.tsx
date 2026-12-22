@@ -6,7 +6,7 @@ export const metadata = { title: "IELTS Speaking — tez orada", alternates: { c
 export default function Page() {
   return (
     <div className="wrap">
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/speaking">Speaking</Link> / IELTS</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/speaking">Speaking</Link> / IELTS</div>
       <section className="card stack">
         <h1 style={{ margin: 0 }}>IELTS Speaking — tez orada</h1>
         <p className="muted">IELTS formatidagi imtihon tayyorlanmoqda: Part 1 (intervyu, 4–5 daqiqa), Part 2 (cue card: 1 daqiqa tayyorlanish, 2 daqiqa nutq), Part 3 (muhokama).</p>

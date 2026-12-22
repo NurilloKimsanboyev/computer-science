@@ -61,13 +61,13 @@ export default function GrammarLesson({ id }: { id: string }) {
     <div className="el">
       <div className="crumbs"><Link href="/english">Ingliz tili</Link> / <Link href="/english#grammatika">Grammatika</Link> / {u.level}</div>
       <XpBar p={p} compact />
-      <h1 data-no-translit>{u.title}</h1>
+      <h1 data-mixed>{u.title}</h1>
       <p className="el-en" data-no-translit>{u.en}</p>
       <div className="el-meta"><span className="chip">{u.level}</span><span>⏱ ~{u.minutes} daqiqa</span><span>🎯 O&apos;tish: {PASS}%</span>{st?.done && <span className="ok">✓ O&apos;zlashtirilgan · {st.best}%</span>}</div>
 
       {phase === "learn" && (
         <>
-          <div className="el-goal" data-no-translit><b>Maqsad:</b> <Md text={u.goal} /></div>
+          <div className="el-goal" data-mixed><b>Maqsad:</b> <Md text={u.goal} /></div>
           <GrammarViz id={id} />
           <Blocks blocks={u.blocks} />
           {blocked ? (

@@ -120,7 +120,7 @@ function Subscribe() {
 
   return (
     <div style={{ maxWidth: 1080 }}>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Obuna</div>
       <h1>Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
         Boshlash rejasida har bir bo&apos;limning dastlabki 2 ta darsi ochiq. Qolgan darslar va ⭐ maxsus kurslar Samarali yoki Maxsus rejada, yoki kursni alohida sotib olish bilan ochiladi.
@@ -155,10 +155,10 @@ function Subscribe() {
             {cfg.ai_enabled && <li>AI ustoz suhbatni ikki baravar uzoqroq eslaydi va kattaroq kodni tekshiradi</li>}
             <li>Muddat tugasa ham har bo&apos;limning dastlabki 2 ta darsi ochiq qoladi</li>
           </ul>
-          <div className="row" style={{ gap: 6 }}>
+          <div className="row per-row" style={{ gap: 6 }}>
             {[1, 3, 6].map((m) => (
               <button key={m} type="button" className={`btn${choice.kind === "sub" && choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ kind: "sub", months: m })}>
-                {m} oy · {fmtSum(cfg.price * m)}
+                {m} oy<i className="per-dot"> · </i><span className="per-p">{fmtSum(cfg.price * m)}</span>
               </button>
             ))}
           </div>
@@ -173,10 +173,10 @@ function Subscribe() {
               {PRO_FEATURES.map((f) => <li key={f}>{f}</li>)}
             </ul>
             {cfg.pro_schedule && <p className="small" style={{ margin: "0 0 12px" }}>🗓 {cfg.pro_schedule}</p>}
-            <div className="row" style={{ gap: 6 }}>
+            <div className="row per-row" style={{ gap: 6 }}>
               {[1, 3, 6].map((m) => (
                 <button key={m} type="button" className={`btn${choice.kind === "pro" && choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ kind: "pro", months: m })}>
-                  {m} oy · {fmtSum(cfg.pro_price * m)}
+                  {m} oy<i className="per-dot"> · </i><span className="per-p">{fmtSum(cfg.pro_price * m)}</span>
                 </button>
               ))}
             </div>
@@ -233,7 +233,7 @@ function Subscribe() {
             <div className="row" style={{ gap: 6, marginTop: 10 }}>
               {[1, 3].map((m) => (
                 <button key={m} type="button" className={`btn${choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ ...choice, months: m })}>
-                  {m} oy · {fmtSum(speakPrice * m)}
+                  {m} oy<i className="per-dot"> · </i><span className="per-p">{fmtSum(speakPrice * m)}</span>
                 </button>
               ))}
             </div>
@@ -258,7 +258,7 @@ function Subscribe() {
           <div className="row" style={{ gap: 6, marginTop: 4 }}>
             {[1, 3, 6].map((m) => (
               <button key={m} type="button" className={`btn${choice.kind === "sat" && choice.months === m ? " pri" : ""}`} onClick={() => setChoice({ kind: "sat", months: m })}>
-                {m} oy · {fmtSum((cfg.sat_price ?? 0) * m)}
+                {m} oy<i className="per-dot"> · </i><span className="per-p">{fmtSum((cfg.sat_price ?? 0) * m)}</span>
               </button>
             ))}
           </div>
@@ -372,7 +372,7 @@ function Subscribe() {
 function SubscribeFallback({ loading = false }: { loading?: boolean }) {
   return (
     <div style={{ maxWidth: 1080 }}>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Obuna</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Obuna</div>
       <h1>Obuna va maxsus kurslar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 680 }}>
         Boshlash rejasida har bir bo&apos;limning dastlabki 2 ta darsi ochiq. Qolgan darslar va ⭐ maxsus kurslar Samarali yoki Maxsus rejada, yoki kursni alohida sotib olish bilan ochiladi.

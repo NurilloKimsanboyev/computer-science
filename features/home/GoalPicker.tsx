@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GOAL_KEY, type GoalCard } from "@/lib/content/catalog/goals";
 import GoalIcon from "./GoalIcon";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 
 export const saveGoal = (id: string) => {
   try {
@@ -23,7 +24,10 @@ const meta = (g: GoalCard) =>
   g.courses > 0 ? `${g.courses} ta kurs${g.lessons ? ` · ${g.lessons} dars` : ""}` : g.note ?? "";
 
 /** Bosh sahifa: "Nimani o'rganmoqchisiz?" — maqsad kartalari. Tanlangan maqsad eslab qolinadi. */
-export default function GoalPicker({ goals }: { goals: GoalCard[] }) {
+export default function GoalPicker({ goals: all, typingLessons = 0 }: { goals: GoalCard[]; typingLessons?: number }) {
+  const mini = useMiniApp();
+  // Mini App'da Typing yo'q: «Kompyuterni noldan» kartasida soni va tavsifi ham shunga mos
+  const goals = mini && typingLessons ? all.map((g) => (g.id === "computer" ? { ...g, sub: g.sub.replace("tez yozish va ", "").replace("fayllar, ", "fayllar va "), courses: g.courses - 1, lessons: g.lessons - typingLessons } : g)) : all;
   const [mine, setMine] = useState<string | null>(null);
   useEffect(() => setMine(readGoal()), []);
   const chosen = goals.find((g) => g.id === mine);

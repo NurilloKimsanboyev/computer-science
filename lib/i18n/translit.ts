@@ -207,6 +207,29 @@ export function toNew(text: string): string {
     .join("");
 }
 
+/* ───────── O'zbekcha va inglizcha aralash matn (ingliz tili darslari, xatolar izohi) ───────── */
+
+/** sh/ch qatnashgan inglizcha so'zlar: aralash matnda o'zgarmaydi (she → şe bo'lib qolmasin) */
+const EN_SHCH = new Set(
+  ("ache achieve achievement approach architecture attach bench beach branch brochure brush bush cash catch chain chair chairs challenge challenges challenging champion chance chances change changed changes changing channel " +
+    "chapter character charge charity chart charts chat cheap cheaper cheapest cheat check checked checking checks cheese chef chemical chemistry chess chest chicken chief child childhood children chinese chip chips chocolate choice choices choose chooses choosing chose chosen church " +
+    "coach couch crash dish dishes dutch each echo english establish exchange fashion finish finished finishes finishing fish fishing flash flourish foolish french fresh furnish inch kitchen lunch machine machines march match matches mechanic much mushroom ouch peach polish pitch " +
+    "psychology publish published push pushed ranch reach reached refresh research researcher rich rush sandwich scholar scholarship school schools search selfish shade shadow shake shall shape shape share shared shares sharing sharp she shed sheep sheet shelf shell shelter shift shine ship shirt shoe shoes shone shook shoot shop shopping shops shore short shorter shot should shoulds shoulder shout show showed shower showing shown shows shut shy sick sketch smash speech spanish stomach stretch sushi switch " +
+    "tashkent teach teacher teachers teaches teaching teachs tech technical technique technology technologies touch touched toothbrush t-shirt trash turkish unleash vanish wash washed washes washing watch watched watches watching which whichever wish wished wishes wishing yacht").split(" "),
+);
+/** Inglizcha qisqartma va egalik: don't, she's, I'm, they'd, dog's */
+const EN_APOS = /(?:n[‘’ʼ`']t|[‘’ʼ`'](?:s|re|ve|ll)|^i[‘’ʼ`']m|^(?:i|you|he|she|it|we|they|who|that|there)[‘’ʼ`']d)$/i;
+
+/** Aralash matnni yangi lotin alifbosiga o'giradi: faqat o'zbekcha so'zlar o'zgaradi */
+export function toNewMixed(text: string): string {
+  return text.replace(/[A-Za-z][A-Za-z‘’ʻʼ'`]*[A-Za-z]|[A-Za-z]/g, (w) => {
+    if (EN_APOS.test(w)) return w;
+    const m = /^([A-Za-z]+)([‘’ʼ`'])([a-z]+)$/.exec(w); // wish'ning, should'dan
+    if (EN_SHCH.has((m ? m[1] : w).toLowerCase())) return m ? m[1] + "ʼ" + toNew(m[3]) : w;
+    return toNew(w);
+  });
+}
+
 /** Yangi alifbo harflarini eski yozuvga qaytaradi (qidiruv va solishtirish uchun) */
 export function fromNew(s: string): string {
   return s

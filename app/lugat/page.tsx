@@ -7,7 +7,7 @@ export const metadata = { title: "AKT atamalari lug'ati", description: "Kompyute
 export default function Lugat() {
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / AKT atamalari</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / AKT atamalari</div>
       <h1 style={{ marginBottom: 4 }}>AKT atamalari lug&apos;ati</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760, marginTop: 0 }}>
         Darslarda ishlatiladigan asosiy atamalarning o&apos;zbekcha, inglizcha va ruscha muqobillari. Manba:{" "}

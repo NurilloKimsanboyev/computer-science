@@ -29,7 +29,7 @@ export default async function OfficePage({ params }: { params: Promise<{ app: st
   return (
     <div>
       <div className="crumbs">
-        <Link href="/">Bosh sahifa</Link> / <Link href="/office">Office</Link> / {a.title}
+        <Link href="/">Asosiy sahifa</Link> / <Link href="/office">Office</Link> / {a.title}
       </div>
       <h1>
         {a.emoji} {a.title}

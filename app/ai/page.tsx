@@ -15,7 +15,7 @@ export default function AiIndex() {
   });
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / AI va prompt engineering</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / AI va prompt engineering</div>
       <h1>AI dan samarali foydalanish</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
         Sun'iy intellekt qanday ishlashi, to'g'ri prompt yozish, o'qish va ishda AI dan foydalanish, xavfsizlik. 2-modulda esa AI

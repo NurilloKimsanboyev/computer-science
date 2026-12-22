@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useMe } from "@/lib/progress/account";
 import { MEDAL, useContest, useLeft, type CBoard, type CRow } from "./useContest";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 
 const fmt = (d: string) => { const [y, m, dd] = d.split("-"); return `${dd}.${m}.${y}`; };
 
@@ -49,11 +50,12 @@ function Board({ title, icon, b, unit, how, href, cta }: { title: string; icon: 
 
 export default function ContestView() {
   const { c, err } = useContest();
+  const mini = useMiniApp(); // Mini App'da Typing yo'q
   const me = useMe();
   const left = useLeft(c?.ends_at);
   return (
     <div className="ct">
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Haftalik tanlov</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Haftalik tanlov</div>
       <header className="ct-hero">
         <div>
           <span className="ct-kick">🏆 Haftalik tanlov</span>
@@ -70,17 +72,17 @@ export default function ContestView() {
       {!me && <div className="msg">Reytingga tushish uchun <Link href="/login?next=/tanlov">Telegram orqali kiring</Link> — natijalaringiz shu hisobga yoziladi.</div>}
 
       <div className="ct-grid">
-        <Board title="Tez yozish" icon="⌨️" b={c?.typing} unit="ochko" href="/typing/games" cta="O'yinlarni ochish"
-          how="5 ta typing o'yinining har birida haftalik o'rningiz ochkoga aylanadi: 1-o'rin — 10, 2-o'rin — 9 … qatnashgan har kim kamida 1 ochko oladi." />
+        {!mini && <Board title="Tez yozish" icon="⌨️" b={c?.typing} unit="ochko" href="/typing/games" cta="O'yinlarni ochish"
+          how="5 ta typing o'yinining har birida haftalik o'rningiz ochkoga aylanadi: 1-o'rin — 10, 2-o'rin — 9 … qatnashgan har kim kamida 1 ochko oladi." />}
         <Board title="Ingliz tili" icon="🇬🇧" b={c?.english} unit="XP" href="/english" cta="Mashq qilish"
           how="Lug'at, grammatika, takrorlash va o'yinlarda to'plangan XP. Kuniga ko'pi bilan 1500 XP hisoblanadi — har kuni oz-ozdan o'qigan yutadi." />
       </div>
 
-      {c && (c.last.typing.length > 0 || c.last.english.length > 0) && (
+      {c && ((!mini && c.last.typing.length > 0) || c.last.english.length > 0) && (
         <section className="ct-last card">
           <h2>👑 O&apos;tgan hafta g&apos;oliblari <small className="muted">{fmt(c.last.from)} – {fmt(c.last.to)}</small></h2>
           <div className="ct-last-grid">
-            {[["⌨️ Tez yozish", c.last.typing, "ochko"], ["🇬🇧 Ingliz tili", c.last.english, "XP"]].map(([t, rows, u]) => (
+            {[["⌨️ Tez yozish", c.last.typing, "ochko"], ["🇬🇧 Ingliz tili", c.last.english, "XP"]].slice(mini ? 1 : 0).map(([t, rows, u]) => (
               <div key={t as string}>
                 <b>{t as string}</b>
                 <ol>{(rows as CRow[]).map((r) => <li key={r.rank}>{MEDAL[r.rank - 1]} {r.name} <small className="muted">· {r.score.toLocaleString("ru-RU")} {u as string}</small></li>)}</ol>

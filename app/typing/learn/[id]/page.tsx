@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const n = typingLessons.indexOf(l) + 1;
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/typing">Typing</Link> / <Link href="/typing/learn">Darslar</Link> / {n}-dars</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/typing">Typing</Link> / <Link href="/typing/learn">Darslar</Link> / {n}-dars</div>
       <h1>{n}. {l.title}</h1>
       <LessonRunner id={id} />
     </div>

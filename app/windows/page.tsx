@@ -11,7 +11,7 @@ export const metadata = {
 export default function WindowsIndex() {
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Windows</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Windows</div>
       <h1>Windows bilan ishlash</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Kompyuterni yoqishdan tortib, dastur o'rnatish, sozlamalarni o'zgartirish va sekinlashgan kompyuterni tartibga solishgacha — kundalik amallar bosqichma-bosqich.

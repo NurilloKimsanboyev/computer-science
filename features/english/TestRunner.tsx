@@ -71,7 +71,7 @@ export default function TestRunner({ kind }: { kind: Kind }) {
             </p>
           )}
           {kind === "vocab" && <p>Xato qilingan so&apos;zlar takrorlash orqali mustahkamlanadi.</p>}
-          <div className="el-act"><Link className="btn pri" href="/english">Bosh sahifaga</Link></div>
+          <div className="el-act"><Link className="btn pri" href="/english">Asosiy sahifaga</Link></div>
         </div>
       ) : qs.length ? (
         <Quiz qs={qs} title={TITLE[kind]} onDone={done} />

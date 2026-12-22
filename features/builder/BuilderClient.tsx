@@ -8,6 +8,8 @@ type Toast = { id: number; msg: string; kind: "ok" | "warn" | "err" | "info" };
 type Mode = "pc" | "laptop";
 
 export default function BuilderClient() {
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(pointer: coarse)").matches), []);
   const [mode, setMode] = useState<Mode>("pc");
   const [sc, setSc] = useState<Scenario | null>(null);
   const [state, setState] = useState<SimState | null>(null);
@@ -181,7 +183,7 @@ export default function BuilderClient() {
               <input type="range" min={0} max={1} step={0.01} value={explode} onChange={(e) => { const v = +e.target.value; setExplode(v); sim.current?.setExplode(v); }} />
             </label>
           </div>
-          <p className="bld-help">🖱️ Chap tugma — aylantirish · o'ng tugma/Shift — siljitish · g'ildirak — yaqinlashtirish. Qismni pastdagi ro'yxatdan sudrab, yashil joyga qo'ying. Yig'ilgan qismni ham ushlab olib chiqarish mumkin.</p>
+          <p className="bld-help">{touch ? "👆 Bir barmoq — aylantirish · ikki barmoq — yaqinlashtirish." : "🖱️ Chap tugma — aylantirish · o'ng tugma/Shift — siljitish · g'ildirak — yaqinlashtirish."} Qismni pastdagi ro'yxatdan sudrab, yashil joyga qo'ying. Yig'ilgan qismni ham ushlab olib chiqarish mumkin.</p>
         </div>
 
         <aside className="bld-side">

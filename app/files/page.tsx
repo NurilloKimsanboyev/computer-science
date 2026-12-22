@@ -7,7 +7,7 @@ export const metadata = { title: "Fayllar va jildlar bilan ishlash", description
 export default function Index() {
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Fayllar va jildlar</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Fayllar va jildlar</div>
       <h1>Fayllar va jildlar</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>Fayl, jild, formatlar, arxivlash va tartibli saqlash — animatsiyali infografikalar bilan.</p>
       <div className="grid">

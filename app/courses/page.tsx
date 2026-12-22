@@ -32,7 +32,7 @@ export default function Courses() {
 
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kurslar</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Kurslar</div>
       <h1>Kurslar va o&apos;quv rejalar</h1>
       <p className="crs-lead">
         Ustoz bilan guruhda o&apos;qiladigan kurslar. Har bir kurs ikki variantda: <b>16 mashg&apos;ulot (24 soat)</b> yoki{" "}

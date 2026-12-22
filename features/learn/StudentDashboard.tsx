@@ -5,9 +5,11 @@ import type { Me } from "@/lib/progress/account";
 import type { Unlocks } from "@/lib/content/catalog/unlocks";
 import { useProgress, type Progress } from "@/lib/progress/progress";
 import { dayKey } from "@/lib/progress/progressMerge";
-import { lessonSections, type LessonSection } from "@/lib/content/lessons/lessons";
+import { lessonSections as allSections, type LessonSection } from "@/lib/content/lessons/lessons";
 import { LEARN_PATH, EXTRA_STAGE, pathPos } from "@/lib/content/catalog/learnPath";
 import { fmtDate } from "@/lib/utils/format";
+import { countable, isMastered } from "@/lib/progress/mastery";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 import DailyFact from "@/features/home/DailyFact";
 import { factIndexFor } from "@/lib/content/lessons/facts";
 
@@ -56,7 +58,14 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
   useEffect(() => setNow(new Date()), []);
   const today = now ?? new Date(0);
 
-  const done = useMemo(() => new Set(u.done ?? []), [u.done]);
+  const mini = useMiniApp(); // Mini App'da Typing yo'q
+  const lessonSections = useMemo(() => (mini ? allSections.filter((s) => s.id !== "typing") : allSections), [mini]);
+  // Tugatilgan dars: dars oxiridagi tekshiruvda o'zlashtirilgan (80%+); simulyator va laboratoriyalar — ochib ko'rilgan bo'lsa
+  const done = useMemo(() => {
+    const out = new Set(u.done ?? []);
+    for (const l of lessonSections.flatMap((s) => s.lessons)) if (countable(l.href) ? isMastered(p, l.href) : p.visited.includes(l.href)) out.add(l.href);
+    return out;
+  }, [u.done, p, lessonSections]);
   const isOpen = (h: string) => u.all || u.keys.includes(h);
   const all = lessonSections.flatMap((s) => s.lessons);
   const total = all.length;
@@ -114,6 +123,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
     { i: "🎮", t: "O'yinchi", d: "3 xil o'yin o'ynang", ok: gamesPlayed >= 3 },
     { i: "🎯", t: "Snayper", d: "Counter Strike: 1000 ball", ok: (p.scores.strike ?? 0) >= 1000 },
   ];
+  if (mini) for (const t of ["Tez barmoqlar", "O'yinchi", "Snayper"]) badges.splice(badges.findIndex((b) => b.t === t), 1); // typing yutuqlari
   const badgesOk = badges.filter((b) => b.ok).length;
 
   /* ---- bosqichlar (Khan Academy uslubida) ---- */
@@ -126,7 +136,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
     }
     for (const g of groups) g.secs.sort((a, b) => pathPos(a.id).rank - pathPos(b.id).rank);
     return [...groups, extra].filter((g) => g.secs.length);
-  }, []);
+  }, [lessonSections]);
   const secDone = (s: LessonSection) => s.lessons.filter((l) => done.has(l.href)).length;
   const stageOf = nextSec ? pathPos(nextSec.id) : null;
   const nextColor = stageOf && stageOf.si >= 0 ? LEARN_PATH[stageOf.si].color : "#2563EB";
@@ -150,7 +160,8 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
   }, [now, days]); // eslint-disable-line react-hooks/exhaustive-deps
   const activeDays = Object.values(days).filter((v) => v > 0).length;
 
-  const challenge = now ? CHALLENGES[Math.floor(today.getTime() / DAY) % CHALLENGES.length] : CHALLENGES[0];
+  const pool = mini ? CHALLENGES.filter((x) => !x.href.startsWith("/typing")) : CHALLENGES;
+  const challenge = now ? pool[Math.floor(today.getTime() / DAY) % pool.length] : pool[0];
   const hour = now?.getHours() ?? 12;
   const hello = hour < 11 ? "Xayrli tong" : hour < 18 ? "Xayrli kun" : "Xayrli kech";
   const first = me.name.split(" ")[0];
@@ -202,7 +213,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
                 <h2>{doneN === total ? "Barcha darslarni tugatdingiz!" : "Ochiq darslarning hammasini tugatdingiz"}</h2>
                 <div className="ld-cont-act">
                   {doneN < total && <Link href="/subscribe" className="btn pri">Qolgan darslarni ochish</Link>}
-                  <Link href="/typing/games" className="btn">O&apos;yinlarda mashq qilish</Link>
+                  <Link href={mini ? "/quiz" : "/typing/games"} className="btn">{mini ? "Quizlarda" : "O'yinlarda"} mashq qilish</Link>
                 </div>
               </div>
             </section>
@@ -214,9 +225,9 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
               <Ring v={pct / 100} size={54} stroke={6}><b>{pct}%</b></Ring>
               <span><b>{doneN}<small> / {total}</small></b><small>dars tugatildi</small></span>
             </div>
-            <div className="ld-stat"><span className="ld-ic" style={{ background: "#fef3c7" }}>⌨️</span><span><b>{bestWpm || "—"}<small>{bestWpm ? " WPM" : ""}</small></b><small>eng yaxshi tezlik</small></span></div>
+            {!mini && <div className="ld-stat"><span className="ld-ic" style={{ background: "#fef3c7" }}>⌨️</span><span><b>{bestWpm || "—"}<small>{bestWpm ? " WPM" : ""}</small></b><small>eng yaxshi tezlik</small></span></div>}
             <div className="ld-stat"><span className="ld-ic" style={{ background: "#dcfce7" }}>🎯</span><span><b>{quizList.length ? `${quizAcc}%` : "—"}</b><small>quiz aniqligi</small></span></div>
-            <div className="ld-stat"><span className="ld-ic" style={{ background: "#fee2e2" }}>🎮</span><span><b>{gamesPlayed}<small> / {games.length}</small></b><small>o&apos;yin o&apos;ynalgan</small></span></div>
+            {!mini && <div className="ld-stat"><span className="ld-ic" style={{ background: "#fee2e2" }}>🎮</span><span><b>{gamesPlayed}<small> / {games.length}</small></b><small>o&apos;yin o&apos;ynalgan</small></span></div>}
           </section>
 
           {/* ---------- o'rganish yo'li ---------- */}
@@ -278,7 +289,7 @@ export default function StudentDashboard({ me, u, demo }: { me: Me; u: Unlocks; 
             </Ring>
             <div>
               <h3>Kunlik maqsad</h3>
-              <p className="ld-mut">{todayN >= GOAL ? "Bajarildi! Ertaga ham qaytib keling 🔥" : `Yana ${GOAL - todayN} ta dars, mashq yoki o'yin`}</p>
+              <p className="ld-mut">{todayN >= GOAL ? "Bajarildi! Ertaga ham qaytib keling 🔥" : `Yana ${GOAL - todayN} ta dars yoki mashq`}</p>
               <div className="ld-week">
                 {now && WEEK.map((w, i) => {
                   const dt = shift(today, i - mondayIdx(today));

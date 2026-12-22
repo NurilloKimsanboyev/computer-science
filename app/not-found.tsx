@@ -11,7 +11,7 @@ export default function NotFound() {
         Havola eskirgan yoki manzilda kichik xato bor. Hech qisi yo&apos;q — quyidagilardan birini tanlang.
       </p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginTop: 6 }}>
-        <Link href="/" className="btn pri">Bosh sahifaga qaytish</Link>
+        <Link href="/" className="btn pri">Asosiy sahifaga qaytish</Link>
         <Link href="/yonalish" className="btn">Barcha yo&apos;nalishlar</Link>
       </div>
     </div>

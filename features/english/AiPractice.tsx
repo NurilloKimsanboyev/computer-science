@@ -16,7 +16,7 @@ export default function AiPractice({ kind, unit, words, who, title }: { kind: "g
 
   if (who === "guest")
     return (
-      <section className="ea card" data-no-translit>
+      <section className="ea card" data-mixed>
         <h3>💬 AI bilan savol-javob</h3>
         <p className="small">AI sizga mavzu bo&apos;yicha savollar beradi, siz inglizcha javob yozasiz — xatolaringiz tuzatiladi va tushuntiriladi. <Link href="/login?next=/english">Tizimga kiring →</Link></p>
       </section>
@@ -42,7 +42,7 @@ export default function AiPractice({ kind, unit, words, who, title }: { kind: "g
   };
 
   return (
-    <section className="ea card" data-no-translit>
+    <section className="ea card" data-mixed>
       <h3>💬 AI bilan savol-javob: {title}</h3>
       {!qs ? (
         <>

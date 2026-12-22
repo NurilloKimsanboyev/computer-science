@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!q) notFound();
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/quiz">Quiz</Link> / {q.title}</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/quiz">Quiz</Link> / {q.title}</div>
       <h1>{q.emoji} Quiz: {q.title}</h1>
       <Quiz id={q.id} />
     </div>

@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { toCyr, toNew } from "@/lib/i18n/translit";
+import { toCyr, toNew, toNewMixed } from "@/lib/i18n/translit";
 
 /**
  * Lotin ⇄ Кирилл: sahifadagi matn brauzerda kirillga o'giriladi (serverga yuk yo'q).
  * Kod, kod maydonlari, kiritish maydonlari va havolalar o'zgarmaydi.
  */
 // tahrirlanadigan joylar (kiritish maydonlari, contenteditable) hech qachon o'zgartirilmaydi — saqlanadigan matn buzilmasin
-const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,svg,.code,.pg,.hs-w,.hs-keys,[contenteditable],[data-no-translit],[data-no-tr]";
+const SKIP = "script,style,code,pre,kbd,textarea,input,iframe,.code,.pg-out,.tr-code,.tr-vars,.tr-out,.tr-files,.hs-w,.hs-keys,[contenteditable],[data-no-translit],[data-no-tr]";
+// inglizcha va o'zbekcha aralash joylar: yangi lotinda faqat o'zbekcha so'zlar o'giriladi, kirillda tegilmaydi
+const MIXED = "[data-mixed]";
 const orig = new WeakMap<Text, string>();
 const written = new WeakMap<Text, string>();
 const touched = new Set<Text>();
@@ -20,7 +22,9 @@ let conv: (s: string) => string = toCyr;
 
 /** Kod ko'rinishidagi matn (ism = "Ali", print(x), type()) — o'zgaruvchi nomlari buzilmasin */
 const codeLike = (v: string) =>
-  /(^|[\s(])[A-Za-z_][A-Za-z0-9_]*\s*(==|=|\+=|-=)\s*\S/.test(v) || /^\s*["'][^"']*["']\s*$/.test(v);
+  // uzun izoh ("2 ta modul = ikki barobar …") kod emas
+  !(v.trim().split(/\s+/).length >= 6 && !/[(){}[\];"]/.test(v)) &&
+  (  /(^|[\s(])[A-Za-z_][A-Za-z0-9_]*\s*(==|=|\+=|-=)\s*\S/.test(v) || /^\s*["'][^"']*["']\s*$/.test(v));
 
 /** Matn ichidagi funksiya chaqiruvlari (open(), read(), print("…")) o'zgarmaydi, qolgan so'zlar o'giriladi */
 const CALL = /\b[A-Za-z_][A-Za-z0-9_.]*\([^()]*\)/g;
@@ -34,6 +38,9 @@ function convKeepCode(v: string): string {
 function convert(node: Text) {
   const p = node.parentElement;
   if (!p || p.closest(SKIP)) return;
+  const mixed = !!p.closest(MIXED);
+  // kirillda: aralash matn va chizmalar (svg — so'zlar uzayib, sig'may qoladi) o'zgarmaydi
+  if (conv === toCyr && (mixed || p.closest("svg"))) return;
   // ro'yxat (select) bandlari faqat qiymati alohida berilgan joyda o'giriladi (data-translit)
   if (p.closest("select") && !p.closest("select[data-translit]")) return;
   const v = node.nodeValue ?? "";
@@ -41,7 +48,7 @@ function convert(node: Text) {
   if (!/[A-Za-z]/.test(v)) return;
   if (codeLike(v)) return;
   orig.set(node, v);
-  const c = convKeepCode(v);
+  const c = mixed ? toNewMixed(v) : convKeepCode(v);
   written.set(node, c);
   touched.add(node);
   if (c !== v) node.nodeValue = c;

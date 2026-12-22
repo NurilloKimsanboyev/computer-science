@@ -46,7 +46,7 @@ export default function GrammarViz({ id }: { id: string }) {
   const v = VIZ[id];
   if (!v) return null;
   return (
-    <section className="gv" data-no-translit>
+    <section className="gv" data-mixed>
       <div className="gv-h">📊 Bir qarashda</div>
       {v.time && <Timeline kind={v.time} />}
       {v.rows && (

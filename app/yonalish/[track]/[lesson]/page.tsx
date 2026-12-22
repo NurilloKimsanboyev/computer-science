@@ -52,7 +52,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div>
       {preview && <div className="msg">👁️ Oldindan ko&apos;rish: bu ishchi nusxa ({l.status === "published" ? "e'lon qilingan" : l.status === "review" ? "tekshiruvda" : "qoralama"}). Talabalar {l.pub ? "e'lon qilingan versiyani" : "hech narsani"} ko&apos;radi.</div>}
       <div className="crumbs">
-        <Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / <Link href={`/yonalish/${t.slug}`}>{t.title}</Link>{shown.module ? ` / ${shown.module}` : ""}
+        <Link href="/">Asosiy sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / <Link href={`/yonalish/${t.slug}`}>{t.title}</Link>{shown.module ? ` / ${shown.module}` : ""}
       </div>
       <h1>{shown.title}</h1>
       <p className="small">

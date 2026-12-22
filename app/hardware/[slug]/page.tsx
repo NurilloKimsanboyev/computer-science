@@ -33,7 +33,7 @@ export default async function HardwarePage({ params }: { params: Promise<{ slug:
   return (
     <div>
       <div className="crumbs">
-        <Link href="/">Bosh sahifa</Link> / <Link href="/hardware">Kompyuter qismlari</Link> / {h.title}
+        <Link href="/">Asosiy sahifa</Link> / <Link href="/hardware">Kompyuter qismlari</Link> / {h.title}
       </div>
       <h1>
         {h.emoji} {h.title}

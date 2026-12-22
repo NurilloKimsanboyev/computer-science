@@ -44,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const C = g.C;
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/typing">Typing</Link> / <Link href="/typing/games">O'yinlar</Link> / {g.title}</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/typing">Typing</Link> / <Link href="/typing/games">O'yinlar</Link> / {g.title}</div>
       <div className="game-head">
         <h1>{g.emoji} {g.title}</h1>
         <Link className="btn" href="/typing/games">← Barcha o'yinlar</Link>

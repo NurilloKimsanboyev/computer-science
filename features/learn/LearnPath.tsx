@@ -1,13 +1,16 @@
+"use client";
 import Link from "next/link";
 import { LEARN_PATH, pathPos } from "@/lib/content/catalog/learnPath";
+import { useMiniApp } from "@/lib/telegram/miniapp";
 
 type Item = { slug: string; title: string; emoji: string; href: string; access?: string; lessons: unknown[] | number };
 
 /** Tavsiya etilgan o'rganish yo'li: 3 bosqich, har birida oddiydan murakkabga raqamlangan yo'nalishlar */
 export default function LearnPath({ items }: { items: Item[] }) {
+  const mini = useMiniApp(); // Mini App'da Typing yo'q — raqamlar uzilmasin
   const stages = LEARN_PATH.map((s) => ({
     ...s,
-    list: items.filter((t) => pathPos(t.slug).stage === s.stage).sort((a, b) => pathPos(a.slug).rank - pathPos(b.slug).rank),
+    list: items.filter((t) => pathPos(t.slug).stage === s.stage && !(mini && t.slug === "typing")).sort((a, b) => pathPos(a.slug).rank - pathPos(b.slug).rank),
   })).filter((s) => s.list.length);
   if (!stages.length) return null;
   let n = 0;

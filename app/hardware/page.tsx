@@ -12,7 +12,7 @@ export const metadata = { title: "Kompyuter qismlari: protsessor, RAM, SSD, vide
 export default function HardwareIndex() {
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Kompyuter qismlari</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Kompyuter qismlari</div>
       <h1>Kompyuter qanday tuzilgan?</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Kompyuter bir-biri bilan ishlaydigan qismlardan iborat. Quyidagi sxemada ma'lumot qanday oqishini ko'ring, so'ng har bir qismni alohida o'rganing.

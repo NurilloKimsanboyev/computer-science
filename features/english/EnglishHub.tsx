@@ -30,7 +30,7 @@ export default function EnglishHub() {
 
   return (
     <div className="wrap en-hub">
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Ingliz tili</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Ingliz tili</div>
       <header className="en-hero">
         <div>
           <span className="en-badge">0 dan · o&apos;zbek tilida</span>

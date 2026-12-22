@@ -54,7 +54,7 @@ export default function Review() {
           <h2>Takrorlash tugadi</h2>
           <p>{due.length ? `Yana ${due.length} ta so'z takrorlashni kutmoqda.` : "Bugungi takrorlash to'liq bajarildi. Ajoyib!"}</p>
           <div className="el-act">
-            <Link className="btn pri" href="/english">Bosh sahifaga</Link>
+            <Link className="btn pri" href="/english">Asosiy sahifaga</Link>
             {due.length > 0 && <button className="btn" onClick={() => location.reload()}>Davom etish</button>}
           </div>
         </div>

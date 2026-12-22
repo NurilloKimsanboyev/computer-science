@@ -31,7 +31,7 @@ export default function LessonPage({
   return (
     <div>
       <div className="crumbs">
-        <Link href="/">Bosh sahifa</Link> / <Link href={base}>{baseLabel}</Link> / {lesson.title}
+        <Link href="/">Asosiy sahifa</Link> / <Link href={base}>{baseLabel}</Link> / {lesson.title}
       </div>
       <h1>
         {lesson.emoji} {lesson.title}

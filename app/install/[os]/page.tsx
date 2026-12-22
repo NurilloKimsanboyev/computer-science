@@ -28,7 +28,7 @@ export default async function InstallPage({ params }: { params: Promise<{ os: st
   return (
     <div>
       <div className="crumbs">
-        <Link href="/">Bosh sahifa</Link> / <Link href="/install">OS o'rnatish</Link> / {g.title}
+        <Link href="/">Asosiy sahifa</Link> / <Link href="/install">OS o'rnatish</Link> / {g.title}
       </div>
       <h1>
         {g.emoji} {g.title}

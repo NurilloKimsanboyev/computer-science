@@ -32,7 +32,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
   let n = 0;
   return (
     <div style={{ maxWidth: 900 }}>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / {t.title}</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / <Link href="/yonalish">Yo&apos;nalishlar</Link> / {t.title}</div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Course",

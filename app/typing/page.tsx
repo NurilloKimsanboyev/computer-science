@@ -22,7 +22,7 @@ export default async function TypingHome() {
   await gate("/typing");
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / Typing</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / Typing</div>
       <h1>Typing — 0 dan Pro gacha</h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>
         O'n barmoqli ko'r-ko'rona yozish usulini bosqichma-bosqich o'rganing: bosh qatordan boshlab raqamlar, belgilar va jumlalargacha. Oxirida tezlikni sinab ko'ring va 5 xil o'yinda mahoratni oshiring.

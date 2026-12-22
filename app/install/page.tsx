@@ -6,7 +6,7 @@ export const metadata = { title: "Windows o'rnatish (OS o'rnatish) bosqichma-bos
 export default function InstallIndex() {
   return (
     <div>
-      <div className="crumbs"><Link href="/">Bosh sahifa</Link> / OS o'rnatish</div>
+      <div className="crumbs"><Link href="/">Asosiy sahifa</Link> / OS o'rnatish</div>
       <h1>Operatsion tizim o'rnatish</h1>
       <p style={{ color: "var(--muted)", maxWidth: 720 }}>
         Bosqichma-bosqich, har bir qadam animatsiyali infografika bilan. Boshlashdan oldin zaxira nusxa olishni unutmang.
