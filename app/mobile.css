@@ -25,7 +25,7 @@ html.tg-app .crumbs { display: none; }                          /* Telegram'ning
 
 .mini-nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
@@ -35,8 +35,90 @@ html.tg-app .crumbs { display: none; }                          /* Telegram'ning
   min-height: 48px; padding: 4px; border-radius: 12px; color: var(--muted);
   transition: background-color .15s, color .15s;
 }
-.mini-nav a span { font-size: 20px; line-height: 1; filter: grayscale(1); opacity: .75; }
 .mini-nav a b { font: 700 11px/1.1 var(--font-inter), system-ui, sans-serif; }
 .mini-nav a.on { color: var(--brand); background: var(--brand-soft); }
-.mini-nav a.on span { filter: none; opacity: 1; }
 body.in-exam .mini-nav { display: none; }                       /* imtihon vaqtida to'liq ekran */
+
+/* ================= Telegram Mini App: yagona dizayn tizimi (o'qish va o'rganish uchun) =================
+   Faqat html.tg-app ichida ishlaydi — oddiy sayt va kompyuter ko'rinishiga ta'sir qilmaydi. */
+html.tg-app {
+  --mini-nav-h: calc(62px + env(safe-area-inset-bottom));
+  /* Telegram to'liq ekran rejimida o'z tugmalari uchun joy qoldiradi */
+  --mini-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+  --m-radius: 16px;
+  --m-gap: 12px;
+  --m-pad: 16px;
+}
+html.tg-app body { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+/* --- Sarlavha: ☰ · logo · qidiruv · yozuv. Mavzu Telegram'dan, profil — pastki panelda --- */
+html.tg-app .ub-top {
+  position: sticky; top: 0; z-index: 50;
+  padding: calc(8px + var(--mini-top)) 12px 8px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(14px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+html.tg-app .ub-top > button.iconbtn:not(.menubtn),      /* kun/tun — Telegram mavzusiga teng */
+html.tg-app .ub-top .acct-login, html.tg-app .ub-top .acct-btn { display: none !important; }
+html.tg-app .ub-top .searchbtn { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; }
+html.tg-app .ub-top .searchbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.tg-app .ub-top .tb-logo { flex: none; }
+
+/* --- Asosiy maydon: bir xil chekka va pastki panel uchun joy --- */
+html.tg-app main { padding: 14px var(--m-pad) calc(var(--mini-nav-h) + 28px); }
+
+/* --- O'qish uchun tipografiya: 16px, 1.6 qator oralig'i, sarlavhalar telefonga mos --- */
+html.tg-app main h1 { font-size: clamp(1.45rem, 6.2vw, 1.75rem); line-height: 1.2; letter-spacing: -.02em; margin: 4px 0 8px; }
+html.tg-app main h2 { font-size: clamp(1.2rem, 5vw, 1.35rem); line-height: 1.25; letter-spacing: -.015em; }
+html.tg-app main h3 { font-size: 1.05rem; line-height: 1.3; }
+html.tg-app main p, html.tg-app main li { line-height: 1.62; }
+html.tg-app main p { margin-block: .55em; }
+html.tg-app main li + li { margin-top: .3em; }
+html.tg-app main img, html.tg-app main video, html.tg-app main svg { max-width: 100%; height: auto; }
+html.tg-app main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+html.tg-app main pre, html.tg-app main code { font-size: .88rem; }
+html.tg-app main pre { overflow-x: auto; }
+
+/* --- Kartalar va tugmalar: bir xil radius, chekka, kamida 44px bosish maydoni --- */
+html.tg-app main .card { border-radius: var(--m-radius); padding: 14px; }
+html.tg-app main .grid { gap: var(--m-gap); }
+html.tg-app .btn { min-height: 44px; }
+html.tg-app main .btn { border-radius: 12px; }
+html.tg-app ::selection { background: var(--brand-soft); }
+@media (hover: none) {
+  /* telefonda "hover" holati bosilgandan keyin osilib qolmasin */
+  html.tg-app main .card:hover, html.tg-app main a:hover { transform: none; }
+}
+
+/* --- Bosh sahifa: Mini App'da reklama bloklari emas, o'qishga tegishlilari --- */
+html.tg-app .uh-marq, html.tg-app .uh-stats, html.tg-app .uh-how, html.tg-app .uh-steps,
+html.tg-app .uh-faq, html.tg-app .uh-final, html.tg-app .uh-foot { display: none !important; }
+html.tg-app .uh-hero { grid-template-columns: 1fr; gap: 18px; padding: 8px 0 18px; }
+html.tg-app .uh-hero h1 { font-size: clamp(1.9rem, 8.5vw, 2.3rem); margin: 6px 0 10px; }
+html.tg-app .uh-sec { margin-top: 26px; }
+html.tg-app .cty-sec .cty-load { background: var(--bg); color: var(--muted); }
+
+/* --- AI ustoz: pastki paneldagi tugma ochadi; oynasi to'liq ekran varaq --- */
+html.tg-app .ai-fab { display: none !important; }
+html.tg-app .ai-panel {
+  z-index: 70; inset: calc(8px + var(--mini-top)) 0 0 0; width: 100%; height: auto;
+  border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* --- Pastki panel: 5 bo'lim, markazda AI ustoz --- */
+html.tg-app .mini-nav { padding-inline: 6px; }
+.mini-nav a svg, .mini-ai svg { display: block; }
+.mini-nav a { gap: 3px; }
+.mini-nav a:active, .mini-ai:active { transform: scale(.94); }
+.mini-ai {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 48px; padding: 0; border: 0; background: none; color: var(--brand); font: inherit; cursor: pointer;
+  transition: transform .12s;
+}
+.mini-ai b { font: 700 11px/1.1 var(--font-inter), system-ui, sans-serif; }
+.mini-ai-dot {
+  display: grid; place-items: center; width: 40px; height: 30px; border-radius: 12px;
+  color: var(--on-brand, #fff); background: var(--grad, var(--brand));
+  box-shadow: 0 6px 16px -8px var(--brand);
+}
+.mini-ai-dot svg { width: 19px; height: 19px; }

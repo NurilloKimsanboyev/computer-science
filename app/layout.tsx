@@ -81,9 +81,9 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", 
 const brandFont = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["800"], variable: "--font-brand", display: "swap" });
 
 // Standart — kun (yorug') rejimi; foydalanuvchi tanlovi localStorage'da saqlanadi.
-// Telegram Mini App ichida (URL hash'ida tgWebApp... bor) <html class="tg-app"> qo'yiladi, mavzu Telegram'dan olinadi
+// Telegram Mini App ichida (URL hash'ida tgWebApp... bor) <html class="tg-app"> qo'yiladi, mavzu doim Telegram'dan olinadi (qo'lda tanlov e'tiborsiz)
 // va Telegram SDK yuklanadi (nonce'li skript yaratgan skript 'strict-dynamic' bilan ruxsat etiladi).
-const themeScript = `try{var d=document.documentElement,t=localStorage.getItem('theme'),h=location.hash,ss=sessionStorage;if(/[#&]tgWebApp(Data|Platform|Version)=/.test(h)||ss.getItem('kn-tg')==='1'){ss.setItem('kn-tg','1');d.classList.add('tg-app');if(!t){var m=/tgWebAppThemeParams=([^&]+)/.exec(h);if(m){try{var n=parseInt((JSON.parse(decodeURIComponent(m[1])).bg_color||'#ffffff').slice(1),16);t=(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)<128?'dark':'light';ss.setItem('kn-tg-theme',t)}catch(e){}}if(!t)t=ss.getItem('kn-tg-theme')}var sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(sc)}if(!t){t='light'}d.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
+const themeScript = `try{var d=document.documentElement,t=localStorage.getItem('theme'),h=location.hash,ss=sessionStorage;if(/[#&]tgWebApp(Data|Platform|Version)=/.test(h)||ss.getItem('kn-tg')==='1'){ss.setItem('kn-tg','1');d.classList.add('tg-app');var m=/tgWebAppThemeParams=([^&]+)/.exec(h),tt=null;if(m){try{var n=parseInt((JSON.parse(decodeURIComponent(m[1])).bg_color||'#ffffff').slice(1),16);tt=(((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114)<128?'dark':'light';ss.setItem('kn-tg-theme',tt)}catch(e){}}t=tt||ss.getItem('kn-tg-theme')||t;var sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';document.head.appendChild(sc)}if(!t){t='light'}d.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // middleware har so'rovga yangi nonce beradi (qat'iy CSP)

@@ -42,11 +42,14 @@ export default function CityOrList({ items, car, initial }: { items: CityItem[];
   useEffect(() => {
     const ok = webgl();
     setCan(ok);
-    let v: "3d" | "list" = ok ? "3d" : "list";
+    // Telegram Mini App (telefon) — standart holatda yengil ro'yxat; 3D shaharcha tugma bilan ochiladi (batareya va tezlik)
+    const mini = document.documentElement.classList.contains("tg-app");
+    let v: "3d" | "list" = ok && !mini ? "3d" : "list";
     try {
       if (initial === "list" || localStorage.getItem(VIEW_KEY) === "list") v = "list";
+      else if (mini && localStorage.getItem(VIEW_KEY) === "3d") v = "3d";
     } catch {}
-    if (v === "list") saveView("list"); // eski (faqat localStorage'dagi) tanlovni cookie'ga ko'chiramiz
+    if (v === "list" && !mini) saveView("list"); // eski (faqat localStorage'dagi) tanlovni cookie'ga ko'chiramiz
     setView(v);
     // butun ekran eni: aylantirish chizig'i kengligini hisobga olamiz (gorizontal siljish bo'lmasin)
     const sb = () => document.documentElement.style.setProperty("--sbw", `${window.innerWidth - document.documentElement.clientWidth}px`);
