@@ -3,18 +3,11 @@
 import { useState } from "react";
 import Md from "@/features/sat/Md";
 import { Combo } from "./Fx";
+import { speak } from "@/lib/english/game";
 import { gqCorrect } from "@/lib/english/q";
 import type { GQ } from "@/lib/english/types";
 
-export const say = (text: string) => {
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = 0.9;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  } catch {}
-};
+export const say = (text: string) => speak(text);
 
 export default function Quiz({ qs, title, onDone, onAnswer, combo = 0 }: { qs: GQ[]; title: string; combo?: number; onDone: (correct: number, total: number, wrong: number[]) => void; onAnswer?: (i: number, ok: boolean) => void }) {
   const [i, setI] = useState(0);

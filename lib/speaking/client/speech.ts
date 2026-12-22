@@ -5,7 +5,7 @@
 //  3) cancel() dan darhol keyin speak() ba'zan jim qoladi → kichik pauza.
 let voice: SpeechSynthesisVoice | null = null;
 
-const ok = () => typeof window !== "undefined" && "speechSynthesis" in window;
+const ok = () => typeof window !== "undefined" && !!window.speechSynthesis;
 
 function pickVoice() {
   const vs = speechSynthesis.getVoices();
@@ -24,6 +24,8 @@ export function initSpeech() {
 }
 
 export const speechSupported = ok;
+/** Qurilmada haqiqatan ovoz bormi (Android Telegram ichida speechSynthesis yo'q yoki ovozsiz bo'ladi) */
+export const hasVoice = () => ok() && speechSynthesis.getVoices().length > 0;
 
 /** Tugma bosilgan zahoti (await'dan OLDIN) chaqiring: brauzer ovozli o'qishga ruxsat beradi. */
 export function primeSpeech() {
@@ -39,12 +41,13 @@ export function primeSpeech() {
   }
 }
 
+export const EXAMINER_HELLO = "Hello! This is your examiner. Can you hear me clearly?";
 /** Ovozni tekshirish (sozlash ekranidagi tugma) */
 export function testSpeech() {
   if (!ok()) return false;
   if (!voice) pickVoice();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance("Hello! This is your examiner. Can you hear me clearly?");
+  const u = new SpeechSynthesisUtterance(EXAMINER_HELLO);
   if (voice) u.voice = voice;
   u.lang = voice?.lang || "en-GB";
   u.rate = 0.95;

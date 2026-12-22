@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "images": "node scripts/download-images.mjs",
-    "si:voice": "node scripts/si-voice.mjs"
+    "si:voice": "node scripts/si-voice.mjs",
+    "en:voice": "node scripts/en-voice.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

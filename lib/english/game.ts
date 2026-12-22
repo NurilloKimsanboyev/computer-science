@@ -1,5 +1,6 @@
 "use client";
 // Geymifikatsiya: XP, daraja, kunlik streak, nishonlar, kombo; ovozli signal va konfetti
+import { loadEnVoice, playEn } from "./voice";
 import { allGrammar } from "./plan";
 import { addDays, today } from "./progress";
 import type { EnProgress } from "./types";
@@ -113,7 +114,14 @@ export function confetti() {
 }
 
 /* ───────── nutq: so'z / gapni o'qish, o'qilayotgan so'zni yoritish ───────── */
-export function speak(text: string, opts: { rate?: number; onWord?: (charIndex: number) => void; onEnd?: () => void } = {}) {
+type SpeakOpts = { rate?: number; onWord?: (charIndex: number) => void; onEnd?: () => void };
+/** Avval yozib olingan ovoz (Telegram'da ham eshitiladi), fayli bo'lmasa — brauzerning ovozi */
+export function speak(text: string, opts: SpeakOpts = {}) {
+  void loadEnVoice();
+  if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+  playEn(text, opts, () => browserSpeak(text, opts));
+}
+function browserSpeak(text: string, opts: SpeakOpts) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";

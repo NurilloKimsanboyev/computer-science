@@ -325,7 +325,7 @@ async function improveTranscripts(e: Exam, key: string): Promise<number> {
     e.items.map((i) =>
       limit(async () => {
         if (i.asrSource === "server") return;
-        if (serverAsrEnabled() && i.audioUrl) {
+        if (e.client === "mini" && serverAsrEnabled() && i.audioUrl) {
           const r = await transcribeAudio(i.audioUrl, asrHint(i));
           if (r) {
             i.browserTranscript ??= i.transcript;
@@ -367,6 +367,8 @@ export async function gradeExam(e: Exam): Promise<{ assessment: ExamAssessment; 
   if (!key || !st.ai_enabled) throw new Error("AI ustoz o'chirilgan yoki API kaliti o'rnatilmagan.");
   let tokens = await improveTranscripts(e, key);
   if (!e.items.some((i) => (i.transcript ?? "").trim().split(/\s+/).length >= 3)) {
+    if (e.client === "mini")
+      throw new Error(e.items.some((i) => i.asrSource === "server") ? "Yozuvlarda ovozingiz eshitilmadi. Mikrofonga yaqinroq gapirib, yana urinib ko'ring." : "Nutqni matnga o'girish xizmati hozir javob bermadi. Yozuvlaringiz saqlangan — birozdan keyin «Qayta baholash»ni bosing.");
     throw new Error("Nutq matnga o'girilmadi (brauzer qo'llab-quvvatlamadi yoki mikrofon jim). Chrome yoki Edge'da qayta topshiring — audio yozuvlaringiz saqlangan.");
   }
 

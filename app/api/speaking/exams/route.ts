@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     if (!v) throw new HttpError(401, "Imtihon topshirish uchun tizimga kiring.");
     if (!throttle("speak:" + v.id, 10, 10 * 60_000)) throw new HttpError(429, "Juda tez-tez. Birozdan keyin urinib ko'ring.");
     const b = await readJson(req, 2000);
-    const e = await startExam(v, String(b?.mode ?? "full"), String(b?.candidate ?? ""));
+    const e = await startExam(v, String(b?.mode ?? "full"), String(b?.candidate ?? ""), b?.client === "mini" ? "mini" : undefined);
     return json({ id: e.id });
   } catch (e) {
     return handle(e);

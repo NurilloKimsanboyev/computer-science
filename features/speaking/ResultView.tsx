@@ -6,6 +6,10 @@ import { api, when as fmtWhen } from "@/lib/speaking/client/util";
 import { CEFR_BANDS, CRITERIA } from "@/lib/speaking/rubric";
 import { MODE_NAMES, PART_NAMES, type AnswerAssessment, type CriterionKey, type Exam, type ExamItem } from "@/lib/speaking/types";
 import TelegramConnect from "./TelegramConnect";
+import { useMiniApp } from "@/lib/telegram/miniapp";
+
+/** Darajaga mos samimiy sarlavha (Mini App) */
+const cheer = (s: number) => (s >= 65 ? "Ajoyib gapirdingiz!" : s >= 51 ? "Yaxshi natija!" : s >= 38 ? "Yaxshi boshlanish!" : "Birinchi qadam qo‘yildi!");
 
 const BAND_COLORS = ["#2E8A5A", "#3F93A8", "#C9A24A", "var(--line)"];
 
@@ -74,7 +78,7 @@ function Assessment({ a }: { a: AnswerAssessment }) {
   return (
     <>
       {a.transcript && <blockquote className="transcript" data-no-translit>{a.transcript}</blockquote>}
-      {a.asrSource === "server" && <p className="note asr-note">🎧 Matn audio yozuvingizdan serverda qayta tanildi (aniqroq).</p>}
+      {a.asrSource === "server" && <p className="note asr-note">🎧 Matn audio yozuvingizdan olindi.</p>}
       {a.asrFixes?.length ? (
         <p className="note asr-note">
           🎧 Brauzer ba&apos;zi so&apos;zlarni noto&apos;g&apos;ri eshitgan, ular tuzatildi va xato hisoblanmadi:{" "}
@@ -166,6 +170,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
   const [e, setE] = useState(initial);
   const [msg, setMsg] = useState<string | null>(null);
   const [linkedNow, setLinkedNow] = useState(false);
+  const mini = useMiniApp();
 
   const reload = useCallback(async () => {
     try {
@@ -264,10 +269,10 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
     : [];
 
   return (
-    <div className="wrap">
+    <div className={`wrap${mini ? " rx" : ""}`}>
       <header className="top">
         <div className="brand">
-          <h1>Test natijasi</h1>
+          <h1>{!mini ? "Test natijasi" : A ? cheer(A.scaled75) : e.ai.status === "error" ? "Natija kechikyapti" : "Javoblaringiz tekshirilmoqda"}</h1>
           <span>
             {e.candidate || e.userName} · {when} · {MODE_NAMES[e.mode]}
             {admin && e.userName !== e.candidate ? ` · ${e.userName}` : ""}
@@ -287,7 +292,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
 
       {/* Telegram */}
       {telegramOn && (
-        <section className="card stack">
+        <section className="card stack rs-tg">
           <h2>Telegram</h2>
           {tg.status === "pending" && (
             <p className="row">
@@ -316,7 +321,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
       )}
 
       {/* AI assessment */}
-      <section className="card stack">
+      <section className="card stack rs-ai">
         {e.ai.status === "off" && (
           <>
             <h2>AI baholash</h2>
@@ -324,7 +329,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
           </>
         )}
         {e.ai.status === "pending" && (
-          <p className="row">
+          <p className="row rs-wait">
             <span className="spin" /> AI javoblarni baholamoqda… (odatda 20–40 soniya, sahifani yopmang)
           </p>
         )}
@@ -346,7 +351,7 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
         {A && (
           <>
             {A.isMock && <div className="banner">Sinov rejimi: bu ballar haqiqiy emas, faqat ko‘rinishni tekshirish uchun.</div>}
-            {A.approx && <div className="note">AI nutqingizning matnini (brauzer o‘girgan) baholadi; talaffuz bahosi taxminiy.</div>}
+            {A.approx && <div className="note">AI nutqingizning matnini baholadi; talaffuz bahosi taxminiy.</div>}
             <div className="score-hero">
               <div className="big">
                 <span className="label">Umumiy ball (taxminiy)</span>
@@ -421,9 +426,24 @@ export default function ResultView({ initial, admin, telegramOn }: { initial: Ex
       </section>
 
       {/* Answers */}
-      <h2 style={{ marginTop: 6 }}>Javoblar</h2>
+      <h2 className="rs-h" style={{ marginTop: 6 }}>Javoblar</h2>
       {e.items.map((item) => {
         const a = A?.answers.find((x) => x.idx === item.idx);
+        if (mini)
+          return (
+            <details key={item.idx} className="rx-a" open={e.items.length === 1}>
+              <summary>
+                <span><small>{PART_NAMES[item.part]} · {item.n}-savol</small><b data-no-translit>{item.part === "p2" ? item.questions?.[0] ?? item.question : item.question}</b></span>
+                {a && <em>{a.points}<small>/{a.max}</small></em>}
+              </summary>
+              <div className="stack">
+                {(item.part === "p2" || item.part === "p3") && <Question item={item} />}
+                {item.audioUrl ? <audio controls preload="none" src={`/api/speaking/exams/${e.id}/audio?i=${item.idx}`} /> : !item.transcript && <p className="note">Bu savolga javob yozilmadi.</p>}
+                {!a && item.transcript && <blockquote className="transcript" data-no-translit>{item.transcript}</blockquote>}
+                {a && <Assessment a={a} />}
+              </div>
+            </details>
+          );
         return (
           <article key={item.idx} className="card answer">
             <div className="answer-head">

@@ -238,3 +238,12 @@ SI ustoz nutqi oldindan Microsoft'ning o'zbekcha neyron ovozi (uz-UZ Madina yoki
 
 Erkak ovozi uchun `.env.local` ga `SI_VOICE=uz-UZ-SardorNeural`. Matn o'zgarsa — skriptni qayta ishga tushiring (faqat o'zgarganlar yoziladi;
 `--force` — hammasi, `--prune` — eskilarni o'chirish). Rasmiy Azure kaliti bo'lsa (`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`) — skript avtomatik o'shani ishlatadi.
+
+## Inglizcha ovoz (so'zlar, misollar, Speaking savollari)
+
+Ovoz fayllari `public/en-audio` da tayyor turadi va Telegram Mini App'da ham eshitiladi. Yangi so'z, misol yoki savol qo'shilsa:
+
+1. Bir marta: `pip3 install kokoro-onnx numpy` va `brew install ffmpeg`.
+2. `npm run en:voice` — faqat yangi matnlar yoziladi.
+3. Admin paneldan o'z savollar bankingizni yuklagan bo'lsangiz: administrator bo'lib kirib `/api/speaking/bank` ni oching, `bank.json` qilib saqlang va `npm run en:voice -- --bank=bank.json`.
+4. `public/en-audio` ni commit qiling.

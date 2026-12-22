@@ -25,6 +25,8 @@ export interface Step {
   n: number;
   intro: boolean;
   say: string;
+  /** Mini App: yozib olingan ovoz fayllari shu bo'laklar bo'yicha qidiriladi (Part 2 — 3 ta alohida savol) */
+  clips?: string[];
   prep: number;
   speak: number;
   view: StepView;
@@ -75,7 +77,7 @@ export function buildSteps(bank: Bank, mode: Mode, T: Times): Step[] {
   if (want("p2")) {
     const s = bank.p2[pick("p2", bank.p2.length, 1)[0]];
     S.push({
-      part: "p2", n: 1, intro: true, say: s.questions.join(" "), prep: T.p2_prep, speak: T.p2_speak,
+      part: "p2", n: 1, intro: true, say: s.questions.join(" "), clips: s.questions, prep: T.p2_prep, speak: T.p2_speak,
       view: { kind: "part2", picture: s, questions: s.questions },
       meta: { question: s.questions.join(" "), questions: s.questions, pictures: [s.caption] },
     });

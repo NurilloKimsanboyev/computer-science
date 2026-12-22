@@ -1,11 +1,17 @@
 import { canSee, getExam, HttpError, viewer } from "@/lib/server/speaking/exams";
 import { EXT, getAudio, putAudio } from "@/lib/server/speaking/files";
+import { serverAsrEnabled, transcribeBytes } from "@/lib/server/speaking/asr";
+import { throttle } from "@/lib/server/auth";
 import { handle, json } from "../../../http";
 
 type P = { params: Promise<{ id: string }> };
 const MAX = 8 * 1024 * 1024;
+export const maxDuration = 60;
 
-/** Bitta javob audiosini yuklash: PUT ?name=01-p11-1.mp3 (tana — audio fayl) */
+/**
+ * Bitta javob audiosini yuklash: PUT ?name=01-p11-1.mp3&hint=savol (tana — audio fayl).
+ * Mini App imtihonida javob shu zahoti Whisper bilan matnga o'giriladi — imtihon tugaganda matnlar tayyor turadi.
+ */
 export async function PUT(req: Request, { params }: P) {
   try {
     const v = await viewer();
@@ -23,6 +29,11 @@ export async function PUT(req: Request, { params }: P) {
     if (!bytes.length || bytes.length > MAX) throw new HttpError(400, "Fayl bo'sh yoki juda katta.");
     const key = `${e.id}/${name}`;
     await putAudio(key, bytes, type);
+    if (e.client === "mini" && serverAsrEnabled() && throttle("asr:" + v.id, 40, 10 * 60_000)) {
+      const hint = (new URL(req.url).searchParams.get("hint") ?? "").slice(0, 550);
+      const r = await transcribeBytes(bytes, type, ext, hint, 15_000);
+      if (r) return json({ url: key, transcript: r.text, asr: "server" });
+    }
     return json({ url: key });
   } catch (e) {
     return handle(e);

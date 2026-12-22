@@ -26,6 +26,7 @@ const nextConfig = {
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Robots-Tag", value: "noindex" }] },
       // SI ustoz ovoz fayllari: nomi matn xeshi, shuning uchun o'zgarmaydi — uzoq keshlash
       { source: "/si-audio/:file([a-z0-9]+\\.mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/en-audio/:file([a-z0-9]+\\.mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
 };

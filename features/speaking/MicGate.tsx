@@ -2,6 +2,7 @@
 // Mikrofon o'chiq yoki rad etilgan bo'lsa: bitta tugma bilan qayta ruxsat so'rash.
 // Chrome 151+ — brauzerning <usermedia> elementi: avval rad etilgan bo'lsa ham sahifaning o'zida qayta yoqadi.
 // Boshqa brauzerlarda — oddiy so'rov, ishlamasa aniq, rasmli qisqa ko'rsatma; ruxsat berilishi bilan o'zi davom etadi.
+import { isMiniApp, openExternal } from "@/lib/telegram/miniapp";
 import { useEffect, useRef, useState } from "react";
 import { MIC_CONSTRAINTS, micPermission } from "@/lib/speaking/client/audio";
 
@@ -99,9 +100,17 @@ export default function MicGate({ reason, onStream, onClose }: Props) {
           ? `chrome://settings/content/siteDetails?site=${encodeURIComponent(origin)}`
           : null;
   const [copied, setCopied] = useState(false);
+  const mini = isMiniApp();
   const copy = () => settingsUrl && navigator.clipboard?.writeText(settingsUrl).then(() => setCopied(true)).catch(() => undefined);
   const kbd = isMac ? "⌘ + V" : "Ctrl + V";
 
+  const tgHelp = (
+    <ol>
+      <li>{isIOS() ? <>iPhone <b>Sozlamalar</b> → <b>Telegram</b> ni oching.</> : <>Telefon <b>Sozlamalari</b> → <b>Ilovalar</b> → <b>Telegram</b> → <b>Ruxsatlar</b> ni oching.</>}</li>
+      <li><b>Mikrofon</b> ni yoqing.</li>
+      <li>Shu yerga qaytib, <b>«Qayta tekshirish»</b> ni bosing.</li>
+    </ol>
+  );
   const siteHelp = isIOS() ? (
     <ol>
       <li>Ekranning pastki yoki yuqori qismidagi manzil satrida <b>«aA»</b> belgisini bosing.</li>
@@ -184,11 +193,12 @@ export default function MicGate({ reason, onStream, onClose }: Props) {
 
         {err && (
           <div className="mg-help">
-            <b>{err === "os" ? (isMac ? "Mac mikrofonni brauzerga bermagan" : isWin ? "Windows mikrofonni brauzerga bermagan" : "Mikrofon qurilmada o‘chirilgan") : "Brauzer bu sayt uchun mikrofonni bloklagan"}</b>
-            {err === "os" ? osHelp : siteHelp}
+            <b>{mini ? "Telegram’ga mikrofon ruxsati berilmagan" : err === "os" ? (isMac ? "Mac mikrofonni brauzerga bermagan" : isWin ? "Windows mikrofonni brauzerga bermagan" : "Mikrofon qurilmada o‘chirilgan") : "Brauzer bu sayt uchun mikrofonni bloklagan"}</b>
+            {mini ? tgHelp : err === "os" ? osHelp : siteHelp}
             <button onClick={() => void ask()} disabled={busy}>
               {busy ? "Tekshirilmoqda…" : "Qayta tekshirish"}
             </button>
+            {mini && <button onClick={() => openExternal(location.origin + location.pathname)}>Brauzerda ochish</button>}
           </div>
         )}
 

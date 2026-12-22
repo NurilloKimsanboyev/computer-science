@@ -8,6 +8,7 @@ import { tashkentDay } from "../ai";
 import { gradeExam } from "./grade";
 import { deliverExam, speakingTgEnabled } from "./tg";
 import { deleteAudio } from "./files";
+import { serverAsrEnabled } from "./asr";
 import { TIER_LABEL, type TierId } from "@/lib/config/aiTiers";
 import { isPaid } from "@/lib/config/plans";
 import { PART_NAMES, type Exam, type ExamItem, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
@@ -63,7 +64,8 @@ export async function usedToday(studentId: string): Promise<number> {
   return rows.length;
 }
 
-export async function startExam(v: Viewer, mode: string, candidate: string): Promise<Exam> {
+export async function startExam(v: Viewer, mode: string, candidate: string, client?: string): Promise<Exam> {
+  if (client === "mini" && !serverAsrEnabled()) throw new HttpError(503, "Telegram ichida nutqni tanish hali sozlanmagan. Imtihonni brauzerda oching.");
   if (!MODES.includes(mode as Mode)) throw new HttpError(400, "Noto'g'ri rejim");
   if (v.kind === "student") {
     const used = await usedToday(v.id);
@@ -82,6 +84,7 @@ export async function startExam(v: Viewer, mode: string, candidate: string): Pro
     mode: mode as Mode,
     status: "recording",
     createdAt: new Date().toISOString(),
+    ...(client === "mini" ? { client: "mini" as const } : {}),
     items: [],
     ai: { status: "off" },
     telegram: { status: "off" },
@@ -114,6 +117,7 @@ export async function finishExam(v: Viewer, id: string, raw: unknown): Promise<E
       audioBytes: key ? num(r.audioBytes, 0, 20e6) : undefined,
       durationSec: Math.round(num(r.durationSec, 0, 900) * 10) / 10,
       transcript: s(r.transcript, 4000).trim() || undefined,
+      asrSource: e.client === "mini" && r.asr === "server" ? "server" : undefined,
       asrConfidence: Math.round(num(r.asrConfidence, 0, 1) * 100) / 100 || undefined,
       words: num(r.words, 0, 2000) || undefined,
     };

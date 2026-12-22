@@ -8,6 +8,8 @@ export type TgWebApp = {
   ready(): void;
   expand?(): void;
   disableVerticalSwipes?(): void;
+  enableClosingConfirmation?(): void;
+  disableClosingConfirmation?(): void;
   setHeaderColor?(c: string): void;
   setBackgroundColor?(c: string): void;
   setBottomBarColor?(c: string): void;

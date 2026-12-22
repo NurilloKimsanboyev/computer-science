@@ -8,7 +8,8 @@ import { api, fmt, store, when, withRetry } from "@/lib/speaking/client/util";
 import { isPermissionError, Mic, micError, micPermission } from "@/lib/speaking/client/audio";
 import MicGate from "./MicGate";
 import { toMp3 } from "@/lib/speaking/client/mp3";
-import { initSpeech, primeSpeech, say, testSpeech } from "@/lib/speaking/client/speech";
+import { EXAMINER_HELLO, hasVoice, initSpeech, primeSpeech, say, testSpeech } from "@/lib/speaking/client/speech";
+import { loadEnVoice, playEn, playExam, preloadExam, stopEn } from "@/lib/english/voice";
 import { asrSupported, inAppBrowser, probeAsr, Recognizer, type AsrResult } from "@/lib/speaking/client/recognize";
 import { buildSteps, DEFAULT_TIMES, INSTRUCTIONS, type Step, type Times } from "@/lib/speaking/client/steps";
 import { POINTS, TOTAL_MAX } from "@/lib/speaking/rubric";
@@ -16,7 +17,8 @@ import { MODE_NAMES, PART_NAMES, type Bank, type ExamSummary, type Mode, type Pa
 import { DEFAULT_BANK } from "@/lib/speaking/bank";
 import PictureCard from "./Picture";
 import TelegramConnect from "./TelegramConnect";
-import { getTg, openExternal } from "@/lib/telegram/miniapp";
+import { getTg, haptic, isMiniApp, openExternal } from "@/lib/telegram/miniapp";
+import { MiniExam, MiniPaused, MiniSaving, MiniSetup } from "./MiniViews";
 import { SelectField } from "@/components/ui/select-field";
 
 interface Props {
@@ -25,21 +27,24 @@ interface Props {
   pastExams: ExamSummary[];
   /** Savollar banki (admin tahrirlagan bo'lsa — bazadan) */
   bank?: Bank;
+  /** Serverda nutqni tanish (Whisper) sozlangan — Telegram Mini App'da imtihon shu yerning o'zida topshiriladi */
+  whisper?: boolean;
 }
 
 /** Bitta javobni serverga yuklash (UniBilim: Supabase Storage yoki lokal .data) */
-async function uploadAnswer(examId: string, file: Blob, name: string): Promise<string> {
+type Uploaded = { url: string; transcript?: string; asr?: "server" };
+async function uploadAnswer(examId: string, file: Blob, name: string, hint?: string): Promise<Uploaded> {
   const type = (file.type || "audio/webm").split(";")[0];
-  const r = await fetch(`/api/speaking/exams/${examId}/audio?name=${encodeURIComponent(name)}`, { method: "PUT", headers: { "Content-Type": type }, body: file });
-  const j = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
+  const r = await fetch(`/api/speaking/exams/${examId}/audio?name=${encodeURIComponent(name)}${hint ? `&hint=${encodeURIComponent(hint.slice(0, 550))}` : ""}`, { method: "PUT", headers: { "Content-Type": type }, body: file });
+  const j = (await r.json().catch(() => ({}))) as { url?: string; transcript?: string; asr?: "server"; error?: string };
   if (!r.ok || !j.url) throw Object.assign(new Error(j.error || `Yuklash xatosi (${r.status})`), { status: r.status });
-  return j.url;
+  return { url: j.url, transcript: j.transcript, asr: j.asr };
 }
 
 type Ring = { cls: string; label: string; left: number; total: number };
 type Rec = { blob: Blob; seconds: number; asr?: AsrResult } | null;
 /** Serverga yuklangan javob (sahifa yopilsa ham localStorage'da saqlanadi) */
-type Row = { url: string | null; type?: string; size?: number; seconds?: number; transcript?: string; confidence?: number; words?: number };
+type Row = { url: string | null; type?: string; size?: number; seconds?: number; transcript?: string; confidence?: number; words?: number; asr?: "server" };
 type Sess = { examId: string; mode: Mode; steps: Step[]; rows: (Row | null)[]; blobs: Map<number, Rec>; chain: Promise<void>; next: number };
 type Stored = { v: 1; examId: string; mode: Mode; steps: Step[]; rows: (Row | null)[]; next: number; at: number };
 type Saving = { done: number; total: number; error?: string };
@@ -108,7 +113,7 @@ function StepContent({ step }: { step: Step }) {
   );
 }
 
-export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK }: Props) {
+export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK, whisper = false }: Props) {
   const router = useRouter();
   const [phase, setPhase] = useState<"setup" | "exam" | "paused" | "saving">("setup");
   const [paused, setPaused] = useState<{ reason: string; done: number; total: number; err?: string } | null>(null);
@@ -134,6 +139,11 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
   const [live, setLive] = useState(false);
   const [saving, setSaving] = useState<Saving | null>(null);
 
+  // Telegram Mini App: alohida ko'rinish; Whisper sozlangan bo'lsa nutq serverda matnga o'giriladi (brauzer tanishi kerak emas)
+  const [mini, setMini] = useState(false);
+  const [canRead, setCanRead] = useState(false);
+  const server = mini && whisper;
+  const orbRef = useRef<HTMLDivElement>(null);
   const mic = useRef(new Mic());
   const asr = useRef(new Recognizer());
   const [asrOk, setAsrOk] = useState(true);
@@ -218,9 +228,16 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
     initSpeech();
     setAsrOk(asrSupported());
     setInApp(inAppBrowser());
+    setMini(isMiniApp());
+    let clips = false;
+    const voices = () => setCanRead(clips || hasVoice());
+    if (isMiniApp()) void loadEnVoice().then((k) => { clips = k.size > 0; voices(); });
+    voices();
+    const vt = [600, 2000].map((ms) => setTimeout(voices, ms)); // ovozlar ro'yxati kechikib keladi
     setTimes({ ...DEFAULT_TIMES, ...store.get<Partial<Times>>("mls_times", {}) });
     setMode(store.get<Mode>("mls_mode", "full"));
     if (viewer.admin) setCandidate(store.get("mls_cand", ""));
+    return () => vt.forEach(clearTimeout);
   }, [viewer.admin]);
 
   const setTime = (k: keyof Times, v: string) => {
@@ -238,6 +255,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
     let frame = 0;
     const loop = () => {
       const lv = mic.current.level(buf);
+      orbRef.current?.style.setProperty("--lv", lv.toFixed(3));
       if (setupMeterRef.current) setupMeterRef.current.style.width = `${lv * 100}%`;
       const bars = lvlRef.current?.children;
       if (bars && ++frame % 3 === 0) {
@@ -288,10 +306,11 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
   async function start() {
     setMsg(null);
     if (limitReached) return;
-    if (inApp && !viewer.admin) {
+    if (inApp && !viewer.admin && !server) {
       setMsg({ text: `${inApp.app} ichidagi brauzerda AI baholash ishlamaydi. Imtihonni Chrome yoki Safari’da oching.`, err: true });
       return;
     }
+    stopEn();
     if (tts) primeSpeech(); // bosish paytida — brauzer ovozli o'qishga ruxsat beradi
     mic.current.ensureCtx();
     document.documentElement.requestFullscreen?.().catch(() => {});
@@ -306,7 +325,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
     let examId: string;
     setBusy(true);
     // nutqni matnga o'girish ishlamasa — imtihonni boshlamaymiz (urinish sarflanmaydi, AI baholay olmaydi)
-    {
+    if (!server) {
       const pr = await probeAsr();
       if (pr === "no") {
         setBusy(false);
@@ -317,7 +336,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       }
     }
     try {
-      examId = (await api<{ id: string }>("/api/speaking/exams", { json: { mode, candidate } })).id;
+      examId = (await api<{ id: string }>("/api/speaking/exams", { json: { mode, candidate, ...(server ? { client: "mini" } : {}) } })).id;
     } catch (e) {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       setMsg({ text: (e as Error).message, err: true });
@@ -331,6 +350,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
     sess.current = { examId, mode, steps: S, rows: S.map(() => null), blobs: new Map(), chain: Promise.resolve(), next: 0 };
     setOffer(null);
     persist();
+    preload(S);
     void run(0);
   }
 
@@ -359,8 +379,10 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       const f = (await toMp3(rec.blob, mic.current.ensureCtx())) ?? rec.blob;
       const ext = f.type === "audio/mpeg" ? "mp3" : f.type === "audio/mp4" ? "m4a" : f.type.includes("ogg") ? "ogg" : "webm";
       const name = `${String(i + 1).padStart(2, "0")}-${x.steps[i].part}-${x.steps[i].n}.${ext}`;
-      const url = await withRetry(() => uploadAnswer(x.examId, f, name));
-      row = { url, type: f.type, size: f.size, seconds: rec.seconds, transcript: rec.asr?.text, confidence: rec.asr?.confidence, words: rec.asr?.words };
+      const m = x.steps[i].meta;
+      const hint = server ? [m.question, ...(m.pictures ?? []), ...(m.for ?? []), ...(m.against ?? [])].join(". ") : undefined;
+      const up = await withRetry(() => uploadAnswer(x.examId, f, name, hint));
+      row = { url: up.url, type: f.type, size: f.size, seconds: rec.seconds, transcript: up.transcript ?? rec.asr?.text, confidence: rec.asr?.confidence, words: rec.asr?.words, asr: up.asr };
     }
     x.rows[i] = row;
     x.blobs.delete(i);
@@ -370,10 +392,22 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
   function cleanupExam() {
     inExam.current = false;
     cancelAnimationFrame(raf.current);
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    window.speechSynthesis?.cancel();
     document.body.classList.remove("in-exam");
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
+
+  /** Savolni o'qish. Mini App'da ovoz bo'lmasa — ekrandan o'qib olishga vaqt beriladi */
+  const read = async (text: string, ms: number, clips: string[] = [text]) => {
+    if (!mini) return say(text, tts, hook);
+    if (!tts) return wait(ms);
+    if (await playExam(mic.current.ensureCtx(), clips, hook)) return; // yozib olingan imtihonchi ovozi
+    return hasVoice() ? say(text, true, hook) : wait(ms);
+  };
+  /** Shu imtihonga kerakli ovozlarni oldindan yuklab qo'yadi — sekin internetda savol kechikmaydi */
+  const preload = (S: Step[]) => {
+    if (mini && tts) preloadExam(mic.current.ensureCtx(), [...new Set(S.flatMap((s) => [INSTRUCTIONS[s.part], ...(s.clips ?? [s.say])]))]);
+  };
 
   async function run(from: number) {
     const x = sess.current;
@@ -409,21 +443,22 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
         if (s.intro || (i === from && from > 0 && S[i - 1]?.part !== s.part)) {
           setCur({ i, intro: s.part });
           setRing({ cls: "listen", label: "Tinglang", left: 0, total: 0 });
-          await say(INSTRUCTIONS[s.part], tts, hook);
+          await read(INSTRUCTIONS[s.part], 4500);
         }
         setCur({ i, intro: null });
         setRing({ cls: "listen", label: "Tinglang", left: 0, total: 0 });
-        await say(s.say, tts, hook);
+        await read(s.say, Math.min(9000, 1500 + s.say.split(" ").length * 260), s.clips);
         await countdown(s.prep, "prep", "Tayyorlaning", (el) => setProgress({ i, frac: el / tot }));
         mic.current.beep(880, 0.3);
         mic.current.start();
-        asr.current.start("en-GB"); // nutq → matn (AI baholashi uchun)
+        if (!server) asr.current.start("en-GB"); // nutq → matn (AI baholashi uchun)
         setLive(true);
+        if (mini) haptic("light");
         try {
           await countdown(s.speak, "speak", "Gapiring", (el) => setProgress({ i, frac: (s.prep + el) / tot }));
         } finally {
           recTotal.current += mic.current.elapsed;
-          const [rec, text] = await Promise.all([mic.current.stop(), asr.current.stop()]);
+          const [rec, text] = await Promise.all([mic.current.stop(), server ? undefined : asr.current.stop()]);
           setLive(false);
           // uzilgan savol hisobga olinmaydi — davom ettirilganda qaytadan beriladi
           if (!interrupted.current) {
@@ -481,6 +516,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       return;
     }
     document.documentElement.requestFullscreen?.().catch(() => {});
+    preload(x.steps.slice(x.next));
     void run(x.next);
   }
 
@@ -530,6 +566,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
         transcript: done[i]?.transcript,
         asrConfidence: done[i]?.confidence,
         words: done[i]?.words,
+        asr: done[i]?.asr,
       }));
       await withRetry(() => api(`/api/speaking/exams/${x.examId}/finish`, { json: { items } }));
       store.del(RESUME_KEY);
@@ -560,6 +597,14 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       ctx?.removeEventListener("statechange", st);
     };
   }, [phase]);
+
+  /* ---------- Mini App: imtihonda tasodifan yopilib qolmasin ---------- */
+  useEffect(() => {
+    const tg = mini && phase === "exam" ? getTg() : null;
+    if (!tg) return;
+    try { tg.enableClosingConfirmation?.(); tg.BackButton?.hide(); } catch {}
+    return () => { try { tg.disableClosingConfirmation?.(); tg.BackButton?.show(); } catch {} };
+  }, [mini, phase]);
 
   /* ---------- exam-time guards: no going back, Esc twice = emergency stop ---------- */
   useEffect(() => {
@@ -614,6 +659,16 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
       else groups.push({ p: s.part, idx: [i] });
     });
     const step = steps[cur.i];
+    if (mini)
+      return (
+        <MiniExam
+          steps={steps} i={cur.i} frac={progress.i > cur.i ? 1 : progress.frac} intro={cur.intro} phase={ring.cls} left={ring.left} total={ring.total} live={live} orbRef={orbRef}
+          warn={batt && !batt.charging && batt.level <= 0.1 ? `Quvvat ${Math.round(batt.level * 100)}% qolgan. O‘chib qolsa ham javoblaringiz saqlangan.` : null}
+          onStop={() => interrupt("Imtihonni o‘zingiz to‘xtatdingiz.")}
+        >
+          {step && <StepContent step={step} />}
+        </MiniExam>
+      );
     return (
       <section id="exam">
         {batt && !batt.charging && batt.level <= 0.1 && (
@@ -689,6 +744,13 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
 
   if (phase === "paused" && paused) {
     const low = batt && !batt.charging && batt.level < 0.15;
+    if (mini)
+      return (
+        <div className="wrap">
+          {gate && <MicGate reason="Davom etish uchun mikrofon kerak." onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
+          <MiniPaused {...paused} low={low ? Math.round(batt!.level * 100) : null} onResume={() => void resume()} onFinish={() => void finalize()} />
+        </div>
+      );
     return (
       <div className="wrap">
         {gate && <MicGate reason={gate === "resume" ? "Davom etish uchun mikrofon kerak — u o‘chib qolgan." : undefined} onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
@@ -716,6 +778,7 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
   if (phase === "saving") {
     const st = saving;
     const pct = st && st.total ? (st.done / st.total) * 100 : 0;
+    if (mini) return <div className="wrap"><MiniSaving done={st?.done ?? 0} total={st?.total ?? 0} error={st?.error} onRetry={() => void finalize()} /></div>;
     return (
       <div className="wrap">
         <section className="card proc stack">
@@ -751,8 +814,24 @@ export default function ExamApp({ viewer, today, pastExams, bank = DEFAULT_BANK 
     );
   }
 
+  if (server)
+    return (
+      <div className="wrap">
+        {gate && <MicGate onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
+        <MiniSetup
+          name={viewer.name} used={today.used} limit={today.limit} limitReached={limitReached} tierLabel={today.tierLabel}
+          mode={mode} onMode={(m) => { haptic("select"); setMode(m); }} times={times} canRead={canRead} tts={tts} onTts={setTts}
+          onSound={() => { haptic("light"); playEn(EXAMINER_HELLO, { exam: true }, () => void testSpeech()); }}
+          busy={busy} onStart={() => { haptic("light"); void start(); }} onMicTest={() => void micTest()} micOn={meterOn} micDenied={micDenied} onMicGate={() => setGate("test")}
+          meterRef={setupMeterRef} msg={meterOn && !msg?.err ? null : msg} battery={batt && !batt.charging && batt.level < 0.2 ? Math.round(batt.level * 100) : null}
+          offer={offer} onResume={() => loadStored() && void resume()} onFinish={() => loadStored() && void finalize()} onDrop={() => { store.del(RESUME_KEY); setOffer(null); }}
+          past={pastExams}
+        />
+      </div>
+    );
+
   return (
-    <div className="wrap">
+    <div className={`wrap sp-web${whisper ? " sp-hold" : ""}`}>
       {gate && <MicGate reason={gate === "resume" ? "Davom etish uchun mikrofon kerak — u o‘chib qolgan." : undefined} onStream={(st) => void onGateStream(st)} onClose={() => setGate(null)} />}
       <header className="top">
         <div className="brand">

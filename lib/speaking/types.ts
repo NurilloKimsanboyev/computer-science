@@ -123,6 +123,8 @@ export interface Exam {
   status: ExamStatus;
   createdAt: string;
   submittedAt?: string;
+  /** "mini" — Telegram Mini App: nutq serverda (Whisper) matnga o'giriladi */
+  client?: "mini";
   items: ExamItem[];
   ai: { status: StepStatus; provider?: string; error?: string; startedAt?: string };
   assessment?: ExamAssessment | null;

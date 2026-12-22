@@ -65,7 +65,7 @@ export const config = {
   matcher: [
     "/api/:path*",
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|opengraph-image|robots.txt|sitemap.xml|manifest.webmanifest|img/|si-audio/|logo).*)",
+      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|opengraph-image|robots.txt|sitemap.xml|manifest.webmanifest|img/|si-audio/|en-audio/|logo).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

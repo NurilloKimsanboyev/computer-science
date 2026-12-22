@@ -14,3 +14,6 @@ _to_delete
 # worker
 worker/.venv
 __pycache__
+
+# inglizcha ovoz modeli (npm run en:voice)
+.voice-models
