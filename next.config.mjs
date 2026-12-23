@@ -27,6 +27,9 @@ const nextConfig = {
       // SI ustoz ovoz fayllari: nomi matn xeshi, shuning uchun o'zgarmaydi — uzoq keshlash
       { source: "/si-audio/:file([a-z0-9]+\\.mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/en-audio/:file([a-z0-9]+\\.mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Ingliz tili markazi (3D zal): fayl o'zgarsa hubScene.ts dagi HUB_VER oshiriladi; kitob matnlari deyarli o'zgarmaydi
+      { source: "/en-hub/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/en-books/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
     ];
   },
 };

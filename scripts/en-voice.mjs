@@ -58,6 +58,13 @@ for (const f of readdirSync(path.join(ROOT, "lib/english/grammar")))
     if (Array.isArray(v) && !seen.has(v) && seen.add(v))
       for (const u of v) for (const b of u?.blocks ?? []) if (b.t === "example") for (const x of b.items) add(x.en, false);
 
+// 3D markaz: AI ustozning tayyor gaplari, o'qish matnlari va oson hikoyalar (klassik kitoblarni brauzer ovozi o'qiydi)
+const { READINGS, TOPICS, TEACHER_HELLO } = load("lib/english/hub.ts");
+const { BOOKS } = load("lib/english/library.ts");
+[TEACHER_HELLO, ...TOPICS.map((t) => t.first), ...READINGS.flatMap((r) => r.p)].forEach((t) => add(t, false));
+for (const b of BOOKS.filter((x) => x.lic.startsWith("CC BY")))
+  b.ch.forEach((_, i) => JSON.parse(readFileSync(path.join(ROOT, `public/en-books/${b.id}/${i + 1}.json`), "utf8")).p.forEach((t) => typeof t === "string" && add(t, false)));
+
 mkdirSync(OUT, { recursive: true });
 const have = () => new Set(readdirSync(OUT).filter((f) => f.endsWith(".mp3")).map((f) => f.slice(0, -4)));
 const list = [...items.values()];

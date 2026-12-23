@@ -31,7 +31,7 @@ export default function CityBoard({ online, busy, onFocus, onClose }: { online: 
   const { c } = useContest();
   const left = useLeft(c?.ends_at);
   return (
-    <aside className="cb" aria-label="Bugungi tablo">
+    <aside className="cty-cb" aria-label="Bugungi tablo">
       <div className="cb-top">
         <b>📊 Bugungi tablo</b>
         <button type="button" className="cb-x" onClick={onClose} aria-label="Tabloni yopish">✕</button>

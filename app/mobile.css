@@ -155,7 +155,7 @@ html.tg-app .cty-bar.cty-bl { left: 12px; right: 12px; bottom: 12px; }
 html.tg-app .cty-intro-a { flex-wrap: nowrap; gap: 8px; }
 html.tg-app .cty-intro-a .cty-chip { flex: 1; justify-content: center; min-height: 42px; padding: 8px 12px; font-size: .86rem; white-space: nowrap; }
 html.tg-app .cty-all { display: none; }                         /* pastdagi «Kurslar» bilan bir xil */
-html.tg-app .cb { bottom: 12px; max-height: 70%; }
+html.tg-app .cty-cb { bottom: 12px; max-height: 70%; }
 html.tg-app .cty-pop { left: 12px; right: 12px; top: auto; bottom: 12px; z-index: 2250; transform: none !important; opacity: 1 !important; }
 html.tg-app .cty-card { position: relative; left: auto; bottom: auto; top: auto; width: auto; transform: none; translate: none; padding: 14px; border-radius: 18px; animation: none; }
 html.tg-app .cty-pop[data-below="1"] .cty-card { top: auto; bottom: auto; }
@@ -169,7 +169,7 @@ html.tg-app .cty-stage:has(.cty-pop) .cty-br button:nth-child(n+5) { display: no
 html.tg-app .cty-go { min-height: 44px; align-items: center; }
 html.tg-app .cty-nav { width: 44px; height: 44px; }
 html.tg-app .cty-x { left: auto; right: 12px; top: 12px; margin: 0; background: #f3f4f6; box-shadow: none; }
-html.tg-app .cty-stage:has(.cty-pop) .cty-bl, html.tg-app .cty-stage:has(.cb) .cty-bl { display: none; }
+html.tg-app .cty-stage:has(.cty-pop) .cty-bl, html.tg-app .cty-stage:has(.cty-cb) .cty-bl { display: none; }
 @media (max-height: 640px) { html.tg-app .cty-stage:has(.cty-pop) .cty-br { display: none; } }
 
 /* --- ☰ menyu: mavzu tanlovi (Avto · Kun · Tun) --- */

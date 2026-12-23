@@ -6,6 +6,7 @@ import { canSee, visibleKeys } from "@/lib/server/gate";
 import { askClaude, cleanMessages, LAB_PROMPT, lessonContext, ndjson, REVIEW_PROMPT, streamClaude, SYSTEM_PROMPT, tashkentDay } from "@/lib/server/ai";
 import { addGlobal, aiDown, estTokens, globalUsage, isAccountError, markDown, tierFor } from "@/lib/server/aiBudget";
 import { CTX, TIER_LABEL, type Tier, type TierId } from "@/lib/config/aiTiers";
+import { englishPrompt } from "@/lib/server/englishTeacher";
 import { lockKeyFor } from "@/lib/content/catalog/unlockCatalog";
 
 /* =====================================================================
@@ -108,17 +109,17 @@ export async function POST(req: Request) {
     // Kontekst faqat talabaga ochiq dars bo'lsa qo'shiladi
     const path = typeof b?.path === "string" ? b.path.slice(0, 200) : "";
     const key = lockKeyFor(path);
-    const mode = b?.mode === "lab" ? "lab" : b?.mode === "review" ? "review" : "tutor";
+    const mode = b?.mode === "lab" ? "lab" : b?.mode === "review" ? "review" : b?.mode === "english" ? "english" : "tutor";
     const ctx = mode === "tutor" && key && canSee(await visibleKeys(), key) ? lessonContext(key) : "";
-    const system = mode === "lab" ? LAB_PROMPT : mode === "review" ? REVIEW_PROMPT : ctx ? `${SYSTEM_PROMPT}\n\n${ctx}` : SYSTEM_PROMPT;
-    if (mode !== "tutor") {
+    const system = mode === "lab" ? LAB_PROMPT : mode === "review" ? REVIEW_PROMPT : mode === "english" ? englishPrompt(b) : ctx ? `${SYSTEM_PROMPT}\n\n${ctx}` : SYSTEM_PROMPT;
+    if (mode === "lab" || mode === "review") {
       // Laboratoriyada faqat bitta xabar (prompt) yuboriladi; baholashda u "baholanadigan prompt" sifatida o'raladi
       const last = msgs[msgs.length - 1];
       msgs.splice(0, msgs.length, { role: "user", content: mode === "review" ? `Baholanadigan prompt:\n"""\n${last.content}\n"""` : last.content });
     }
 
     // javob uzunligi: rejim bo'yicha (baholashda biroz qisqaroq)
-    const reply = w.kind === "admin" ? 1200 : mode === "review" ? Math.min(w.lim.reply, 700) : w.lim.reply;
+    const reply = w.kind === "admin" ? 1200 : mode === "review" ? Math.min(w.lim.reply, 700) : mode === "english" ? Math.min(w.lim.reply, 600) : w.lim.reply;
     const estIn = estTokens(system.length + msgs.reduce((n, m) => n + m.content.length, 0));
 
     // butun sayt bo'yicha kunlik chegara
