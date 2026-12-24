@@ -345,7 +345,7 @@ function Subscribe() {
           {pays.length > 0 && (
             <>
               <h2>To&apos;lovlarim</h2>
-              <div className="tblwrap">
+              <div className="tblwrap pay-list">
                 <table className="tbl">
                   <thead><tr><th>Sana</th><th>Nima uchun</th><th>Summa</th><th>Holat</th></tr></thead>
                   <tbody>

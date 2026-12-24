@@ -4206,3 +4206,17 @@ div.trk-l { cursor: default; } div.trk-l:hover { transform: none; border-color: 
 .spc-txt b { font-size: 1rem; line-height: 1.25; }
 .spc-txt small { color: var(--muted); font-size: .84rem; line-height: 1.4; }
 .spc-go { flex: none; color: var(--spc); font-weight: 800; }
+
+/* Obuna → To'lovlarim: telefonda jadval o'rniga ixcham qatorlar (holat yorlig'i kesilmasin) */
+.pay-list .pill { white-space: nowrap; }
+@media (max-width: 640px) {
+  .pay-list table, .pay-list tbody { display: block; }
+  .pay-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pay-list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .pay-list tr:last-child { border-bottom: 0; }
+  .pay-list td { padding: 0; border: 0; }
+  .pay-list td:nth-child(1) { grid-area: 2 / 1; color: var(--muted); font-size: .84rem; align-self: center; }
+  .pay-list td:nth-child(2) { grid-area: 1 / 1; font-weight: 600; line-height: 1.4; }
+  .pay-list td:nth-child(3) { grid-area: 1 / 2; font-weight: 700; white-space: nowrap; text-align: right; }
+  .pay-list td:nth-child(4) { grid-area: 2 / 2; text-align: right; max-width: 60vw; }
+}

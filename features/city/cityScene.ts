@@ -4,6 +4,7 @@
 // (InstancedMesh), yo'llarda tabiiy yuruvchi odamchalar.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { layoutCity, type Foot } from "./cityLayout";
 import { PALETTE as C, PRACTICE, ROLES, SIGN, STAGES, rng, type Arch, type CityBuilding, type Role } from "./cityData";
 
 export type Pin = { slug: string; x: number; y: number; z: number; on: boolean };
@@ -20,8 +21,11 @@ export type SceneOpts = {
 };
 
 /* ---------------- joylashuv ---------------- */
-const CURVE: [number, number][] = [[0, 84], [-13, 58], [14, 30], [4, 4], [-18, -22], [-5, -48], [14, -78]];
-const STAGE_T = [0.17, 0.5, 0.83];
+// Yo'l chapga-o'ngga keng buriladi: maydonchalar bir-biridan uzoq, binolarga joy yetadi
+const CURVE: [number, number][] = [[0, 84], [-21, 81], [-34, 38], [20, 10], [43, -5], [55, -36], [-9, -35], [-32, -34], [-18, -49], [25, -81]];
+const STAGE_T = [0.185, 0.567, 0.824];
+const CROSS_T = [0.457, 0.682]; // yon ko'chalar chiqadigan joylar
+const PRACTICE_D = 61; // amaliyot maydonchasi asosiy yo'ldan qancha uzoqda
 const BOARD = 104; // taxta yarim kengligi
 const RING = { rx: 86, rz: 92 };
 const SAMPLES = 600;
@@ -357,18 +361,18 @@ export class CityScene {
     });
     this.plazaAccess = STAGE_T.map(() => []);
     // amaliyot mavzesi: ko'ndalang ko'chalardan birida, boshqa mavzelardan eng uzoq joyda
-    let best = { score: -1e9, t: 0.335, c: V(), nrm: V() };
-    for (const t of [0.335, 0.665])
+    let best = { score: -1e9, t: CROSS_T[0], c: V(), nrm: V() };
+    for (const t of CROSS_T)
       for (const sgn of [1, -1]) {
         const p = this.curve.getPointAt(t), tg = this.curve.getTangentAt(t);
         const nrm = V(-tg.z, 0, tg.x).normalize().multiplyScalar(sgn);
-        const c = p.clone().addScaledVector(nrm, 48);
-        const score = Math.min(...this.plazaPos.map((q) => q.distanceTo(c))) - Math.max(0, Math.abs(c.x) - 58) * 3;
+        const c = p.clone().addScaledVector(nrm, PRACTICE_D);
+        const score = Math.min(...this.plazaPos.map((q) => q.distanceTo(c))) - Math.max(0, Math.hypot(c.x / RING.rx, c.z / RING.rz) - 0.62) * 200;
         if (score > best.score) best = { score, t, c, nrm };
       }
     const pIdx = Math.round(best.t * SAMPLES);
     const acc: THREE.Vector3[] = [];
-    for (let k = 3; k < 48; k += 3) acc.push(this.main[pIdx].clone().addScaledVector(best.nrm, k));
+    for (let k = 3; k < PRACTICE_D; k += 3) acc.push(this.main[pIdx].clone().addScaledVector(best.nrm, k));
     acc.push(best.c.clone());
     this.plazaPos[PRACTICE] = best.c;
     this.plazaMain[PRACTICE] = pIdx;
@@ -413,7 +417,9 @@ export class CityScene {
       ring.push(V(Math.sin(a) * RING.rx, 0, Math.cos(a) * RING.rz));
     }
     addRoad(ring, 4.6, true);
-    for (const t of [0.335, 0.665]) {
+    // yon ko'chalar: amaliyot mavzesiga boradigani shart, qolganlari — binolarga tegmasa chiziladi (pastda)
+    const spurs: THREE.Vector3[][] = [];
+    for (const t of CROSS_T) {
       const p = this.curve.getPointAt(t), tg = this.curve.getTangentAt(t);
       const nrm = V(-tg.z, 0, tg.x).normalize();
       for (const sgn of [1, -1]) {
@@ -423,7 +429,9 @@ export class CityScene {
           pts.push(q);
           if ((q.x / RING.rx) ** 2 + (q.z / RING.rz) ** 2 > 1) break;
         }
-        addRoad(pts, 3.6);
+        const c = this.plazaPos[PRACTICE];
+        if (pts.some((q) => (q.x - c.x) ** 2 + (q.z - c.z) ** 2 < 4)) addRoad(pts, 3.6);
+        else spurs.push(pts);
       }
     }
     // piyodalar o'tish joyi (zebra): har maydoncha oldi va ortida
@@ -536,34 +544,40 @@ export class CityScene {
     }
 
     // ---- interaktiv binolar ----
+    // avval hammasi quriladi, keyin haqiqiy o'lchamiga qarab joylashtiriladi (bir-biriga kirib qolmasin)
     const blocked: { p: THREE.Vector3; r: number }[] = [];
     const districtR: { p: THREE.Vector3; r: number }[] = [];
-    STAGES.forEach((_, si) => {
-      const list = this.o.buildings.filter((b) => b.stage === si);
-      if (!list.length || !this.plazaPos[si]) return;
-      const c = this.plazaPos[si];
-      const a0 = this.plazaRoad[si];
-      const gap = (40 * Math.PI) / 180;
-      const arc = Math.PI - 2 * gap;
-      const left = Math.ceil(list.length / 2), right = list.length - left;
-      const per = Math.max(left, right);
-      const Rr = Math.max(17, (10.5 * per) / arc + 3) + (si === PRACTICE ? 1 : si) * 2.5;
-      districtR.push({ p: c.clone(), r: Rr + 9 });
-      list.forEach((b, i) => {
-        const side = i % 2 === 0 ? 0 : 1;
-        const j = Math.floor(i / 2);
-        const m = side === 0 ? left : right;
-        const a = a0 + (side === 0 ? 0 : Math.PI) + gap + ((j + 0.5) * arc) / m;
-        const pos = V(c.x + Math.sin(a) * Rr, 0, c.z + Math.cos(a) * Rr);
-        const meta = this.makeBuilding(b, pos, c, this.plazaMain[si], this.plazaAccess[si] ?? []);
-        blocked.push({ p: pos, r: meta.radius + 3 });
-      });
-    });
+    const built = this.o.buildings.filter((b) => this.plazaPos[b.stage]).map((b) => ({ b, ...this.makeBuilding(b) }));
+    const lay = layoutCity(
+      built.map((x) => ({ id: x.b.slug, stage: x.b.stage, foot: x.foot })),
+      this.plazaPos,
+      roads.map((r) => ({ p: r.p, half: r.w / 2 })),
+      BOARD - 2,
+    );
+    const at = new Map(lay.placed.map((p) => [p.id, p]));
+    for (const x of built) {
+      const p = at.get(x.b.slug);
+      if (!p) continue;
+      const si = x.b.stage;
+      const meta = x.place(V(p.x, 0, p.z), this.plazaPos[si], this.plazaMain[si], this.plazaAccess[si] ?? [], lay.scale);
+      blocked.push({ p: meta.pos, r: meta.radius + 2 });
+    }
+    for (const pts of spurs) {
+      const tail = pts.slice(3);
+      const clash = (p: THREE.Vector3, d: number) => tail.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < d * d);
+      if (this.metas.some((m) => clash(m.pos, m.radius + 3.5) || clash(m.front, 5)) || this.plazaPos.some((p) => clash(p, 13))) continue;
+      if (tail.some((q) => this.main.some((m, i) => i % 6 === 0 && (q.x - m.x) ** 2 + (q.z - m.z) ** 2 < 25))) continue; // asosiy yo'lni qayta kesmasin
+      addRoad(pts, 3.6);
+    }
+    this.plazaPos.forEach((p) => districtR.push({ p: p.clone(), r: 25 }));
 
     // ---- bo'sh joyni tekshirish ----
     const roadPts: { p: THREE.Vector3; r: number }[] = [];
     roads.forEach((r) => r.p.forEach((p, i) => i % 2 === 0 && roadPts.push({ p, r: r.w / 2 })));
-    this.metas.forEach((m) => roadPts.push({ p: m.edge.clone().lerp(m.front, 0.5), r: 2.5 }, { p: m.front, r: 2.5 }));
+    this.metas.forEach((m) => {
+      const n = Math.max(2, Math.ceil(m.edge.distanceTo(m.front) / 2.5));
+      for (let i = 0; i <= n; i++) roadPts.push({ p: m.edge.clone().lerp(m.front, i / n), r: 2.5 });
+    });
     this.plazaPos.forEach((p) => blocked.push({ p, r: 10.4 }));
     const free = (x: number, z: number, rad: number, roadPad: number) => {
       if (Math.abs(x) > BOARD - rad - 2 || Math.abs(z) > BOARD - rad - 2) return false;
@@ -729,11 +743,14 @@ export class CityScene {
   }
 
   /* ---------------- bitta interaktiv bino ---------------- */
-  private makeBuilding(b: CityBuilding, pos: THREE.Vector3, plaza: THREE.Vector3, plazaIdx: number, access: THREE.Vector3[]): BMeta {
-    const lvl = new THREE.Color(b.color);
-    const accentC = lvl.clone().lerp(col(C.trim), 1 - C.accent);
-    const wallC = C.walls[b.n % C.walls.length];
-    const roofC = col(C.roofs[b.n % C.roofs.length]).lerp(lvl, 0.3);
+  private makeBuilding(b: CityBuilding): { foot: Foot; place: (pos: THREE.Vector3, plaza: THREE.Vector3, plazaIdx: number, access: THREE.Vector3[], k: number) => BMeta } {
+    // bo'lim binolari oq-bej uylardan ajralib tursin: tom — to'q mavze rangi, devor — shu rangning och tusi.
+    // Qo'shni binolar ham bir-biridan farqlansin deb rang har binoda ozgina siljiydi.
+    const tone = (b.n % 3) - 1;
+    const lvl = new THREE.Color(b.color).offsetHSL(tone * 0.018, 0, tone * 0.035);
+    const accentC = lvl.clone().lerp(col(C.trim), 1 - C.buildAccent);
+    const wallC = col(C.walls[b.n % C.walls.length]).lerp(lvl, C.buildWall).getHex();
+    const roofC = col(C.roofs[b.n % C.roofs.length]).lerp(lvl, C.buildRoof);
     const S = [1.25, 1.38, 1.5, 1.3][b.stage] ?? 1.3;
 
     const wallMat = new THREE.MeshStandardMaterial({ map: winTexture(wallC, this.aniso), roughness: 0.9 });
@@ -753,7 +770,7 @@ export class CityScene {
     const plain = std(wallC, { roughness: 0.9 });
     const roofMat = std(roofC, { roughness: 0.85 });
     const trim = std(C.trim, { roughness: 0.85 });
-    const plinthMat = std(C.plinth);
+    const plinthMat = std(col(C.plinth).lerp(lvl, C.buildWall));
     const accent = std(accentC, { roughness: 0.6, emissive: lvl, emissiveIntensity: 0.05 });
     const glass = std(0xd7e3ee, { roughness: 0.12, metalness: 0.35 });
     const doorMat = std(C.door, { roughness: 0.7, emissive: lvl, emissiveIntensity: 0 });
@@ -874,6 +891,7 @@ export class CityScene {
       box(w, h, d);
       for (let y = 2.7; y < h - 0.5; y += 2.7) solid(new THREE.BoxGeometry(w + 0.12, 0.3, d + 0.12), accent, 0, y, 0);
       top = flatTop(w, d, h);
+      solid(new THREE.BoxGeometry(w - 0.3, 0.12, d - 0.3), roofMat, 0, top + 0.04, 0); // tom usti — mavze rangida
       solid(new THREE.BoxGeometry(w * 0.3, 1.1, d * 0.3), trim, w * 0.15, top + 0.55, -d * 0.12);
       top += 1.1;
       frontZ = d / 2;
@@ -888,7 +906,7 @@ export class CityScene {
       box(w * 0.7, h2, d * 0.8, w * 0.1, h1 + 0.35, -d * 0.05);
       solid(new THREE.BoxGeometry(w * 0.7 + 0.2, 0.35, d * 0.8 + 0.2), accent, w * 0.1, h1 + 0.35 + h2, -d * 0.05);
       box(w * 0.38, h3, d * 0.5, -w * 0.05, h1 + h2 + 0.7, -d * 0.1);
-      flatTop(w * 0.38, d * 0.5, h1 + h2 + 0.7 + h3, -w * 0.05, -d * 0.1);
+      solid(new THREE.BoxGeometry(w * 0.38 + 0.3, 0.45, d * 0.5 + 0.3), accent, -w * 0.05, h1 + h2 + 0.92 + h3, -d * 0.1);
       solid(new THREE.BoxGeometry(w * 0.32, h1 * 0.62, 0.25), glass, -w * 0.28, 0.5, d / 2 + 0.05);
       top = h1 + h2 + h3 + 1.2;
       frontZ = d / 2 + 0.2;
@@ -933,7 +951,7 @@ export class CityScene {
       const h = 4.4 * S;
       solid(new THREE.CylinderGeometry(r, r, h, 36), plain, 0, h / 2, 0);
       solid(new THREE.CylinderGeometry(r + 0.25, r + 0.25, 0.3, 36), trim, 0, h, 0);
-      solid(new THREE.SphereGeometry(r + 0.1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), std(0xf8f4ee, { roughness: 0.45, metalness: 0.15 }), 0, h + 0.15, 0);
+      solid(new THREE.SphereGeometry(r + 0.1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), std(roofC, { roughness: 0.5, metalness: 0.1 }), 0, h + 0.15, 0);
       const slit = solid(new THREE.BoxGeometry(1.3, r * 0.95, 0.4), accent, 0, h + r * 0.45, r * 0.55);
       slit.rotation.x = -0.6;
       const az = r - 0.2;
@@ -948,7 +966,7 @@ export class CityScene {
       const h = 4.2 * S;
       box(w, h, d);
       solid(new THREE.BoxGeometry(w + 0.5, 0.22, d + 0.5), trim, 0, h + 0.11, 0);
-      solid(gableX(w + 0.3, d + 0.3, Math.min(w, d) * 0.5), glass, 0, h + 0.2, 0);
+      solid(gableX(w + 0.3, d + 0.3, Math.min(w, d) * 0.5), std(roofC, { roughness: 0.6 }), 0, h + 0.2, 0);
       for (const x of [-w * 0.33, w * 0.33]) {
         solid(new THREE.CylinderGeometry(0.3, 0.3, 3.4 * S, 12), accent, x, h - 0.4, -d * 0.36);
         solid(new THREE.SphereGeometry(0.55, 16, 10), glass, x, h + 3.2 * S, -d * 0.36);
@@ -1010,7 +1028,7 @@ export class CityScene {
       for (const y of [h1 * 0.5, h1 + 0.2, h1 + h2 * 0.6]) solid(new THREE.BoxGeometry(w + 0.3, 0.12, 0.9), scaf, 0, y, d / 2 + 0.75);
       // to'siq (old tomonda kirish ochiq)
       const fence = std(0xe9dfd0);
-      const fw = w + 5, fd = d + 5;
+      const fw = w + 3.4, fd = d + 4.4;
       for (const [x, z, lw, ld] of [[0, -fd / 2, fw, 0.15], [-fw / 2, 0, 0.15, fd], [fw / 2, 0, 0.15, fd], [-fw / 3.2, fd / 2, fw * 0.36, 0.15], [fw / 3.2, fd / 2, fw * 0.36, 0.15]] as number[][])
         solid(new THREE.BoxGeometry(lw, 1.5, ld).translate(0, 0.75, 0), fence, x, 0, z);
       // g'isht va material uyumlari
@@ -1098,6 +1116,11 @@ export class CityScene {
       g.add(mm);
     });
 
+    // yerdagi haqiqiy o'lcham (aylanadigan kran strelasi hisobga olinmaydi)
+    const bb = new THREE.Box3();
+    for (const ch of g.children) if (!ch.userData.crane) bb.expandByObject(ch);
+    const foot: Foot = { x0: bb.min.x, x1: bb.max.x, z0: bb.min.z, z1: bb.max.z };
+
     // yerga tegib turgan yumshoq soya (bino "qog'ozda turgandek" ko'rinadi)
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, d * 1.5), new THREE.MeshBasicMaterial({ map: blobTexture(0.22), transparent: true, depthWrite: false }));
     blob.rotation.x = -Math.PI / 2;
@@ -1105,25 +1128,29 @@ export class CityScene {
     g.add(blob);
 
     // joylashtirish: old tomon (+Z) maydonchaga qaraydi
-    const dir = V(plaza.x - pos.x, 0, plaza.z - pos.z).normalize();
-    g.rotation.y = Math.atan2(dir.x, dir.z);
-    g.position.copy(pos);
-    this.world.add(g);
+    const place = (pos: THREE.Vector3, plaza: THREE.Vector3, plazaIdx: number, access: THREE.Vector3[], k: number): BMeta => {
+      const dir = V(plaza.x - pos.x, 0, plaza.z - pos.z).normalize();
+      g.rotation.y = Math.atan2(dir.x, dir.z);
+      g.position.copy(pos);
+      g.scale.setScalar(k);
+      this.world.add(g);
 
-    const door = pos.clone().addScaledVector(dir, frontZ);
-    const inside = pos.clone().addScaledVector(dir, frontZ - 1.6);
-    const front = pos.clone().addScaledVector(dir, frontZ + 2.4);
-    const edge = plaza.clone().addScaledVector(dir, -8.6);
-    // maydonchadan eshikkacha yo'lak (bordyuri bilan)
-    this.world.add(ribbon([edge, front.clone().addScaledVector(dir, -1.4)], 3.9, 0.035, std(C.curb)));
-    this.world.add(ribbon([edge, front.clone().addScaledVector(dir, -1.4)], 3.2, 0.05, std(C.road)));
+      const door = pos.clone().addScaledVector(dir, frontZ * k);
+      const inside = pos.clone().addScaledVector(dir, frontZ * k - 1.6);
+      const front = pos.clone().addScaledVector(dir, frontZ * k + 2.4);
+      const edge = plaza.clone().addScaledVector(dir, -8.6);
+      // maydonchadan eshikkacha yo'lak (bordyuri bilan)
+      this.world.add(ribbon([edge, front.clone().addScaledVector(dir, -1.4)], 3.9, 0.035, std(C.curb)));
+      this.world.add(ribbon([edge, front.clone().addScaledVector(dir, -1.4)], 3.2, 0.05, std(C.road)));
 
-    const meta: BMeta = { b, group: g, pos, normal: dir, door, inside, front, edge, top, plaza: plazaIdx, access, doorMat, radius: Math.max(w, d) / 2 + 1 };
-    g.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) this.byMesh.set(o, meta);
-    });
-    this.metas.push(meta);
-    return meta;
+      const meta: BMeta = { b, group: g, pos, normal: dir, door, inside, front, edge, top: top * k, plaza: plazaIdx, access, doorMat, radius: (Math.max(foot.x1 - foot.x0, foot.z1 - foot.z0) / 2) * k + 0.6 };
+      g.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) this.byMesh.set(o, meta);
+      });
+      this.metas.push(meta);
+      return meta;
+    };
+    return { foot, place }; 
   }
 
   /* ---------------- odamchalar ---------------- */

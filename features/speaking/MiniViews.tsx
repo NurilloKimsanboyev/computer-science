@@ -7,11 +7,11 @@ import { fmt, when } from "@/lib/speaking/client/util";
 import { DEFAULT_TIMES, type Step, type Times } from "@/lib/speaking/client/steps";
 import { MODE_NAMES, PART_NAMES, type ExamSummary, type Mode, type Part } from "@/lib/speaking/types";
 
-const CHOICES: { mode: Mode; n: string; t: string; d: string }[] = [
-  { mode: "p11", n: "1.1", t: "Tanishuv", d: "3 ta qisqa savol" },
-  { mode: "p12", n: "1.2", t: "Ikki rasm", d: "Ko‘ring va solishtiring" },
-  { mode: "p2", n: "2", t: "Bitta rasm", d: "3 savolga bitta javob" },
-  { mode: "p3", n: "3", t: "Fikr va dalil", d: "Ikki tomonni yoriting" },
+const CHOICES: { mode: Exclude<Mode, "full">; d: string }[] = [
+  { mode: "p11", d: "3 ta qisqa savol" },
+  { mode: "p12", d: "Ikki rasmni solishtiring" },
+  { mode: "p2", d: "Bitta rasm, 3 ta savol" },
+  { mode: "p3", d: "Fikr va dalil" },
 ];
 const INTRO: Record<Part, string> = {
   p11: "O‘zingiz haqingizda uchta qisqa savol. Har biriga 30 soniya gapirasiz.",
@@ -104,8 +104,7 @@ export function MiniSetup(p: {
         <div className="sx-parts">
           {CHOICES.map((c) => (
             <button key={c.mode} type="button" role="radio" aria-checked={p.mode === c.mode} className={`sx-part${p.mode === c.mode ? " on" : ""}`} onClick={() => p.onMode(c.mode)}>
-              <i>{c.n}<em>~{minutesFor(c.mode, p.times)} daq</em></i>
-              <b>{c.t}</b>
+              <i><b data-no-translit>{PART_NAMES[c.mode]}</b><em>~{minutesFor(c.mode, p.times)} daq</em></i>
               <small>{c.d}</small>
             </button>
           ))}
@@ -215,7 +214,7 @@ export function MiniPaused({ reason, done, total, err, low, onResume, onFinish }
   return (
     <div className="sx sx-center">
       <div className="sx-still" aria-hidden><i /><i /></div>
-      <h1>Biroz dam oling</h1>
+      <h1>Imtihonni yakunlang</h1>
       <p>{reason}</p>
       <p className="sx-soft">{done > 0 ? `${done} ta javobingiz saqlangan (jami ${total}).` : "Hali javob saqlanmagan."} Davom ettirsangiz, shu savol boshidan beriladi, yangi urinish sarflanmaydi.</p>
       {low != null && <p className="sx-hint warn">Quvvat {low}% qolgan. Avval telefonni zaryadga ulang.</p>}

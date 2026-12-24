@@ -157,6 +157,10 @@ export const PALETTE = {
   groundLight: 0xd9c6ad,
   /** daraja rangi binoda qanchalik ko'rinadi (0..1) */
   accent: 0.6,
+  /** bo'lim binolari: tom, devor va detallarda mavze rangi ulushi (0..1) */
+  buildRoof: 0.66,
+  buildWall: 0.3,
+  buildAccent: 0.9,
 };
 
 /** Bino kirishidagi lavha matni (qisqa — binodan kattalashmasin) */
