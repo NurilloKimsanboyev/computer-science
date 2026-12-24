@@ -11,6 +11,7 @@ import { gain, sfx, XP } from "@/lib/english/game";
 import { ALL_WORDS, VUNITS } from "@/lib/english/vocab";
 import type { Level } from "@/lib/english/types";
 import { bookPct, places, type Place } from "./Reader";
+import MyShelf from "../book/MyShelf";
 import { spoken, useEnglishChat, type CMsg } from "./chat";
 import { hush, say, useMic } from "./voice";
 import { TapText, WordPop, type Tap } from "./WordTap";
@@ -105,7 +106,8 @@ export function LibraryPanel({ onOpen, tick }: { onOpen: (id: string) => void; t
   const list = BOOKS.filter((b) => lv === "Hammasi" || b.level === lv);
   return (
     <>
-      <p className="eh-lead">Kitobni tanlang va oching. Notanish so&apos;zni bossangiz, o&apos;zbekcha tarjimasi chiqadi.</p>
+      <p className="eh-lead">Kitobni oching yoki o&apos;zingizning PDF kitobingizni yuklang. Notanish so&apos;zni bossangiz, o&apos;zbekcha tarjimasi chiqadi.</p>
+      <MyShelf onOpen={onOpen} tick={tick} />
       {cont && <button type="button" className="eh-cont" onClick={() => onOpen(cont.id)}><Cover b={cont} /><span><small>Davom ettirish</small><b data-no-translit>{cont.title}</b><small>{Math.min(cont.ch.length, pl[cont.id].c + 1)}-bob, {cont.ch.length} tadan</small></span><em>→</em></button>}
       <Levels v={lv} set={setLv} list={["Hammasi", "A1", "A2", "B1", "B2", "C1"]} />
       <div className="eh-books">

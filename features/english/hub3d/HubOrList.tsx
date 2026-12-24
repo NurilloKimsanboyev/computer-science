@@ -8,7 +8,8 @@ import { ZONES, type ZoneId } from "@/lib/english/hub";
 import { bookById } from "@/lib/english/library";
 import { loadEnVoice } from "@/lib/english/voice";
 import EnglishHub from "../EnglishHub";
-import Reader from "./Reader";
+import Reader, { MyReader } from "./Reader";
+import { isMine } from "../book/shelf";
 import { CoursePanel, LibraryPanel, ListeningPanel, PlanPanel, ReadingPanel, SpeakingPanel, TeacherPanel, WritingPanel } from "./Panels";
 import { hush, setMouth } from "./voice";
 import type { HubScene } from "./hubScene";
@@ -29,7 +30,7 @@ function can3d(): "yes" | "weak" | "no" {
 type Loc = { z: ZoneId | null; book: string | null; sub?: "g" | "v" };
 function readHash(): Loc {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith("book=")) { const b = h.slice(5); return bookById(b) ? { z: "library", book: b } : { z: "library", book: null }; }
+  if (h.startsWith("book=")) { const b = h.slice(5); return bookById(b) || isMine(b) ? { z: "library", book: b } : { z: "library", book: null }; }
   if (h === "grammatika") return { z: "course", book: null, sub: "g" };
   if (h === "lugat") return { z: "course", book: null, sub: "v" };
   return { z: ZONES.some((x) => x.id === h) ? (h as ZoneId) : null, book: null };
@@ -107,9 +108,10 @@ export default function HubOrList() {
       ) : (
         <section className="eh-sec" aria-label="Ingliz tili markazi">
           <h1 className="eh-sr">Ingliz tili markazi: kutubxona, gapirish, tinglash, o&apos;qish va AI ustoz</h1>
-          {view === null ? <Load /> : <Hub3D zone={loc.z} hidden={!!book} onOpen={open} onClose={close} onList={() => choose("list")} onScene={onScene} onFail={() => { setCan(false); setView("list"); }} p={en.p} panel={panel} />}
+          {view === null ? <Load /> : <Hub3D zone={loc.z} hidden={!!loc.book} onOpen={open} onClose={close} onList={() => choose("list")} onScene={onScene} onFail={() => { setCan(false); setView("list"); }} p={en.p} panel={panel} />}
         </section>
       )}
+      {loc.book && isMine(loc.book) && <MyReader key={loc.book} id={loc.book} onClose={close} />}
       {book && <Reader key={book.id} book={book} update={en.update} onClose={close} onAsk={() => { setAskBook(book.id); depth.current = Math.max(0, depth.current - 1); history.replaceState(history.state, "", "#teacher"); setLoc({ z: "teacher", book: null }); }} />}
     </>
   );
@@ -121,7 +123,7 @@ function Panel({ z, onClose, modal, children }: { z: ZoneId; onClose: () => void
   const [tall, setTall] = useState(false);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".eh-rd")) onClose(); };
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector(".bk")) onClose(); };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
   }, [onClose]);

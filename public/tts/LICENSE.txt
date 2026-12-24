@@ -1,0 +1,11 @@
+UniBilim — in-browser reading voice
+
+worker.js        built from scripts/voice-worker (see README there). It bundles:
+                 - onnxruntime-web 1.22 (MIT, Microsoft)
+                 - kokoro-js 1.2.1 text normalisation (Apache-2.0, hexgrad / Xenova)
+                 - phonemizer 1.2.1 (Apache-2.0, Xenova) with eSpeak NG (GPL-3.0-or-later)
+                   eSpeak NG source: https://github.com/espeak-ng/espeak-ng
+ort-wasm-*.wasm  onnxruntime-web 1.22 (MIT)
+lite.onnx, voices/lite*.bin   KittenTTS nano 0.2 (Apache-2.0, KittenML) https://github.com/KittenML/KittenTTS
+voices/af_*, am_*, bf_*, bm_* Kokoro-82M v1.0 voices (Apache-2.0, hexgrad) https://huggingface.co/hexgrad/Kokoro-82M
+The large Kokoro model is downloaded by the browser from huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX.

@@ -58,7 +58,8 @@ export function TapText({ text, hl = -1, onTap }: { text: string; hl?: number; o
 }
 
 /** So'z oynachasi */
-export function WordPop({ tap, onClose }: { tap: Tap; onClose: () => void }) {
+/** dict=false — matn inglizcha emas: faqat qo'shimcha amallar (extra) ko'rsatiladi */
+export function WordPop({ tap, onClose, extra, dict = true }: { tap: Tap; onClose: () => void; extra?: React.ReactNode; dict?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [hit, setHit] = useState<Hit | null>(null);
   const [st, setSt] = useState<"ok" | "load" | string>("load");
@@ -66,6 +67,7 @@ export function WordPop({ tap, onClose }: { tap: Tap; onClose: () => void }) {
   useEffect(() => {
     let on = true;
     setSent("");
+    if (!dict) return;
     const h = lookup(tap.word);
     setHit(h);
     if (h) setSt("ok");
@@ -74,7 +76,7 @@ export function WordPop({ tap, onClose }: { tap: Tap; onClose: () => void }) {
       translate("word", tap.word.replace(/['’]s$/, ""), tap.ctx).then((uz) => { if (on) { setHit({ w: tap.word.toLowerCase(), uz }); setSt("ok"); } }, (e) => on && setSt(e.message));
     }
     return () => { on = false; };
-  }, [tap]);
+  }, [tap, dict]);
   useEffect(() => {
     const h = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) onClose(); };
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
@@ -89,11 +91,12 @@ export function WordPop({ tap, onClose }: { tap: Tap; onClose: () => void }) {
         <b data-no-translit>{tap.word}</b>
         {hit && hit.w.toLowerCase() !== tap.word.toLowerCase() && <small data-no-translit>← {hit.w}</small>}
         {hit?.pos && <small>{hit.pos}</small>}
-        <button type="button" className="eh-ib" onClick={() => say(tap.word)} aria-label="Talaffuzini tinglash">🔊</button>
+        {dict && <button type="button" className="eh-ib" onClick={() => say(tap.word)} aria-label="Talaffuzini tinglash">🔊</button>}
       </div>
-      {st === "ok" ? <p className="eh-pop-uz">{hit?.uz}</p> : <p className="muted small">{st === "load" ? "Tarjima qilinmoqda…" : st}</p>}
+      {dict && <>{st === "ok" ? <p className="eh-pop-uz">{hit?.uz}</p> : <p className="muted small">{st === "load" ? "Tarjima qilinmoqda…" : st}</p>}
       {sent ? <p className="eh-pop-s">{sent}</p> : <button type="button" className="eh-link" onClick={() => { setSent("Tarjima qilinmoqda…"); translate("sentence", tap.ctx.slice(0, 700)).then(setSent, (e) => setSent(e.message)); }}>Butun gapni tarjima qilish</button>}
-      {hit?.unit && <Link className="eh-link" href={`/english/words/${hit.unit}`}>Shu so&apos;z darsini ochish →</Link>}
+      {hit?.unit && <Link className="eh-link" href={`/english/words/${hit.unit}`}>Shu so&apos;z darsini ochish →</Link>}</>}
+      {extra}
     </div>
   );
 }

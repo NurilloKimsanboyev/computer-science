@@ -29,6 +29,9 @@ const nextConfig = {
       { source: "/en-audio/:file([a-z0-9]+\\.mp3)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Ingliz tili markazi (3D zal): fayl o'zgarsa hubScene.ts dagi HUB_VER oshiriladi; kitob matnlari deyarli o'zgarmaydi
       { source: "/en-hub/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // PDF ochuvchi va ovoz modeli: hajmi katta, deyarli o'zgarmaydi
+      { source: "/pdfjs/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      { source: "/tts/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
       { source: "/en-books/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
     ];
   },
