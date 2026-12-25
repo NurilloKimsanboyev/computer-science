@@ -568,7 +568,7 @@ a.card:hover .emoji { animation: float 1s ease-in-out infinite; }
 
 /* Videolar (YouTube / Vimeo / Drive) — 16:9 */
 .vid { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
-.vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vid iframe, .vid video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* Dars boshidagi video: chapda pleyer, o'ngda mavzular */
 .lvids { display: grid; gap: 18px; margin: 18px 0 26px; }
 .lvid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }

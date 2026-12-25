@@ -21,8 +21,9 @@ export function parseVideo(raw: unknown): Video | null {
   const yt = (id: string | null | undefined) => {
     if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
     const t = Number(u.searchParams.get("t")?.replace(/s$/, "") ?? u.searchParams.get("start") ?? 0);
-    const start = Number.isFinite(t) && t > 0 ? `?start=${Math.floor(t)}` : "";
-    return { provider: "youtube" as const, id, embed: `https://www.youtube-nocookie.com/embed/${id}${start}`, watch: `https://www.youtube.com/watch?v=${id}` };
+    // rel=0: to'xtatganda faqat shu kanal videolari taklif qilinadi, begona videolar emas
+    const start = Number.isFinite(t) && t > 0 ? `&start=${Math.floor(t)}` : "";
+    return { provider: "youtube" as const, id, embed: `https://www.youtube-nocookie.com/embed/${id}?rel=0${start}`, watch: `https://www.youtube.com/watch?v=${id}` };
   };
   if (host === "youtu.be") return yt(u.pathname.split("/")[1]);
   if (host === "youtube.com" || host === "youtube-nocookie.com" || host === "music.youtube.com") {

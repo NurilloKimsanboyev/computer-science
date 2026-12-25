@@ -1,5 +1,7 @@
 import { getStore } from "@/lib/server/store";
 import { byOrder, publicContent } from "@/lib/server/contents";
+import { parseVideo } from "@/lib/content/hardware/media";
+import { localVideo } from "@/lib/content/lessons/localVideos";
 import { fmtDate } from "@/lib/utils/format";
 import VideoCard from "./VideoCard";
 
@@ -23,7 +25,7 @@ export default async function LessonVideo({ k }: { k: string }) {
   return (
     <section className="lvids" aria-label="Video dars">
       {videos.map((v) => (
-        <VideoCard key={v.id} title={v.title} body={v.body ?? ""} embed={v.embed!} youtube={v.provider === "youtube"} by={`${v.author_name} · ${fmtDate(v.created_at)}`} />
+        <VideoCard key={v.id} title={v.title} body={v.body ?? ""} embed={v.embed!} youtube={v.provider === "youtube"} local={v.provider === "youtube" ? localVideo(parseVideo(v.url)?.id) : null} by={`${v.author_name} · ${fmtDate(v.created_at)}`} />
       ))}
     </section>
   );
