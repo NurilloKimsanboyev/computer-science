@@ -1,3 +1,4 @@
+import LessonVideo from "@/features/learn/LessonVideo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { officeApps, officeBySlug, slugToShortcutTab } from "@/lib/content/lessons/office";
@@ -40,6 +41,7 @@ export default async function OfficePage({ params }: { params: Promise<{ app: st
           <span key={u} className="badge">{u}</span>
         ))}
       </div>
+      <LessonVideo k={`/office/${a.slug}`} />
       <OfficeClient app={a} shortcuts={shortcuts} />
       <QuizCta id={a.slug} />
     </div>

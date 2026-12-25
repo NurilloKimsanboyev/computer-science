@@ -569,6 +569,35 @@ a.card:hover .emoji { animation: float 1s ease-in-out infinite; }
 /* Videolar (YouTube / Vimeo / Drive) — 16:9 */
 .vid { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
 .vid iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Dars boshidagi video: chapda pleyer, o'ngda mavzular */
+.lvids { display: grid; gap: 18px; margin: 18px 0 26px; }
+.lvid { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.lvid .vid { border-radius: 0; align-self: center; }
+.lvid-side { display: flex; flex-direction: column; min-width: 0; padding: 18px 18px 14px; border-left: 1px solid var(--line); }
+.lvid-tag { align-self: flex-start; font-size: .75rem; font-weight: 700; color: var(--brand); background: var(--brand-soft); border-radius: 99px; padding: 4px 11px; }
+[data-theme="dark"] .lvid-tag { color: var(--a); }
+.lvid-side h2 { font-size: 1.12rem; margin: 10px 0 8px; }
+.lvid-text { font-size: .92rem; color: var(--muted); margin-bottom: 6px; }
+.lvid-ch { list-style: none; margin: 0 -8px; padding: 0; }
+.lvid-ch button, .lvid-ch li > div { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 6px 8px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; font-size: .9rem; line-height: 1.35; text-align: left; }
+.lvid-ch button { cursor: pointer; }
+.lvid-ch button:hover { background: var(--panel2); }
+.lvid-ch button.on { background: var(--brand-soft); font-weight: 600; }
+.lvid-ch time { flex: 0 0 34px; font-size: .82rem; font-weight: 600; color: var(--a); font-variant-numeric: tabular-nums; }
+.lvid-by { margin-top: auto; padding-top: 10px; font-size: .8rem; color: var(--muted); }
+@media (max-width: 1180px) {
+  .lvid { grid-template-columns: 1fr; }
+  .lvid-side { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (min-width: 641px) and (max-width: 1180px) {
+  .lvid-ch { columns: 2; column-gap: 12px; }
+  .lvid-ch li { break-inside: avoid; }
+}
+@media (max-width: 640px) {
+  .lvids { margin: 14px 0 20px; }
+  .lvid-side { padding: 14px 14px 12px; }
+  .lvid-ch button, .lvid-ch li > div { padding: 9px 8px; }
+}
 .extras { margin-top: 40px; }
 .extras .by { font-size: .82rem; color: var(--muted); margin-top: 6px; }
 .extras .item { margin-bottom: 18px; }

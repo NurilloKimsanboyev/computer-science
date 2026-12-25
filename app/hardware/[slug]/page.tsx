@@ -1,3 +1,4 @@
+import LessonVideo from "@/features/learn/LessonVideo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HardwareVisual } from "@/features/learn/visuals/HardwareVisuals";
@@ -39,6 +40,8 @@ export default async function HardwarePage({ params }: { params: Promise<{ slug:
         {h.emoji} {h.title}
       </h1>
       <p style={{ color: "var(--a)", fontWeight: 600 }}>{h.tagline}</p>
+
+      <LessonVideo k={`/hardware/${h.slug}`} />
 
       <Part3D slug={h.slug} parts={h.parts.map((p) => ({ name: p.name, desc: p.desc }))} />
 

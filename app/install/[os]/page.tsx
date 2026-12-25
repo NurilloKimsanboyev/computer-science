@@ -1,3 +1,4 @@
+import LessonVideo from "@/features/learn/LessonVideo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { biosKeys, installBySlug, installGuides } from "@/lib/content/lessons/install";
@@ -34,6 +35,8 @@ export default async function InstallPage({ params }: { params: Promise<{ os: st
         {g.emoji} {g.title}
       </h1>
       <p style={{ color: "var(--muted)", maxWidth: 760 }}>{g.intro}</p>
+
+      <LessonVideo k={`/install/${g.slug}`} />
 
       <div className="cols">
         <div className="panel">

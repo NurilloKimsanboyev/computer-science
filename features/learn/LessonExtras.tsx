@@ -8,7 +8,10 @@ import Markdownish from "@/features/ai/Markdownish";
 
 type Item = { id: string; kind: "video" | "note" | "link"; title: string; body: string; url: string; embed: string | null; author_name: string; created_at: string };
 
-/** Dars/bo'lim sahifasi pastida: ustozlar qo'shgan videolar, izohlar va havolalar ("by F.I.Sh."). */
+/** Bu bo'limlarning dars sahifalarida video yuqorida turadi (LessonVideo) — pastda takrorlanmaydi */
+const VIDEO_ON_TOP = /^\/(hardware|install|office|windows|internet|security|files|networks|programming|ai)\/[^/]+$/;
+
+/** Dars/bo'lim sahifasi pastida: ustozlar qo'shgan izohlar va havolalar; bo'lim sahifalarida videolar ham ("by F.I.Sh."). */
 export default function LessonExtras() {
   const path = usePathname();
   const [items, setItems] = useState<Item[]>([]);
@@ -27,8 +30,9 @@ export default function LessonExtras() {
   }, [key]);
 
   if (!items.length) return null;
-  const videos = items.filter((i) => i.kind === "video" && i.embed);
+  const videos = VIDEO_ON_TOP.test(key) ? [] : items.filter((i) => i.kind === "video" && i.embed);
   const rest = items.filter((i) => i.kind !== "video");
+  if (!videos.length && !rest.length) return null;
   const by = (i: Item) => <div className="by">by {i.author_name} · {fmtDate(i.created_at)}</div>;
 
   return (

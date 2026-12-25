@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import { NetVisual } from "@/features/learn/visuals/NetVisuals";
 import QuizCta from "./QuizCta";
+import LessonVideo from "./LessonVideo";
 import type { Lesson } from "@/lib/content/lessons/topics";
 import AnimInfo from "@/features/learn/blocks/AnimInfo";
 import { infographicFor } from "@/lib/content/lessons/infographics";
@@ -37,6 +38,8 @@ export default function LessonPage({
         {lesson.emoji} {lesson.title}
       </h1>
       <p style={{ color: "var(--a)", fontWeight: 600 }}>{lesson.tagline}</p>
+
+      <LessonVideo k={`${base}/${lesson.slug}`} />
 
       <div className={visual === null ? "" : "cols"}>
         {visual === undefined ? <NetVisual slug={lesson.slug} title={lesson.title} /> : visual}
